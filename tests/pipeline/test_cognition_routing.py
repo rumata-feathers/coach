@@ -26,6 +26,7 @@ from career_coach.models.cognition import (
     UserView,
 )
 from career_coach.models.intent import IntentPacket
+from career_coach.pipeline.progress import ProgressEvent
 from career_coach.pipeline.turn import TurnPipeline
 
 _CONFIG = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
@@ -371,3 +372,26 @@ async def test_answer_turn_uses_directive_and_prechecks_before_llm_critic(
     assert verdicts[0]["source"] == "precheck"
     assert verdicts[0]["failure_modes"] == ["committee_voice"]
     assert verdicts[1]["verdict"] == "pass"
+
+
+async def test_progress_events_follow_the_graph(
+    setup: tuple[MockLLMClient, TurnPipeline, AsyncMock],
+) -> None:
+    mock, pipeline, _ = setup
+    mock.queue(_intent_json(), _theory_json(), _modeler_json(), _ELICIT, _SUPERVISOR_PASS)
+    events: list[ProgressEvent] = []
+
+    await pipeline.process_turn(USER_ID, "hi", on_progress=events.append)
+    await _drain(pipeline)
+
+    assert [e.step for e in events] == [
+        "understander",
+        "cognition",
+        "navigator",
+        "navigator",
+        "elicitor",
+        "supervisor",
+    ]
+    assert events[3].detail == {"move": "elicit", "rule": "core_unprobed"}
+    assert events[4].label == "Finding the right question"
+    assert all("agent" not in e.label.lower() for e in events)

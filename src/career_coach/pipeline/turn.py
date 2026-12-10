@@ -94,6 +94,7 @@ from career_coach.models.cognition_io import (
 from career_coach.models.directive import Directive, Mode
 from career_coach.models.intent import IntentPacket
 from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolicy
+from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_sink, tracked
 from career_coach.production.prechecks import run_prechecks
 
 logger = logging.getLogger("career_coach.pipeline.turn")
@@ -269,6 +270,7 @@ class TurnPipeline:
         user_id: UUID,
         user_message: str,
         session_id: UUID | None = None,
+        on_progress: ProgressSink | None = None,
     ) -> TurnResult:
         """Run one user turn through the full agent graph.
 
@@ -276,6 +278,7 @@ class TurnPipeline:
             user_id: The user whose profile is used and updated.
             user_message: Raw text from the user.
             session_id: Optional existing session. Creates a new one if ``None``.
+            on_progress: Called with a :class:`ProgressEvent` as each step starts.
 
         Returns:
             :class:`TurnResult` with the assistant response and turn metadata.
@@ -317,7 +320,11 @@ class TurnPipeline:
             "producer_out": None,
         }
 
-        result_state: dict[str, Any] = await self._graph.ainvoke(initial_state)
+        token = set_sink(on_progress)
+        try:
+            result_state: dict[str, Any] = await self._graph.ainvoke(initial_state)
+        finally:
+            reset_sink(token)
 
         session: Session = result_state["session"]
         synth_dict: dict[str, Any] = result_state.get("synth_output_dict") or {}
@@ -340,21 +347,21 @@ class TurnPipeline:
 
         # --- Register nodes ---
         g.add_node("load_context", self._node_load_context)
-        g.add_node("understander", self._node_understander)
+        g.add_node("understander", tracked("understander", self._node_understander))
         g.add_node("clarification_reply", self._node_clarification_reply)
-        g.add_node("orchestrator", self._node_orchestrator)
-        g.add_node("cognition", self._node_cognition)
-        g.add_node("navigator", self._node_navigator)
-        g.add_node("elicitor", self._node_elicitor)
-        g.add_node("checkpointer", self._node_checkpointer)
-        g.add_node("onboarding", self._node_onboarding)
-        g.add_node("researcher", self._node_researcher)
-        g.add_node("coach", self._node_coach)
-        g.add_node("coach_escalation", self._node_coach_escalation)
-        g.add_node("devils_advocate", self._node_devils_advocate)
-        g.add_node("synthesizer", self._node_synthesizer)
-        g.add_node("critic", self._node_critic)
-        g.add_node("supervisor", self._node_supervisor)
+        g.add_node("orchestrator", tracked("orchestrator", self._node_orchestrator))
+        g.add_node("cognition", tracked("cognition", self._node_cognition))
+        g.add_node("navigator", tracked("navigator", self._node_navigator))
+        g.add_node("elicitor", tracked("elicitor", self._node_elicitor))
+        g.add_node("checkpointer", tracked("checkpointer", self._node_checkpointer))
+        g.add_node("onboarding", tracked("onboarding", self._node_onboarding))
+        g.add_node("researcher", tracked("researcher", self._node_researcher))
+        g.add_node("coach", tracked("coach", self._node_coach))
+        g.add_node("coach_escalation", tracked("coach_escalation", self._node_coach_escalation))
+        g.add_node("devils_advocate", tracked("devils_advocate", self._node_devils_advocate))
+        g.add_node("synthesizer", tracked("synthesizer", self._node_synthesizer))
+        g.add_node("critic", tracked("critic", self._node_critic))
+        g.add_node("supervisor", tracked("supervisor", self._node_supervisor))
         g.add_node("persist", self._node_persist)
         g.add_node("session_update", self._node_session_update)
         g.add_node("profiler_dispatch", self._node_profiler_dispatch)
@@ -587,6 +594,7 @@ class TurnPipeline:
                 )
             )
         logger.info("Navigator: move=%s rule=%s", directive.move, directive.rule)
+        emit("navigator", {"move": directive.move, "rule": directive.rule})
 
         try:
             directive_id = await repo.save_directive(user_id, directive)

@@ -330,21 +330,36 @@ async function sendMessage(text, isRetry = false) {
       if (res.status !== 429) console.error('API error', res.status, errData);
       appendMsg('coach', errText, { error: true });
     } else {
-      // SSE stream: comment lines (": keepalive") keep Railway alive while the
-      // pipeline runs; the final "data: {…}" line carries the full response.
-      // Keep "Thinking…" until we have the payload.
+      // SSE stream: "event: progress" messages update the thinking bubble as
+      // each step starts; comment lines (": keepalive") keep Railway alive;
+      // the final bare "data: {…}" line carries the full response.
       const reader = res.body.getReader();
       const dec    = new TextDecoder();
+      const thinkBubble = thinkEl.querySelector('.bubble');
       let buf = '';
+      let seen = 0;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
         buf += dec.decode(value, { stream: true });
+        const blocks = buf.split('\n\n');
+        for (const block of blocks.slice(seen, -1)) {
+          if (!block.startsWith('event: progress')) continue;
+          const line = block.split('\n').find(l => l.startsWith('data: '));
+          try {
+            const ev = JSON.parse(line.slice(6));
+            if (ev.label) thinkBubble.textContent = ev.label + '…';
+          } catch (_) { /* ignore a malformed progress event */ }
+        }
+        seen = Math.max(seen, blocks.length - 1);
       }
       thinkEl.remove();
 
-      // Extract the last "data: {…}" line.
-      const match = [...buf.matchAll(/^data: (.+)$/gm)].at(-1);
+      // The result is the last bare "data: {…}" message (not a progress event).
+      const match = buf.split('\n\n')
+        .filter(b => b.startsWith('data: '))
+        .map(b => b.match(/^data: (.+)$/m))
+        .at(-1);
       if (!match) throw new Error('empty SSE stream');
       const data = JSON.parse(match[1]);
 
