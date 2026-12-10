@@ -194,7 +194,7 @@ async def test_memory_loop_hypotheses_reach_coach(migrated_db: str) -> None:
         mock_a.queue(_understander_json(), _coach_json(), _profiler_json())
 
     factory_a = _make_factory(mock_a)
-    pipeline_a = TurnPipeline(factory_a)
+    pipeline_a = TurnPipeline(factory_a, cognition_enabled=False)
     pipeline_a._onboarding_policy = AsyncMock()
     pipeline_a._onboarding_policy.is_new_user.return_value = False
 
@@ -261,7 +261,7 @@ async def test_memory_loop_hypotheses_reach_coach(migrated_db: str) -> None:
     )
 
     factory_b = _make_factory(mock_b)
-    pipeline_b = TurnPipeline(factory_b)
+    pipeline_b = TurnPipeline(factory_b, cognition_enabled=False)
     pipeline_b._onboarding_policy = AsyncMock()
     pipeline_b._onboarding_policy.is_new_user.return_value = False
 

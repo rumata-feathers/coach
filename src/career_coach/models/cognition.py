@@ -136,6 +136,9 @@ class Contradiction(BaseModel):
     first_seen_turn: int
     target_hypothesis_id: UUID | None = None
     target_fact_key: str | None = None
+    suggested_question: str | None = Field(
+        default=None, description="A gentle question that lets the user resolve the tension."
+    )
 
 
 class UserView(BaseModel):

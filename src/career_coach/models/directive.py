@@ -54,6 +54,9 @@ class DirectiveScope(BaseModel):
     dimension_to_probe: Dimension | None = None
     hypothesis_to_test: UUID | None = None
     landscape_required: bool = False
+    card_id: UUID | None = Field(
+        default=None, description="Re-examination card this turn asks (consumed on persist)."
+    )
 
 
 class ContextSlice(BaseModel):

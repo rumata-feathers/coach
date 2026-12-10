@@ -13,6 +13,11 @@ Nodes (per TASKS_v1.md §9):
 Plus structural nodes: ``load_context``, ``clarification_reply``,
 ``coach_escalation``, ``persist``, ``session_update``.
 
+v2 cognition (``COGNITION_ENABLED``, default on) replaces the Orchestrator:
+  understander → cognition (Session Theorist ∥ User Modeler) → navigator,
+  and the Directive's move picks the route. Until the Milestone A producers
+  land, ``deliberate`` runs Flow C and every other move runs Flow B.
+
 Flow routing:
   A  : coach → supervisor → persist
   B  : coach ⇆ critic (loop, max 3) → supervisor → persist
@@ -28,9 +33,10 @@ import asyncio
 import json
 import logging
 import operator
+from collections.abc import Coroutine
 from dataclasses import dataclass, field
 from typing import Annotated, Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
@@ -42,9 +48,14 @@ from career_coach.agents.devils_advocate import DevilsAdvocate
 from career_coach.agents.orchestrator import Orchestrator
 from career_coach.agents.profiler import Profiler
 from career_coach.agents.researcher import Researcher
+from career_coach.agents.session_theorist import SessionTheorist
 from career_coach.agents.supervisor import Supervisor
 from career_coach.agents.synthesizer import Synthesizer
 from career_coach.agents.understander import Understander
+from career_coach.agents.user_modeler import UserModeler, UserModelerAudit
+from career_coach.cognition.context_slicing import Consumer, context_slice_for
+from career_coach.cognition.navigator import Navigator, NavigatorInput, fallback_directive
+from career_coach.cognition.repo import CognitionRepo
 from career_coach.config import get_settings
 from career_coach.db import get_pool
 from career_coach.llm.factory import LLMFactory
@@ -65,6 +76,15 @@ from career_coach.models.agent_io import (
     SynthesizerInput,
     UnderstanderInput,
 )
+from career_coach.models.cognition import (
+    Contradiction,
+    OpenQuestion,
+    ReExaminationCard,
+    SessionTheory,
+    UserView,
+)
+from career_coach.models.cognition_io import SessionTheoristInput, UserModelerInput
+from career_coach.models.directive import Directive, Mode
 from career_coach.models.intent import IntentPacket
 from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolicy
 
@@ -109,6 +129,21 @@ class TurnState(TypedDict, total=False):
 
     # ---- understander ----
     intent_packet: IntentPacket
+
+    # ---- v2 cognition ----
+    turn_index: int
+    session_mode: Mode
+    turns_since_checkpoint: int
+    user_view: UserView | None
+    session_theory_v2: SessionTheory | None
+    theory_is_fallback: bool
+    new_contradictions: list[Contradiction]
+    cognition_error: str | None
+    cognition_tokens: tuple[int, int]
+    directive: Directive | None
+    directive_id: UUID | None
+    user_view_id: UUID | None
+    session_theory_id: UUID | None
 
     # ---- orchestrator ----
     flow: str
@@ -172,8 +207,23 @@ class TurnPipeline:
     Internally uses a compiled LangGraph :class:`StateGraph`.
     """
 
-    def __init__(self, factory: LLMFactory) -> None:
+    def __init__(self, factory: LLMFactory, *, cognition_enabled: bool | None = None) -> None:
+        """Build agents and compile the graph.
+
+        Args:
+            factory: LLM client factory shared by every agent.
+            cognition_enabled: Use the v2 cognition layer. ``None`` reads
+                ``COGNITION_ENABLED`` from settings.
+        """
         self._factory = factory
+        self._cognition_enabled = (
+            get_settings().cognition_enabled if cognition_enabled is None else cognition_enabled
+        )
+        self._cognition_repo = CognitionRepo()
+        self._session_theorist = SessionTheorist(factory)
+        self._user_modeler = UserModeler(factory)
+        self._user_modeler_audit = UserModelerAudit(factory)
+        self._navigator = Navigator()
         self._structured = StructuredFactsRepo()
         self._episodic = EpisodicRepo()
         self._semantic = SemanticRepo()
@@ -241,6 +291,13 @@ class TurnPipeline:
             "supervisor_event": None,
             "final_response": "",
             "turn_id": None,
+            "directive": None,
+            "directive_id": None,
+            "user_view_id": None,
+            "session_theory_id": None,
+            "cognition_error": None,
+            "cognition_tokens": (0, 0),
+            "new_contradictions": [],
         }
 
         result_state: dict[str, Any] = await self._graph.ainvoke(initial_state)
@@ -269,6 +326,8 @@ class TurnPipeline:
         g.add_node("understander", self._node_understander)
         g.add_node("clarification_reply", self._node_clarification_reply)
         g.add_node("orchestrator", self._node_orchestrator)
+        g.add_node("cognition", self._node_cognition)
+        g.add_node("navigator", self._node_navigator)
         g.add_node("onboarding", self._node_onboarding)
         g.add_node("researcher", self._node_researcher)
         g.add_node("coach", self._node_coach)
@@ -294,6 +353,9 @@ class TurnPipeline:
         # --- After orchestrator: route to onboarding, Flow A/B (coach only),
         #     or Flow C fan-out (researcher + coach in parallel) ---
         g.add_edge("orchestrator", "orchestrator_route")
+        # v2: cognition → navigator → the same move-based fan-out bridge.
+        g.add_edge("cognition", "navigator")
+        g.add_edge("navigator", "orchestrator_route")
         g.add_node("orchestrator_route", lambda s: {})  # no-op fan-out bridge
         g.add_conditional_edges(
             "orchestrator_route",
@@ -394,6 +456,162 @@ class TurnPipeline:
             state.get("fact_count", 0),
         )
         return {"flow": flow, "is_new_user": is_new, "is_flow_c": flow == "C"}
+
+    async def _node_cognition(self, state: TurnState) -> dict[str, Any]:
+        """v2: load the prior user model, then Session Theorist ∥ User Modeler."""
+        session: Session = state["session"]
+        user_id = state["user_id"]
+        intent: IntentPacket = state["intent_packet"]
+        recent = state.get("recent_turns", [])
+        turn_index = recent[-1].turn_index + 1 if recent else 0
+        base: dict[str, Any] = {"turn_index": turn_index, "session_mode": "coach"}
+        try:
+            repo = self._cognition_repo
+            snapshot = await repo.latest_user_view(user_id) or UserView()
+            stored = await repo.open_questions(user_id)
+            prior_view = snapshot.model_copy(
+                update={
+                    "facts": state.get("user_facts", {}),
+                    "hypotheses": state.get("active_hypotheses", []),
+                    "open_questions_queue": [
+                        q for q in snapshot.open_questions_queue if q.source == "modeler"
+                    ]
+                    + stored,
+                }
+            )
+            prior_theory = await repo.latest_session_theory(session.session_id)
+            since, _ = await repo.turns_since_checkpoint(session.session_id)
+            mode = await repo.get_session_mode(session.session_id)
+            base.update(session_mode=mode, turns_since_checkpoint=since)
+
+            theory_res, (model_res, view, new_contras) = await asyncio.gather(
+                self._session_theorist.run(
+                    SessionTheoristInput(
+                        user_message=state["user_message"],
+                        intent=intent,
+                        recent_turns=recent,
+                        prior_theory=prior_theory,
+                        context=context_slice_for(Consumer.SESSION_THEORIST, prior_view),
+                        turn_index=turn_index,
+                    ),
+                    user_id=user_id,
+                ),
+                self._user_modeler.run(
+                    UserModelerInput(
+                        user_message=state["user_message"],
+                        intent=intent,
+                        recent_turns=recent,
+                        prior_view=prior_view,
+                        turn_index=turn_index,
+                    ),
+                    user_id=user_id,
+                ),
+            )
+        except Exception as exc:
+            logger.exception("Cognition failed; falling back to elicit.")
+            return {**base, "cognition_error": f"cognition: {type(exc).__name__}"}
+
+        return {
+            **base,
+            "user_view": view,
+            "session_theory_v2": theory_res.value,
+            "theory_is_fallback": theory_res.fallback_reason is not None,
+            "new_contradictions": new_contras,
+            "cognition_error": (
+                f"user_modeler: {model_res.fallback_reason}" if model_res.fallback_reason else None
+            ),
+            "cognition_tokens": (
+                theory_res.tokens_in + model_res.tokens_in,
+                theory_res.tokens_out + model_res.tokens_out,
+            ),
+        }
+
+    async def _node_navigator(self, state: TurnState) -> dict[str, Any]:
+        """v2: turn contradictions into cards, pick the move, persist cognition rows."""
+        user_id = state["user_id"]
+        session: Session = state["session"]
+        intent: IntentPacket = state["intent_packet"]
+        view: UserView | None = state.get("user_view")
+        theory: SessionTheory | None = state.get("session_theory_v2")
+        mode: Mode = state.get("session_mode", "coach")
+        turn_index = state.get("turn_index", 0)
+        error = state.get("cognition_error")
+        repo = self._cognition_repo
+        result: dict[str, Any] = {}
+
+        if view is not None:
+            view = await self._save_cards(user_id, view, state.get("new_contradictions", []))
+
+        if error is not None or view is None or theory is None:
+            directive = fallback_directive(
+                reason=error or "cognition produced no state",
+                specific_ask=intent.specific_ask,
+                view=view,
+                mode=mode,
+                turn_index=turn_index,
+            )
+        else:
+            directive = self._navigator.decide(
+                NavigatorInput(
+                    intent=intent,
+                    session_theory=theory,
+                    theory_is_fallback=state.get("theory_is_fallback", False),
+                    user_view=view,
+                    turn_index=turn_index,
+                    turns_since_checkpoint=state.get("turns_since_checkpoint", 0),
+                    session_mode=mode,
+                )
+            )
+        logger.info("Navigator: move=%s rule=%s", directive.move, directive.rule)
+
+        try:
+            directive_id = await repo.save_directive(user_id, directive)
+            directive = directive.model_copy(update={"directive_id": directive_id})
+            result["directive_id"] = directive_id
+            if view is not None and error is None:
+                result["user_view_id"] = await repo.save_user_view(user_id, view)
+            if theory is not None and not state.get("theory_is_fallback", False):
+                result["session_theory_id"] = await repo.save_session_theory(
+                    session.session_id, theory
+                )
+        except Exception:
+            logger.exception("Failed to persist cognition rows; continuing.")
+
+        flow = "C" if directive.move == "deliberate" else "B"
+        return {
+            **result,
+            "user_view": view,
+            "directive": directive,
+            "flow": flow,
+            "is_flow_c": flow == "C",
+        }
+
+    async def _save_cards(
+        self, user_id: UUID, view: UserView, contradictions: list[Contradiction]
+    ) -> UserView:
+        """Persist a re-examination card per new contradiction and queue it."""
+        queued: list[OpenQuestion] = []
+        for c in contradictions:
+            question = c.suggested_question or f"Can we look at this together: {c.summary}?"
+            try:
+                card_id = await self._cognition_repo.save_card(
+                    ReExaminationCard(
+                        user_id=user_id,
+                        contradiction_summary=c.summary,
+                        target_hypothesis_id=c.target_hypothesis_id,
+                        target_fact_key=c.target_fact_key,
+                        suggested_question=question,
+                    )
+                )
+            except Exception:
+                logger.exception("Failed to save re-examination card.")
+                continue
+            queued.append(
+                OpenQuestion(question=question, priority=1, source="reactive", card_id=card_id)
+            )
+        if not queued:
+            return view
+        return view.model_copy(update={"open_questions_queue": queued + view.open_questions_queue})
 
     async def _node_onboarding(self, state: TurnState) -> dict[str, Any]:
         """Onboarding flow (step 6 — onboarding path)."""
@@ -632,7 +850,51 @@ class TurnPipeline:
         if supervisor_event is not None and supervisor_event.action != "pass":
             await self._save_supervisor_event(turn_id, supervisor_event)
 
+        directive: Directive | None = state.get("directive")
+        if directive is not None:
+            await self._persist_cognition(state, turn_id, directive)
+
         return {"turn_id": turn_id}
+
+    async def _persist_cognition(
+        self, state: TurnState, turn_id: UUID, directive: Directive
+    ) -> None:
+        """Link cognition rows to the turn, consume the card, schedule the audit."""
+        producer = "synthesizer" if state.get("is_flow_c") else "coach"
+        try:
+            await self._cognition_repo.link_turn(
+                turn_id=turn_id,
+                directive_id=state.get("directive_id"),
+                user_view_id=state.get("user_view_id"),
+                session_theory_id=state.get("session_theory_id"),
+                move_used=directive.move,
+                producer_used=producer,
+                turns_since_checkpoint=state.get("turns_since_checkpoint", 0),
+                cognition_tokens=state.get("cognition_tokens", (0, 0)),
+                production_tokens=(0, 0),
+            )
+            if directive.scope.card_id is not None:
+                await self._cognition_repo.consume_card(directive.scope.card_id, turn_id)
+        except Exception:
+            logger.exception("Failed to link cognition rows to turn %s", turn_id)
+
+        view: UserView | None = state.get("user_view")
+        if view is not None and UserModelerAudit.is_due(state.get("turn_index", 0)):
+            self._spawn(self._run_audit(state["user_id"], view), name=f"audit-{turn_id}")
+
+    async def _run_audit(self, user_id: UUID, view: UserView) -> None:
+        """Background: periodic User Modeler audit."""
+        try:
+            findings = await self._user_modeler_audit.run(view, user_id=user_id)
+            await self._cognition_repo.save_audit(user_id, uuid4(), findings)
+        except Exception:
+            logger.exception("User Modeler audit failed for user %s", user_id)
+
+    def _spawn(self, coro: Coroutine[Any, Any, None], *, name: str) -> None:
+        """Run ``coro`` in the background, keeping a reference until it finishes."""
+        task = asyncio.create_task(coro, name=name)
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
 
     async def _node_session_update(self, state: TurnState) -> dict[str, Any]:
         """Step 8: Update session theory."""
@@ -670,7 +932,7 @@ class TurnPipeline:
         if intent and intent.needs_clarification and intent.clarification_question:
             logger.debug("Understander requested clarification.")
             return "clarification_reply"
-        return "orchestrator"
+        return "cognition" if self._cognition_enabled else "orchestrator"
 
     def _route_orchestrator(self, state: TurnState) -> list[str] | str:
         """Fan-out to researcher + coach for Flow C; single route otherwise."""

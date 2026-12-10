@@ -79,6 +79,9 @@ class Settings(BaseSettings):
     # deployment_version property combines it with the SHA.
     deployment_tag: str | None = Field(default=None, alias="DEPLOYMENT_TAG")
 
+    # v2 cognition layer. Off restores v1 Orchestrator routing.
+    cognition_enabled: bool = Field(default=True, alias="COGNITION_ENABLED")
+
     @property
     def deployment_version(self) -> str:
         """Return a compact version string stamped onto every turn row.

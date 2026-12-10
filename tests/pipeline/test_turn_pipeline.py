@@ -124,11 +124,12 @@ def pipeline_mocks() -> tuple[MockLLMClient, TurnPipeline]:
 
     ``_onboarding_policy.is_new_user`` is mocked to return ``False`` so tests
     exercise the standard Coach/Critic paths. Onboarding is tested separately
-    in ``tests/pipeline/test_onboarding.py``.
+    in ``tests/pipeline/test_onboarding.py``. These tests pin v1 Orchestrator
+    routing; the v2 cognition path is covered in ``test_cognition_routing.py``.
     """
     mock = MockLLMClient()
     factory = _make_factory(mock)
-    pipeline = TurnPipeline(factory)
+    pipeline = TurnPipeline(factory, cognition_enabled=False)
 
     structured, episodic, semantic = _patch_repos(user_facts={"location": "London"})
     pipeline._structured = structured

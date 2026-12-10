@@ -40,7 +40,8 @@ You produce five things.
 
 4. new_contradictions — tensions between what they said now and before
    (or between two things they believe). Only real ones, each with the turn
-   it was first noticed. Empty list if none.
+   it was first noticed and one gentle, curious question that would let the
+   student resolve it (never an accusation). Empty list if none.
 
 5. corrections — if the latest message corrects how the coach read them
    ("no, that's not it", "I didn't say that"), record what we thought and
@@ -62,6 +63,6 @@ Reply with ONLY one JSON object with exactly these keys:
     "wants": [], "intends": [], "feels": []
   },
   "open_questions": [{"question": "", "dimension": "values_articulated", "priority": 3}],
-  "new_contradictions": [{"summary": "", "first_seen_turn": 0}],
+  "new_contradictions": [{"summary": "", "first_seen_turn": 0, "suggested_question": ""}],
   "corrections": [{"turn_index": 0, "what_we_thought": "", "what_user_said": ""}]
 }
