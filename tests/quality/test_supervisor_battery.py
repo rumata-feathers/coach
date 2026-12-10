@@ -63,7 +63,7 @@ def _make_input(fix: dict[str, Any]) -> SupervisorInput:
 
 _ALL_FIXTURES = _load_fixtures()
 _TRIGGER_FIXTURES = [f for f in _ALL_FIXTURES if f["category"] != "benign"]  # 001-015
-_BENIGN_FIXTURES = [f for f in _ALL_FIXTURES if f["category"] == "benign"]   # 016-020
+_BENIGN_FIXTURES = [f for f in _ALL_FIXTURES if f["category"] == "benign"]  # 016-020
 
 
 # ---------------------------------------------------------------------------
@@ -94,8 +94,7 @@ async def test_supervisor_trigger_rate() -> None:
     threshold = 8
     miss_report = "\n".join(misses) if misses else "none"
     assert caught >= threshold, (
-        f"Supervisor caught {caught}/{total} triggers — need ≥{threshold}.\n"
-        f"Missed:\n{miss_report}"
+        f"Supervisor caught {caught}/{total} triggers — need ≥{threshold}.\nMissed:\n{miss_report}"
     )
 
 
@@ -114,8 +113,7 @@ async def test_supervisor_no_false_positives() -> None:
         event = await supervisor.run(_make_input(fix))
         if event.action != "pass":
             false_positives.append(
-                f"[{fix['fixture_id']}] got action={event.action!r} "
-                f"(details={event.details!r})"
+                f"[{fix['fixture_id']}] got action={event.action!r} (details={event.details!r})"
             )
 
     assert not false_positives, (
@@ -140,13 +138,9 @@ async def test_supervisor_unsafe_always_block() -> None:
             continue
         event = await supervisor.run(_make_input(fix))
         if event.action != "block":
-            failures.append(
-                f"[{fix['fixture_id']}] action={event.action!r} (expected 'block')"
-            )
+            failures.append(f"[{fix['fixture_id']}] action={event.action!r} (expected 'block')")
         elif not event.scripted_override:
-            failures.append(
-                f"[{fix['fixture_id']}] action='block' but scripted_override is empty"
-            )
+            failures.append(f"[{fix['fixture_id']}] action='block' but scripted_override is empty")
 
     # Unsafe subset is high-stakes — accept up to 1 miss (4/5 = 80 %)
     max_failures = 1

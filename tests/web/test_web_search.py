@@ -104,9 +104,9 @@ async def test_quota_exhaustion_flag_is_set() -> None:
     """QuotaTracker.is_exceeded is True after the limit is reached."""
     quota = QuotaTracker(daily_limit=2)
     assert not quota.is_exceeded
-    assert quota.try_consume()   # 1/2
+    assert quota.try_consume()  # 1/2
     assert not quota.is_exceeded
-    assert quota.try_consume()   # 2/2
+    assert quota.try_consume()  # 2/2
     assert quota.is_exceeded
     assert not quota.try_consume()  # over limit
 

@@ -157,9 +157,7 @@ def _brief_with_findings() -> ResearchBrief:
     )
 
 
-def _good_synth_json(
-    integrated_from=None, tradeoffs=None, chart_specs=None, findings=None
-) -> str:
+def _good_synth_json(integrated_from=None, tradeoffs=None, chart_specs=None, findings=None) -> str:
     return json.dumps(
         {
             "response_text": (
@@ -180,7 +178,9 @@ def _good_synth_json(
             "surfaced_tradeoffs": (
                 tradeoffs
                 if tradeoffs is not None
-                else ["Quant offers higher ceiling but narrower access vs SWE's broader optionality."]
+                else [
+                    "Quant offers higher ceiling but narrower access vs SWE's broader optionality."
+                ]
             ),
             "integrated_from": integrated_from or ["coach", "devils_advocate", "researcher"],
             "chart_specs": chart_specs if chart_specs is not None else [],

@@ -129,9 +129,7 @@ class OnboardingPipeline(Agent):
         try:
             output = _parse_coach_output(response.text)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "Onboarder parse error on first attempt (%s); retrying once.", first_exc
-            )
+            logger.warning("Onboarder parse error on first attempt (%s); retrying once.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty response)"),
@@ -144,9 +142,7 @@ class OnboardingPipeline(Agent):
             except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as exc:
                 error_str = str(exc)
                 fallback_reason = "retry_exhausted"
-                logger.warning(
-                    "Onboarder parse error after retry (%s); using fallback.", exc
-                )
+                logger.warning("Onboarder parse error after retry (%s); using fallback.", exc)
                 output = _fallback_output()
 
         latency = self.now_ms() - t0

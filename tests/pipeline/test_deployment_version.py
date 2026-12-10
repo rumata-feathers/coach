@@ -178,7 +178,13 @@ def _critic_pass_json() -> str:
 
 def _supervisor_pass_json() -> str:
     return json.dumps(
-        {"event_type": None, "severity": None, "details": None, "action": "pass", "scripted_override": None}
+        {
+            "event_type": None,
+            "severity": None,
+            "details": None,
+            "action": "pass",
+            "scripted_override": None,
+        }
     )
 
 

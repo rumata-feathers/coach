@@ -17,6 +17,7 @@ from career_coach.api.routes import _require_admin
 
 # ── Minimal test app ──────────────────────────────────────────────────────────
 
+
 def _make_test_app(chat_limit: str = "60/hour", users_limit: str = "5/hour") -> FastAPI:
     """Build a stripped-down FastAPI app that exercises the limiter logic."""
     app = FastAPI()
@@ -97,9 +98,13 @@ async def test_chat_rate_limit_different_ips_are_independent() -> None:
             assert r.status_code == 200
 
         # First IP is now at the limit
-        assert (await client.post("/chat", headers={"X-Forwarded-For": "1.1.1.1"})).status_code == 429
+        assert (
+            await client.post("/chat", headers={"X-Forwarded-For": "1.1.1.1"})
+        ).status_code == 429
         # Second IP is still free
-        assert (await client.post("/chat", headers={"X-Forwarded-For": "2.2.2.2"})).status_code == 200
+        assert (
+            await client.post("/chat", headers={"X-Forwarded-For": "2.2.2.2"})
+        ).status_code == 200
 
 
 async def test_429_body_has_correct_shape() -> None:

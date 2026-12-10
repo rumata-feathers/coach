@@ -108,9 +108,7 @@ def _brief_json(
             "next_questions": ["What programming languages do quant firms expect?"],
             "used_kb_files": ["kb/careers/quant_finance.yaml"],
             "web_searches_run": ["quant finance graduate salary UK 2025"],
-            "web_sources_consulted": [
-                "https://www.efinancialcareers.com/news/quant-salary-2025"
-            ],
+            "web_sources_consulted": ["https://www.efinancialcareers.com/news/quant-salary-2025"],
         }
     )
 
@@ -479,9 +477,7 @@ class TestResearchBriefValidation:
 # 7. Live integration test (skipped without real API keys)
 # ---------------------------------------------------------------------------
 
-_SKIP_LIVE = not (
-    os.getenv("TAVILY_API_KEY") and os.getenv("HUGGINGFACE_API_TOKEN")
-)
+_SKIP_LIVE = not (os.getenv("TAVILY_API_KEY") and os.getenv("HUGGINGFACE_API_TOKEN"))
 
 
 @pytest.mark.live
@@ -509,6 +505,4 @@ async def test_researcher_live_integration() -> None:
     assert len(brief.caveats) >= 1 or len(brief.findings) >= 2
     for finding in brief.findings:
         assert finding.citations, f"Finding has no citations: {finding.claim}"
-    assert brief.web_sources_consulted or brief.used_kb_files, (
-        "Brief has no consulted sources"
-    )
+    assert brief.web_sources_consulted or brief.used_kb_files, "Brief has no consulted sources"

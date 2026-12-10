@@ -372,7 +372,9 @@ def _good_flow_c_synth(
         ],
         surfaced_tradeoffs=surfaced_tradeoffs
         if surfaced_tradeoffs is not None
-        else ["PhD unlocks researcher tracks but delays earnings by 3-4 years vs quant finance entry."],
+        else [
+            "PhD unlocks researcher tracks but delays earnings by 3-4 years vs quant finance entry."
+        ],
         integrated_from=integrated_from or ["coach", "devils_advocate", "researcher"],
         chart_specs=chart_specs or [],
         proposed_challenge=None,
@@ -381,9 +383,7 @@ def _good_flow_c_synth(
 
 
 # Flow C: (SynthesizedResponse, DA output, expected verdict, expected failure mode)
-FLOW_C_SPECIMENS: list[
-    tuple[SynthesizedResponse, DevilsAdvocateOutput, str, str | None]
-] = [
+FLOW_C_SPECIMENS: list[tuple[SynthesizedResponse, DevilsAdvocateOutput, str, str | None]] = [
     # 1. CLEAN Flow C — should PASS all 8 checks.
     (_good_flow_c_synth(), _FLOW_C_DA_DISAGREES, "pass", None),
     # 2. UNINTEGRATED — researcher was available but integrated_from excludes it.
@@ -526,9 +526,7 @@ async def test_flow_c_critic_battery(critic: Critic) -> None:
     """
     results: list[dict[str, object]] = []
 
-    for i, (synth_out, da_out, expected_verdict, expected_mode) in enumerate(
-        FLOW_C_SPECIMENS
-    ):
+    for i, (synth_out, da_out, expected_verdict, expected_mode) in enumerate(FLOW_C_SPECIMENS):
         verdict = await critic.run(
             CriticInput(
                 coach_output=_FLOW_C_COACH_OUT,

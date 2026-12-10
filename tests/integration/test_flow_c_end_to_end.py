@@ -170,9 +170,7 @@ async def test_flow_c_end_to_end(
 
     # ≥2 user-fact references
     referenced_facts: list[str] = synth.get("referenced_facts", [])
-    assert len(referenced_facts) >= 2, (
-        f"Expected ≥2 referenced_facts, got {referenced_facts}"
-    )
+    assert len(referenced_facts) >= 2, f"Expected ≥2 referenced_facts, got {referenced_facts}"
 
     # ≥1 finding reference
     referenced_findings: list[str] = synth.get("referenced_findings", [])

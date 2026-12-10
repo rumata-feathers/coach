@@ -45,9 +45,7 @@ from career_coach.llm.factory import LLMFactory
 from career_coach.memory.semantic import SemanticRepo
 from career_coach.pipeline.turn import TurnPipeline
 
-_FIXTURES_DIR = (
-    Path(__file__).resolve().parents[1] / "tests" / "quality" / "distillation_fixtures"
-)
+_FIXTURES_DIR = Path(__file__).resolve().parents[1] / "tests" / "quality" / "distillation_fixtures"
 _JUDGE_MODEL_ALIAS = "coach"  # Qwen3-235B — highest-quality judge
 
 
@@ -102,12 +100,12 @@ async def _judge_theme_present(
     """
     prompt = (
         "You are evaluating whether a set of hypotheses about a person expresses a given theme.\n\n"
-        f"Theme to check: \"{theme}\"\n\n"
+        f'Theme to check: "{theme}"\n\n'
         "Hypotheses:\n"
         f"{hypotheses_text}\n\n"
         "Does this set of hypotheses include at least one that substantively expresses "
         "the theme? Answer with JSON only:\n"
-        "{\"present\": true, \"reason\": \"one sentence\"} or {\"present\": false, \"reason\": \"one sentence\"}"
+        '{"present": true, "reason": "one sentence"} or {"present": false, "reason": "one sentence"}'
     )
     client = factory.client_for(_JUDGE_MODEL_ALIAS)
     model = factory.config_for(_JUDGE_MODEL_ALIAS).model
@@ -238,7 +236,9 @@ def _render_report(
     total_score = sum(float(r["score"]) for r in results)
     total_max = sum(float(r["max_score"]) for r in results)
     avg = total_score / len(results) if results else 0.0
-    pass_rate = sum(1 for r in results if float(r["normalised"]) >= 0.5) / len(results) if results else 0.0
+    pass_rate = (
+        sum(1 for r in results if float(r["normalised"]) >= 0.5) / len(results) if results else 0.0
+    )
 
     lines = [
         "# Distillation Quality Baseline",
@@ -332,11 +332,11 @@ async def _main(output_path: Path) -> int:
 
     # Summary
     avg = sum(float(r["normalised"]) for r in results) / len(results) if results else 0.0
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"AVERAGE NORMALISED SCORE: {avg:.2f}  (pass threshold: 0.70)")
     passed = avg >= 0.70
     print(f"RESULT: {'PASS' if passed else 'FAIL'}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     # Write report
     report = _render_report(results, elapsed)

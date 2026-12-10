@@ -155,8 +155,8 @@ class EpisodicRepo:
                 critic_verdicts,
                 tokens_used,
                 research_brief_id,
-                devils_advocate_output,          # dict | None — codec encodes
-                synthesizer_output,              # dict | None — codec encodes
+                devils_advocate_output,  # dict | None — codec encodes
+                synthesizer_output,  # dict | None — codec encodes
                 chart_specs if chart_specs is not None else [],  # list — codec encodes
                 deployment_version,
             )

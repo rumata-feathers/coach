@@ -69,9 +69,7 @@ class Profiler(Agent):
         try:
             output = _parse_output(response.text)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "Profiler parse error on first attempt (%s); retrying once.", first_exc
-            )
+            logger.warning("Profiler parse error on first attempt (%s); retrying once.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty response)"),
@@ -175,9 +173,7 @@ class Profiler(Agent):
                 result.get("deduped", 0),
             )
         except Exception as exc:
-            logger.error(
-                "Auto-distillation failed for user %s: %s", user_id, exc, exc_info=True
-            )
+            logger.error("Auto-distillation failed for user %s: %s", user_id, exc, exc_info=True)
 
 
 # ---- helpers ---------------------------------------------------------------
@@ -192,9 +188,7 @@ def _parse_output(raw: str) -> ProfilerOutput:
     data = json.loads(text)
     new_facts = [FactUpdate(**f) for f in data.get("new_facts", [])]
     fact_updates = [FactUpdate(**f) for f in data.get("fact_updates", [])]
-    hypothesis_evidence = [
-        EvidenceDraft(**e) for e in data.get("hypothesis_evidence", [])
-    ]
+    hypothesis_evidence = [EvidenceDraft(**e) for e in data.get("hypothesis_evidence", [])]
     return ProfilerOutput(
         new_facts=new_facts,
         fact_updates=fact_updates,

@@ -83,9 +83,7 @@ class CoachOutput(BaseModel):
     def _max_one_chart(cls, v: list[ChartSpec]) -> list[ChartSpec]:
         """v1 allows at most 1 chart per Coach response."""
         if len(v) > 1:
-            raise ValueError(
-                f"CoachOutput allows at most 1 chart in v1, got {len(v)}"
-            )
+            raise ValueError(f"CoachOutput allows at most 1 chart in v1, got {len(v)}")
         return v
 
 
@@ -482,9 +480,7 @@ class SynthesizedResponse(BaseModel):
     def _max_one_chart(cls, v: list[ChartSpec]) -> list[ChartSpec]:
         """v1 allows at most 1 chart per synthesized response."""
         if len(v) > 1:
-            raise ValueError(
-                f"SynthesizedResponse allows at most 1 chart in v1, got {len(v)}"
-            )
+            raise ValueError(f"SynthesizedResponse allows at most 1 chart in v1, got {len(v)}")
         return v
 
     @field_validator("integrated_from")
@@ -494,9 +490,7 @@ class SynthesizedResponse(BaseModel):
     ) -> list[Literal["coach", "devils_advocate", "researcher"]]:
         """Coach output is always present on Flow C — must be in integrated_from."""
         if "coach" not in v:
-            raise ValueError(
-                "SynthesizedResponse.integrated_from must always include 'coach'."
-            )
+            raise ValueError("SynthesizedResponse.integrated_from must always include 'coach'.")
         return v
 
 

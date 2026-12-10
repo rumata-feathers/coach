@@ -141,7 +141,9 @@ async def test_create_user_returns_422_on_empty_name(migrated_db: str) -> None:
 async def test_chat_returns_response(api_client) -> None:  # type: ignore[no-untyped-def]
     client, mock = api_client
     # First create a user
-    user_resp = await client.post("/users", json={"display_name": f"chat_test_{uuid4().hex[:6]}", "is_test": True})
+    user_resp = await client.post(
+        "/users", json={"display_name": f"chat_test_{uuid4().hex[:6]}", "is_test": True}
+    )
     user_id = user_resp.json()["user_id"]
 
     # Reset mock queue for this test

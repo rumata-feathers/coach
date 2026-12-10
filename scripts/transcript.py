@@ -74,7 +74,7 @@ async def list_sessions(pool: object) -> None:
     print("-" * 85)
     for r in rows:
         created = str(r["started_at"])[:19]
-        print(f"{str(r['session_id']):<38}  {r['display_name']:<20}  {created:<20}  {r['turns']}")
+        print(f"{r['session_id']!s:<38}  {r['display_name']:<20}  {created:<20}  {r['turns']}")
 
 
 async def show_session(pool: object, session_id: str, full: bool = False) -> None:
@@ -136,12 +136,15 @@ async def _main() -> None:
         # Try to load from settings (reads .env)
         try:
             from career_coach.config import get_settings
+
             dsn = get_settings().supabase_db_url
         except Exception:
             dsn = os.environ.get("SUPABASE_DB_URL", "")
 
     if not dsn:
-        print("ERROR: no DSN. Pass --dsn 'postgresql://...' or set SUPABASE_DB_URL.", file=sys.stderr)
+        print(
+            "ERROR: no DSN. Pass --dsn 'postgresql://...' or set SUPABASE_DB_URL.", file=sys.stderr
+        )
         sys.exit(1)
 
     # Detect remote vs local to set SSL
@@ -150,7 +153,8 @@ async def _main() -> None:
 
     pool = await asyncpg.create_pool(
         dsn=dsn,
-        min_size=1, max_size=3,
+        min_size=1,
+        max_size=3,
         ssl=ssl,
         statement_cache_size=0 if ssl else 100,
         timeout=20.0,

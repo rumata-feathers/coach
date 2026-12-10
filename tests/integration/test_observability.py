@@ -96,9 +96,9 @@ async def test_retry_exhausted_written_to_agent_calls(migrated_db: str) -> None:
     # Coach: valid on first attempt (flow A, no Critic)
     # Profiler: valid
     mock.queue(
-        "",          # Understander attempt 1 — empty → triggers retry
-        "",          # Understander attempt 2 — empty → fallback
-        _coach_json(),   # Coach
+        "",  # Understander attempt 1 — empty → triggers retry
+        "",  # Understander attempt 2 — empty → fallback
+        _coach_json(),  # Coach
         _profiler_json(),  # Profiler (background)
     )
     factory = _make_factory(mock)
@@ -126,6 +126,7 @@ async def test_retry_exhausted_written_to_agent_calls(migrated_db: str) -> None:
 
     # Wait briefly for the background Profiler task to complete.
     import asyncio
+
     await asyncio.sleep(0.1)
 
     async with pool.acquire() as conn:
@@ -140,9 +141,7 @@ async def test_retry_exhausted_written_to_agent_calls(migrated_db: str) -> None:
         )
 
     assert row is not None, "No understander row found in agent_calls"
-    assert row["retry_count"] == 1, (
-        f"Expected retry_count=1, got {row['retry_count']}"
-    )
+    assert row["retry_count"] == 1, f"Expected retry_count=1, got {row['retry_count']}"
     assert row["fallback_reason"] == "retry_exhausted", (
         f"Expected fallback_reason='retry_exhausted', got {row['fallback_reason']!r}"
     )

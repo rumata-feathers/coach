@@ -90,7 +90,7 @@ Every agent follows this pattern:
 ```python
 class SomeAgent(Agent):
     def __init__(self, factory: LLMFactory) -> None:
-        super().__init__("some_agent", factory)   # name matches models.yaml key
+        super().__init__("some_agent", factory)  # name matches models.yaml key
 
     async def run(self, input_data: SomeInput) -> SomeOutput:
         prompt = self.render_prompt("some_agent.j2", **ctx)

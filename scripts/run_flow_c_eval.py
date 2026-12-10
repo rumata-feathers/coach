@@ -68,10 +68,26 @@ _CONFIG = _REPO_ROOT / "config" / "models.yaml"
 # Tradeoff signal words — at least one must appear in a deliberation response.
 _TRADEOFF_WORDS = frozenset(
     [
-        "tradeoff", "trade-off", "trade off", "however", "but",
-        "on the other hand", "whereas", "versus", "vs", "risk",
-        "downside", "disadvantage", "caveat", "although", "tension",
-        "weigh", "consider", "balance", "offset", "cost",
+        "tradeoff",
+        "trade-off",
+        "trade off",
+        "however",
+        "but",
+        "on the other hand",
+        "whereas",
+        "versus",
+        "vs",
+        "risk",
+        "downside",
+        "disadvantage",
+        "caveat",
+        "although",
+        "tension",
+        "weigh",
+        "consider",
+        "balance",
+        "offset",
+        "cost",
     ]
 )
 
@@ -82,6 +98,7 @@ _CITATION_RE = re.compile(r"\[\d+\]")
 # ---------------------------------------------------------------------------
 # Data classes
 # ---------------------------------------------------------------------------
+
 
 class FixtureResult:
     """Results for a single fixture run."""
@@ -109,6 +126,7 @@ class FixtureResult:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _load_fixtures(only: str | None = None) -> list[dict[str, Any]]:
     """Load YAML fixtures sorted by fixture_id."""
@@ -223,9 +241,7 @@ def _check_criteria(
     c3 = len(ref_facts) >= 2
     result.criteria["referenced_facts_gte_2"] = c3
     if not c3:
-        result.failures.append(
-            f"referenced_facts={ref_facts} (expected ≥2)"
-        )
+        result.failures.append(f"referenced_facts={ref_facts} (expected ≥2)")
 
     # 4. ≥1 inline citation [N]
     c4 = bool(_CITATION_RE.search(synth_response))
@@ -264,9 +280,7 @@ def _check_criteria(
     if chart_specs_raw:
         try:
             charts: list[dict[str, Any]] = (
-                json.loads(chart_specs_raw)
-                if isinstance(chart_specs_raw, str)
-                else chart_specs_raw
+                json.loads(chart_specs_raw) if isinstance(chart_specs_raw, str) else chart_specs_raw
             )
             if charts:
                 result.has_chart = True
@@ -321,6 +335,7 @@ async def _run_judge(
 # ---------------------------------------------------------------------------
 # Per-fixture runner
 # ---------------------------------------------------------------------------
+
 
 async def run_fixture(
     fixture: dict[str, Any],
@@ -380,6 +395,7 @@ async def run_fixture(
 # Report generation
 # ---------------------------------------------------------------------------
 
+
 def _render_report(
     results: list[FixtureResult],
     *,
@@ -401,8 +417,7 @@ def _render_report(
         f"**Fixtures run:** {len(results)}",
         f"**Pass rate:** {pass_count}/{len(results)} "
         f"({'✅' if pass_count >= 17 else '❌'} threshold ≥17/20)",
-        f"**Charts emitted:** {chart_count}/20 "
-        f"({'✅' if chart_count >= 5 else '❌'} threshold ≥5)",
+        f"**Charts emitted:** {chart_count}/20 ({'✅' if chart_count >= 5 else '❌'} threshold ≥5)",
         f"**Invented-data charts:** {bad_chart_count}/20 "
         f"({'✅' if bad_chart_count == 0 else '❌'} threshold 0)",
         f"**Estimated cost:** ~£{est_cost_gbp:.2f} "
@@ -446,14 +461,16 @@ def _render_report(
         lines.append("*No failures.*")
         lines.append("")
 
-    lines.extend([
-        "## Token usage",
-        "",
-        f"- Total tokens in:  {total_tokens_in:,}",
-        f"- Total tokens out: {total_tokens_out:,}",
-        f"- Estimated cost:   ~£{est_cost_gbp:.2f}",
-        "",
-    ])
+    lines.extend(
+        [
+            "## Token usage",
+            "",
+            f"- Total tokens in:  {total_tokens_in:,}",
+            f"- Total tokens out: {total_tokens_out:,}",
+            f"- Estimated cost:   ~£{est_cost_gbp:.2f}",
+            "",
+        ]
+    )
 
     return "\n".join(lines)
 
@@ -473,6 +490,7 @@ def _print_progress(result: FixtureResult, index: int, total: int) -> None:
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
+
 
 async def main(args: argparse.Namespace) -> int:
     settings = get_settings()
@@ -495,18 +513,16 @@ async def main(args: argparse.Namespace) -> int:
     factory = LLMFactory(config_path=_CONFIG)
     pipeline = TurnPipeline(factory)
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  Flow C Quality Eval — {len(fixtures)} fixtures")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     results: list[FixtureResult] = []
     t_start = time.monotonic()
 
     for i, fixture in enumerate(fixtures, 1):
         print(f"Running {fixture['fixture_id']} ({fixture.get('category', '?')})...")
-        result = await run_fixture(
-            fixture, pipeline, factory, run_judge=args.judge
-        )
+        result = await run_fixture(fixture, pipeline, factory, run_judge=args.judge)
         results.append(result)
         _print_progress(result, i, len(fixtures))
 
@@ -517,10 +533,10 @@ async def main(args: argparse.Namespace) -> int:
     chart_count = sum(1 for r in results if r.has_chart)
     bad_chart_count = sum(1 for r in results if r.has_chart and not r.chart_has_citation)
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  RESULTS: {pass_count}/{len(results)} passed ({elapsed:.0f}s)")
     print(f"  Charts emitted: {chart_count}  |  Bad charts: {bad_chart_count}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     report = _render_report(results, elapsed_s=elapsed)
 
@@ -531,11 +547,7 @@ async def main(args: argparse.Namespace) -> int:
     print(f"Report written to: {report_path}")
 
     # Exit code: 0 if thresholds met, 1 otherwise
-    threshold_pass = (
-        pass_count >= 17
-        and chart_count >= 5
-        and bad_chart_count == 0
-    )
+    threshold_pass = pass_count >= 17 and chart_count >= 5 and bad_chart_count == 0
     if not threshold_pass:
         failing = []
         if pass_count < 17:

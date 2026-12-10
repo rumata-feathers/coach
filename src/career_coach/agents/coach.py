@@ -83,9 +83,7 @@ class Coach(Agent):
         try:
             output = _parse_coach_output(response.text)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "Coach parse error on first attempt (%s); retrying once.", first_exc
-            )
+            logger.warning("Coach parse error on first attempt (%s); retrying once.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty response)"),

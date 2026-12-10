@@ -112,6 +112,7 @@ The `Orchestrator.decide` signature changes:
 ```python
 Flow = Literal["A", "B", "onboarding"]
 
+
 def decide(self, intent: IntentPacket, is_new_user: bool) -> Flow:
     if is_new_user:
         return "onboarding"

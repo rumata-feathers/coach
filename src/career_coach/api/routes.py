@@ -30,6 +30,7 @@ logger = logging.getLogger("career_coach.api.routes")
 
 # ---- Admin gate ----------------------------------------------------------
 
+
 async def _require_admin(x_admin_token: str | None = Header(default=None)) -> None:
     """Dependency: validate X-Admin-Token against ADMIN_TOKEN env var.
 
@@ -60,7 +61,10 @@ def _get_factory() -> LLMFactory:
 
 class CreateUserRequest(BaseModel):
     display_name: str = Field(..., min_length=1, max_length=200)
-    is_test: bool = Field(default=False, description="Mark as a test/dev user; excluded from daily reports by default.")
+    is_test: bool = Field(
+        default=False,
+        description="Mark as a test/dev user; excluded from daily reports by default.",
+    )
 
 
 class CreateUserResponse(BaseModel):
@@ -231,8 +235,7 @@ async def _run_distillation(user_id: UUID) -> None:
         await run_distillation(user_id)
     except ImportError:
         logger.warning(
-            "Distillation job not yet implemented (Task 10). "
-            "Skipping distillation for user %s.",
+            "Distillation job not yet implemented (Task 10). Skipping distillation for user %s.",
             user_id,
         )
     except Exception as exc:

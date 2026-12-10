@@ -192,9 +192,7 @@ class TestDAGroundsInUserProfile:
         # Inspect the recorded call — the prompt is the first message's content
         assert mock.calls, "No LLM call was recorded"
         first_message_content = mock.calls[0].messages[0].content
-        assert "Warwick" in first_message_content, (
-            "user_facts not rendered into the prompt"
-        )
+        assert "Warwick" in first_message_content, "user_facts not rendered into the prompt"
 
     @pytest.mark.asyncio
     async def test_user_profile_source_type_accepted(self) -> None:
@@ -225,9 +223,7 @@ class TestDAGroundsInUserProfile:
         da = _make_da(mock)
 
         output = await da.run(_make_input())
-        assert all(
-            cp.source_type == "user_profile" for cp in output.counter_points
-        )
+        assert all(cp.source_type == "user_profile" for cp in output.counter_points)
 
 
 # ---------------------------------------------------------------------------

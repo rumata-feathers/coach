@@ -15,6 +15,7 @@ class ResearcherInput(BaseModel):
     user_facts: dict[str, Any] = Field(default_factory=dict)
     turn_id: UUID
 
+
 class ResearcherOutput(BaseModel):
     summary: str
     sources: list[str] = Field(default_factory=list)
@@ -82,6 +83,7 @@ from career_coach.llm.client import Message
 from career_coach.llm.factory import LLMFactory
 from career_coach.models.agent_io import ResearcherInput, ResearcherOutput
 
+
 class Researcher(Agent):
     def __init__(self, factory: LLMFactory) -> None:
         super().__init__("researcher", factory)  # matches models.yaml key
@@ -141,10 +143,12 @@ from career_coach.llm.mock import MockLLMClient
 
 _CONFIG = Path(__file__).resolve().parents[2] / "config" / "models.yaml"
 
+
 def _make_factory(mock):
     factory = LLMFactory(config_path=_CONFIG)
     factory.register_client("huggingface", mock)
     return factory
+
 
 async def test_researcher_returns_valid_output() -> None:
     mock = MockLLMClient(default_response=_good_json())
@@ -152,6 +156,7 @@ async def test_researcher_returns_valid_output() -> None:
     output = await researcher.run(_make_input())
     assert isinstance(output, ResearcherOutput)
     assert output.summary
+
 
 async def test_researcher_falls_back_on_malformed_json() -> None:
     mock = MockLLMClient(default_response="not json")

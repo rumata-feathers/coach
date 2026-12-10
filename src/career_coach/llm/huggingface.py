@@ -122,7 +122,7 @@ class HuggingFaceClient(LLMClient):
         # reasoning block inline in content rather than in reasoning_content.
         if "<think>" in text and "</think>" in text:
             end = text.rfind("</think>")
-            after_think = text[end + len("</think>"):].strip()
+            after_think = text[end + len("</think>") :].strip()
             if after_think:
                 text = after_think
             else:

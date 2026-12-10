@@ -33,7 +33,7 @@ _TEST_PREFIXES: list[str] = [
     "chat_test_",
     "session_test_",
     "distill_",
-    "distil_",       # alternate spelling in distillation eval scripts
+    "distil_",  # alternate spelling in distillation eval scripts
     "dedup_",
     "memloop_",
     "sup-block-",
@@ -41,7 +41,7 @@ _TEST_PREFIXES: list[str] = [
     "integration_",
     "obs_test_",
     "continuity_",
-    "test_",         # test_memory.py: "test_<hex8>"
+    "test_",  # test_memory.py: "test_<hex8>"
     "eval-flowc-",
     "demo_",
     # flow-c end-to-end
@@ -60,15 +60,9 @@ _TEST_EXACT: list[str] = [
 
 def _build_where() -> str:
     """Return the WHERE clause identifying test users."""
-    prefix_checks = "\n        OR ".join(
-        f"display_name LIKE '{p}%'" for p in _TEST_PREFIXES
-    )
+    prefix_checks = "\n        OR ".join(f"display_name LIKE '{p}%'" for p in _TEST_PREFIXES)
     exact_list = ", ".join(f"'{e}'" for e in _TEST_EXACT)
-    return (
-        f"(\n        {prefix_checks}\n"
-        f"        OR display_name IN ({exact_list})\n"
-        "    )"
-    )
+    return f"(\n        {prefix_checks}\n        OR display_name IN ({exact_list})\n    )"
 
 
 async def _run(dsn: str, apply: bool) -> None:
@@ -96,12 +90,13 @@ async def _run(dsn: str, apply: bool) -> None:
 
         print(f"Found {len(rows)} legacy test user(s) to mark is_test = TRUE:\n")
         for r in rows:
-            print(f"  {str(r['user_id'])[:8]}…  {r['display_name']!r:40s}  created {str(r['created_at'])[:16]}")
+            print(
+                f"  {str(r['user_id'])[:8]}…  {r['display_name']!r:40s}  created {str(r['created_at'])[:16]}"
+            )
 
         if not apply:
             print(
-                f"\nDry-run — no changes made.  "
-                f"Re-run with --apply to update {len(rows)} row(s)."
+                f"\nDry-run — no changes made.  Re-run with --apply to update {len(rows)} row(s)."
             )
             return
 
@@ -132,7 +127,7 @@ def _parse_args() -> tuple[str | None, bool]:
             i += 1
             dsn = argv[i] if i < len(argv) else None
         elif a.startswith("--dsn="):
-            dsn = a[len("--dsn="):]
+            dsn = a[len("--dsn=") :]
         elif a in ("-h", "--help"):
             print(__doc__)
             sys.exit(0)
@@ -145,9 +140,11 @@ def _resolve_dsn(override: str | None) -> str:
         return override
     try:
         from career_coach.config import get_settings
+
         return get_settings().supabase_db_url
     except Exception:
         import os
+
         return os.environ.get("SUPABASE_DB_URL", "")
 
 

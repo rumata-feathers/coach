@@ -165,9 +165,7 @@ async def test_distillation_dedup_prevents_duplicate_hypothesis(
     assert summary["created"] == 0, (
         f"Expected created==0 (dedup should have redirected), got {summary['created']}"
     )
-    assert summary["deduped"] >= 1, (
-        f"Expected deduped>=1, got {summary['deduped']}"
-    )
+    assert summary["deduped"] >= 1, f"Expected deduped>=1, got {summary['deduped']}"
 
     # Still only the original hypothesis in the DB
     hyps = await semantic.get_active(user_id)

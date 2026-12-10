@@ -88,8 +88,7 @@ class TestCareerCount:
         """WorldKBRepo.list_all_careers() must return exactly 15 entries."""
         careers = repo.list_all_careers()
         assert len(careers) == 15, (
-            f"Expected 15 careers from repo, got {len(careers)}: "
-            f"{[c.name for c in careers]}"
+            f"Expected 15 careers from repo, got {len(careers)}: {[c.name for c in careers]}"
         )
 
 
@@ -171,9 +170,7 @@ class TestSourceNotesLint:
                 f"{path.name}: source_notes.hours is too short: {note!r}"
             )
 
-    def test_source_notes_entry_paths_non_trivial(
-        self, all_career_yamls: list
-    ) -> None:
+    def test_source_notes_entry_paths_non_trivial(self, all_career_yamls: list) -> None:
         for path, raw in all_career_yamls:
             entry = CareerEntry(**raw)
             note = entry.source_notes.entry_paths
@@ -219,10 +216,7 @@ class TestTagSearch:
         results = repo.search_by_tags(["math_heavy"])
         names = {c.name for c in results}
         missing = MATH_HEAVY_CAREERS - names
-        assert not missing, (
-            f"math_heavy search missing expected careers: {missing}. "
-            f"Got: {names}"
-        )
+        assert not missing, f"math_heavy search missing expected careers: {missing}. Got: {names}"
 
     def test_math_heavy_returns_only_tagged_careers(self, repo: WorldKBRepo) -> None:
         """Every result from search_by_tags(['math_heavy']) must actually have the tag."""
@@ -291,9 +285,7 @@ class TestPayBands:
     def test_pay_band_source_notes_non_empty(self, repo: WorldKBRepo) -> None:
         """Every pay band must have non-empty source_notes."""
         for band in repo.list_pay_bands():
-            assert band.source_notes.strip(), (
-                f"Pay band {band.sector} has empty source_notes"
-            )
+            assert band.source_notes.strip(), f"Pay band {band.sector} has empty source_notes"
 
 
 # ---------------------------------------------------------------------------
@@ -320,9 +312,7 @@ class TestExitPaths:
     def test_exit_source_notes_non_empty(self, repo: WorldKBRepo) -> None:
         """Every exit path must have non-empty source_notes."""
         for exit_path in repo.list_exits():
-            assert exit_path.source_notes.strip(), (
-                f"Exit {exit_path.id} has empty source_notes"
-            )
+            assert exit_path.source_notes.strip(), f"Exit {exit_path.id} has empty source_notes"
 
     def test_exits_sorted_by_id(self, repo: WorldKBRepo) -> None:
         """list_exits() results must be sorted alphabetically by id."""

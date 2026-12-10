@@ -86,11 +86,22 @@ async def test_research_briefs_fk_and_roundtrip(db_conn: asyncpg.Connection) -> 
         "C",
     )
 
-    findings = [{"claim": "Quant finance requires strong maths.", "confidence": 0.9,
-                 "citations": [{"url": "https://example.com", "kb_path": None,
-                                "title": "Quant roles",
-                                "accessed_at": now.isoformat(), "source_type": "web"}],
-                 "is_numeric": False}]
+    findings = [
+        {
+            "claim": "Quant finance requires strong maths.",
+            "confidence": 0.9,
+            "citations": [
+                {
+                    "url": "https://example.com",
+                    "kb_path": None,
+                    "title": "Quant roles",
+                    "accessed_at": now.isoformat(),
+                    "source_type": "web",
+                }
+            ],
+            "is_numeric": False,
+        }
+    ]
 
     await db_conn.execute(
         """
