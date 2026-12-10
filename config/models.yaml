@@ -1,26 +1,36 @@
 # Per-agent LLM configuration.
 #
-# Smart agents  → deepseek-ai/DeepSeek-V4-Flash
-#   284B total / 13B active MoE, 1M context window, MIT license.
-#   Three thinking modes (all produce <think>…</think> blocks which
-#   huggingface.py strips unconditionally):
-#     non-think : no extra_body; temperature unconstrained; fast & cheap
-#     think     : extra_body.thinking_mode = "thinking"; temperature MUST be 1.0
-#     think-max : extra_body.thinking_mode = "thinking" + reasoning_effort = "max";
-#                 temperature MUST be 1.0; requires ≥384K context budget
-#   Recommended: top_p=1.0 with thinking enabled (defaults are fine here).
+# Refreshed 2026-12. All models are reached through the Hugging Face
+# OpenAI-compatible router (https://router.huggingface.co/v1).
 #
-# Utility agents → XiaomiMiMo/MiMo-V2-Flash
-#   309B total / 15B active MoE, 256K context, MIT license.
-#   Thinking disabled via chat_template_kwargs.enable_thinking=false for
-#   speed and cost. Returns reasoning_content when enabled (separate field,
-#   not in content), so enable_thinking=true requires client changes.
+# Smart agents  → deepseek-ai/DeepSeek-V4.1-Flash
+#   552B backbone MoE (8B active on prefill, 16B on decode), 1M context, MIT.
+#   Served by ~10 HF inference providers. Vendor-recommended sampling is
+#   temperature=1.0, top_p=0.95-1.0. Thinking output arrives either as a
+#   <think>…</think> prefix or as reasoning_content; huggingface.py strips /
+#   rescues both, so no per-model extra_body is required.
+#
+# Utility agents → Qwen/Qwen3.8-27B
+#   27B dense, 262K context, Apache-2.0, served by ~7 HF inference providers.
+#   Thinks by default; disabled here via chat_template_kwargs.enable_thinking
+#   =false for speed and cost (vendor-recommended non-thinking temperature is
+#   0.7; we keep lower values for classification-style agents).
+#
+# Replaced: Qwen/Qwen3.8-27B (no live HF inference provider as of
+# 2026-12) and deepseek-ai/DeepSeek-V4.1-Flash (superseded; provider count
+# shrinking).
+#
+# Anthropic fallback: any agent can be pointed at Claude by setting
+#   provider: anthropic
+#   model: claude-haiku-5-5        # or claude-sonnet-5-5
+#   extra_body: {effort: low}      # maps to output_config.effort
+# temperature is ignored for Anthropic (current Claude models reject it).
 
-# ── Utility agents (MiMo-V2-Flash, thinking off) ─────────────────────────────
+# ── Utility agents (Qwen3.8-27B, thinking off) ─────────────────────────────
 
 understander:
   provider: huggingface
-  model: XiaomiMiMo/MiMo-V2-Flash
+  model: Qwen/Qwen3.8-27B
   temperature: 0.2
   max_tokens: 1500
   extra_body:
@@ -29,7 +39,7 @@ understander:
 
 critic:
   provider: huggingface
-  model: XiaomiMiMo/MiMo-V2-Flash
+  model: Qwen/Qwen3.8-27B
   temperature: 0.0
   max_tokens: 1200
   extra_body:
@@ -38,7 +48,7 @@ critic:
 
 profiler:
   provider: huggingface
-  model: XiaomiMiMo/MiMo-V2-Flash
+  model: Qwen/Qwen3.8-27B
   temperature: 0.1
   max_tokens: 1500
   extra_body:
@@ -47,7 +57,7 @@ profiler:
 
 researcher_planner:
   provider: huggingface
-  model: XiaomiMiMo/MiMo-V2-Flash
+  model: Qwen/Qwen3.8-27B
   temperature: 0.1
   max_tokens: 1500
   extra_body:
@@ -56,57 +66,49 @@ researcher_planner:
 
 supervisor:
   provider: huggingface
-  model: XiaomiMiMo/MiMo-V2-Flash
+  model: Qwen/Qwen3.8-27B
   temperature: 0.0
   max_tokens: 400
   extra_body:
     chat_template_kwargs:
       enable_thinking: false
 
-# ── Smart agents (DeepSeek-V4-Flash) ─────────────────────────────────────────
+# ── Smart agents (DeepSeek-V4.1-Flash) ─────────────────────────────────────────
 
-# onboarder — conversational Q&A, no deep reasoning needed; non-think mode.
+# onboarder — conversational Q&A, no deep reasoning needed.
 onboarder:
   provider: huggingface
-  model: deepseek-ai/DeepSeek-V4-Flash
+  model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 0.7
   max_tokens: 2000
 
-# coach — user-facing final response; think mode for quality.
-# DeepSeek sometimes writes the JSON answer inside <think> and leaves nothing
-# after </think> when response_format=json_object is active. The HuggingFace
-# adapter handles this with a backward-scanning rescue heuristic.
+# coach — user-facing final response.
+# DeepSeek can write the JSON answer inside <think> and leave nothing after
+# </think> when response_format=json_object is active. The HuggingFace adapter
+# handles this with a backward-scanning rescue heuristic.
 coach:
   provider: huggingface
-  model: deepseek-ai/DeepSeek-V4-Flash
+  model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 1.0
   max_tokens: 2500
-  extra_body:
-    thinking_mode: thinking
 
-# researcher — multi-source synthesis with citations; think mode.
+# researcher — multi-source synthesis with citations.
 researcher:
   provider: huggingface
-  model: deepseek-ai/DeepSeek-V4-Flash
+  model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 1.0
   max_tokens: 3000
-  extra_body:
-    thinking_mode: thinking
 
-# devils_advocate — counter-argument generation; think mode.
+# devils_advocate — counter-argument generation.
 devils_advocate:
   provider: huggingface
-  model: deepseek-ai/DeepSeek-V4-Flash
+  model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 1.0
   max_tokens: 1500
-  extra_body:
-    thinking_mode: thinking
 
-# synthesizer — integrates researcher + coach outputs; think mode.
+# synthesizer — integrates researcher + coach outputs.
 synthesizer:
   provider: huggingface
-  model: deepseek-ai/DeepSeek-V4-Flash
+  model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 1.0
   max_tokens: 3000
-  extra_body:
-    thinking_mode: thinking

@@ -82,9 +82,8 @@ class HuggingFaceClient(LLMClient):
 
         ``extra_body`` is forwarded verbatim to the provider — useful for
         model-specific parameters like
-        ``{"thinking_mode": "thinking"}`` on DeepSeek-V4-Flash to enable
-        think mode, or ``{"chat_template_kwargs": {"enable_thinking": False}}``
-        on MiMo-V2-Flash to suppress chain-of-thought.
+        ``{"chat_template_kwargs": {"enable_thinking": False}}`` on
+        Qwen3.8 to suppress chain-of-thought.
         Whether the underlying backend honours it depends on the provider;
         the ``<think>`` stripping below is a reliable fallback regardless.
         """
@@ -104,7 +103,7 @@ class HuggingFaceClient(LLMClient):
         text = choice.message.content or ""
 
         # ── Think-block handling ────────────────────────────────────────────
-        # HF Novita router behaviour for DeepSeek-V4-Flash with thinking_mode:
+        # Some HF providers return thinking models' output split like this:
         #   • content      = "" (empty)
         #   • model_extra["reasoning_content"] = "<thinking>…answer…"
         # When content is empty, try to rescue the answer from reasoning_content.

@@ -1,5 +1,7 @@
 # Coach v1 — Architecture Reference
 
+> Model names below are as of the v1 design. `config/models.yaml` is the source of truth for what each agent runs today.
+
 > **Audience:** Engineers onboarding to the codebase or returning after a break.
 > Read this before touching `pipeline/turn.py` or any agent.
 

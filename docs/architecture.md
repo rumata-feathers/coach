@@ -157,7 +157,7 @@ coach:
 # After (HuggingFace)
 coach:
   provider: huggingface
-  model: Qwen/Qwen3-235B-A22B
+  model: deepseek-ai/DeepSeek-V4.1-Flash
 ```
 
 ---
