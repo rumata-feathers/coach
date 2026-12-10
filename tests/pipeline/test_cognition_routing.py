@@ -333,3 +333,41 @@ async def test_reply_after_checkpoint_is_recorded(
     repo.record_checkpoint_response.assert_awaited_once_with(
         USER_ID, "mostly right, but money matters more"
     )
+
+
+async def test_answer_turn_uses_directive_and_prechecks_before_llm_critic(
+    setup: tuple[MockLLMClient, TurnPipeline, AsyncMock],
+) -> None:
+    mock, pipeline, repo = setup
+    committee = json.dumps(
+        {
+            "response_text": "The researcher found three routes into design.",
+            "referenced_facts": [],
+            "referenced_hypotheses": [],
+            "proposed_challenge": None,
+            "uncertainty_flags": [],
+        }
+    )
+    mock.queue(
+        _intent_json(),
+        _theory_json(),
+        _modeler_json(covered=CORE_DIMENSIONS),
+        committee,  # Coach attempt 1 -> rejected by the regex pre-check, no LLM Critic call
+        _coach_json(),  # Coach attempt 2
+        _CRITIC_PASS,
+        _SUPERVISOR_PASS,
+    )
+
+    result = await pipeline.process_turn(USER_ID, "what jobs use biology and drawing?")
+    await _drain(pipeline)
+
+    assert result.response.startswith("Before advice")
+    directive = repo.save_directive.await_args.args[1]
+    assert directive.move == "answer_grounded"
+    coach_calls = [c for c in mock.calls if "Moves:" in c.messages[0].content]
+    assert len(coach_calls) == 2
+    assert "committee_voice" in coach_calls[1].messages[1].content
+    verdicts = pipeline._episodic.save_turn.await_args.kwargs["critic_verdicts"]
+    assert verdicts[0]["source"] == "precheck"
+    assert verdicts[0]["failure_modes"] == ["committee_voice"]
+    assert verdicts[1]["verdict"] == "pass"

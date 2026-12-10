@@ -19,6 +19,7 @@ from career_coach.agents.base import Agent
 from career_coach.llm.client import Message
 from career_coach.llm.factory import LLMFactory
 from career_coach.models.agent_io import CoachInput, CoachOutput
+from career_coach.models.directive import ContextSlice, Directive
 from career_coach.models.user_model import Challenge
 
 logger = logging.getLogger("career_coach.agents.coach")
@@ -65,15 +66,18 @@ class Coach(Agent):
             A validated :class:`CoachOutput`. Falls back to a safe canned
             response on persistent parse failures.
         """
-        prompt = self.render_prompt(
-            "coach.j2",
-            intent_packet=input_data.intent_packet,
-            user_facts=input_data.user_facts,
-            active_hypotheses=input_data.active_hypotheses,
-            recent_turns=input_data.recent_turns,
-            critic_feedback=input_data.critic_feedback,
-        )
-        messages = [Message(role="user", content=prompt)]
+        if input_data.directive is not None:
+            messages = self._v2_messages(input_data, input_data.directive)
+        else:
+            prompt = self.render_prompt(
+                "coach.j2",
+                intent_packet=input_data.intent_packet,
+                user_facts=input_data.user_facts,
+                active_hypotheses=input_data.active_hypotheses,
+                recent_turns=input_data.recent_turns,
+                critic_feedback=input_data.critic_feedback,
+            )
+            messages = [Message(role="user", content=prompt)]
         t0 = self.now_ms()
         error_str: str | None = None
         retry_count = 0
@@ -114,6 +118,32 @@ class Coach(Agent):
             fallback_reason=fallback_reason,
         )
         return output
+
+    def _v2_messages(self, data: CoachInput, directive: Directive) -> list[Message]:
+        """System + per-turn messages for a Directive-driven turn (v2)."""
+        ctx = data.context or ContextSlice()
+        voice = directive.voice_constraints
+        gaps = ctx.completeness.not_probed() if ctx.completeness else []
+        carry = directive.open_questions_to_carry[: voice.must_carry_questions]
+        user = self.render_prompt(
+            "coach_v2_user.j2",
+            directive=directive,
+            voice=voice,
+            gaps=[g.replace("_", " ") for g in gaps],
+            carry=carry,
+            theory=ctx.session_theory.model_dump() if ctx.session_theory else None,
+            user_state=ctx.user_state.model_dump(mode="json") if ctx.user_state else None,
+            facts=ctx.facts or {},
+            hypotheses=ctx.hypotheses or [],
+            corrections=ctx.recent_corrections or [],
+            recent_turns=data.recent_turns,
+            intent=data.intent_packet,
+            critic_feedback=data.critic_feedback,
+        )
+        return [
+            Message(role="system", content=self.render_prompt("coach_v2_system.j2")),
+            Message(role="user", content=user),
+        ]
 
     async def run_escalation(
         self,
@@ -183,4 +213,5 @@ def _serialize_input(inp: CoachInput) -> dict[str, Any]:
         "num_facts": len(inp.user_facts),
         "num_hypotheses": len(inp.active_hypotheses),
         "has_critic_feedback": inp.critic_feedback is not None,
+        "move": inp.directive.move if inp.directive else None,
     }

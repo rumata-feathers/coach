@@ -68,6 +68,7 @@ class Critic(Agent):
             synthesizer_output=input_data.synthesizer_output,
             da_output=input_data.da_output,
             has_research=input_data.has_research,
+            move=input_data.move,
         )
         messages = [Message(role="user", content=prompt)]
         t0 = self.now_ms()

@@ -13,6 +13,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from career_coach.models.directive import ContextSlice, Directive, Move
 from career_coach.models.intent import IntentPacket
 from career_coach.models.user_model import (
     Challenge,
@@ -59,6 +60,10 @@ class CoachInput(BaseModel):
     active_hypotheses: list[Hypothesis] = Field(default_factory=list)
     recent_turns: list[TurnSummary] = Field(default_factory=list)
     critic_feedback: str | None = None
+    # v2: when set, the Coach follows the Directive (coach_v2_*.j2) and reads
+    # the user model through ``context`` instead of the v1 fields above.
+    directive: Directive | None = None
+    context: ContextSlice | None = None
 
 
 class CoachOutput(BaseModel):
@@ -109,6 +114,9 @@ class CriticInput(BaseModel):
     # True when the Researcher produced ≥1 finding (not a timeout/empty brief).
     # Passed to the Critic template to enable the INTEGRATION check (#5).
     has_research: bool = False
+    # v2: the Directive's move. Switches the grounding check from "≥2 items"
+    # to move-conditioned grounding.
+    move: Move | None = None
 
 
 class CriticVerdict(BaseModel):

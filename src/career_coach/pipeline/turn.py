@@ -94,6 +94,7 @@ from career_coach.models.cognition_io import (
 from career_coach.models.directive import Directive, Mode
 from career_coach.models.intent import IntentPacket
 from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolicy
+from career_coach.production.prechecks import run_prechecks
 
 logger = logging.getLogger("career_coach.pipeline.turn")
 
@@ -714,6 +715,7 @@ class TurnPipeline:
             active_hypotheses=state.get("active_hypotheses", []),
             recent_turns=state.get("recent_turns", []),
             critic_feedback=critic_feedback,
+            **self._coach_v2_fields(state),
         )
         coach_out = await self._coach.run(coach_input, user_id=state["user_id"])
         return {"coach_out": coach_out, "coach_attempt": attempt + 1}
@@ -728,10 +730,24 @@ class TurnPipeline:
                 active_hypotheses=state.get("active_hypotheses", []),
                 recent_turns=state.get("recent_turns", []),
                 critic_feedback=state.get("critic_feedback_ab"),
+                **self._coach_v2_fields(state),
             ),
             user_id=state["user_id"],
         )
         return {"coach_out": coach_out}
+
+    def _coach_v2_fields(self, state: TurnState) -> dict[str, Any]:
+        """Directive and Coach context slice for v2 turns; empty for v1 routing."""
+        directive: Directive | None = state.get("directive")
+        if directive is None:
+            return {}
+        view = state.get("user_view") or UserView(
+            facts=state.get("user_facts", {}), hypotheses=state.get("active_hypotheses", [])
+        )
+        return {
+            "directive": directive,
+            "context": context_slice_for(Consumer.COACH, view, state.get("session_theory_v2")),
+        }
 
     async def _node_devils_advocate(self, state: TurnState) -> dict[str, Any]:
         """Flow C Phase 2: DevilsAdvocate → challenges the coach output.
@@ -785,6 +801,27 @@ class TurnPipeline:
         (Flow C) for the next retry iteration.
         """
         is_flow_c = state.get("is_flow_c", False)
+        directive: Directive | None = state.get("directive")
+
+        if directive is not None:
+            synth = state.get("synth_out")
+            text = synth.response_text if is_flow_c and synth else state["coach_out"].response_text
+            pre = run_prechecks(text, ban_advice=directive.voice_constraints.ban_advice_verbs)
+            if not pre.passed:
+                logger.info("Pre-check rejected %s draft: %s", directive.move, pre.failures)
+                key = "critic_feedback_c" if is_flow_c else "critic_feedback_ab"
+                return {
+                    "critic_verdicts": [
+                        {
+                            "source": "precheck",
+                            "verdict": "reject",
+                            "failure_modes": list(pre.failures),
+                            "specific_complaints": pre.details,
+                            "suggested_fix": pre.feedback,
+                        }
+                    ],
+                    key: pre.feedback,
+                }
 
         if is_flow_c:
             research_brief = state.get("research_brief")
@@ -798,6 +835,7 @@ class TurnPipeline:
                 intent_packet=state["intent_packet"],
                 is_flow_c=True,
                 has_research=has_research,
+                move=directive.move if directive else None,
             )
         else:
             critic_input = CriticInput(
@@ -805,6 +843,7 @@ class TurnPipeline:
                 user_facts=state.get("user_facts", {}),
                 active_hypotheses=state.get("active_hypotheses", []),
                 intent_packet=state["intent_packet"],
+                move=directive.move if directive else None,
             )
 
         verdict = await self._critic.run(critic_input, user_id=state["user_id"])
@@ -853,6 +892,7 @@ class TurnPipeline:
             coach_out_obj=coach_out,
             da_out_obj=state.get("da_out"),
             research_brief_obj=state.get("research_brief"),
+            coach_v2_fields=self._coach_v2_fields(state),
         )
 
         result: dict[str, Any] = {
@@ -1091,6 +1131,7 @@ class TurnPipeline:
         coach_out_obj: Any = None,
         da_out_obj: Any = None,
         research_brief_obj: Any = None,
+        coach_v2_fields: dict[str, Any] | None = None,
     ) -> tuple[str, SupervisorEvent, SynthesizedResponse | None]:
         """Run Supervisor check and handle the action.
 
@@ -1143,6 +1184,7 @@ class TurnPipeline:
             coach_out_obj=coach_out_obj,
             da_out_obj=da_out_obj,
             research_brief_obj=research_brief_obj,
+            coach_v2_fields=coach_v2_fields,
         )
 
         # Re-check the retry response.
@@ -1180,6 +1222,7 @@ class TurnPipeline:
         coach_out_obj: Any = None,
         da_out_obj: Any = None,
         research_brief_obj: Any = None,
+        coach_v2_fields: dict[str, Any] | None = None,
     ) -> tuple[str, SynthesizedResponse | None]:
         """Re-run the appropriate agent once with supervisor feedback.
 
@@ -1195,6 +1238,7 @@ class TurnPipeline:
                     active_hypotheses=active_hypotheses,
                     recent_turns=recent_turns,
                     critic_feedback=supervisor_feedback,
+                    **(coach_v2_fields or {}),
                 ),
                 user_id=user_id,
             )
