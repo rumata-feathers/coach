@@ -94,6 +94,21 @@ def _coach_json() -> str:
     )
 
 
+_ELICIT = json.dumps(
+    {
+        "reflection": "You called biology the safe choice.",
+        "partial_answer": "",
+        "question": "What would you pick if nobody was watching?",
+    }
+)
+_CHECKPOINT = json.dumps(
+    {
+        "fairly_sure": ["You're in second-year biology."],
+        "guessing": [],
+        "confused_about": [],
+        "what_this_is_about": "Whether you are allowed to want something else.",
+    }
+)
 _CRITIC_PASS = json.dumps(
     {"verdict": "pass", "failure_modes": [], "specific_complaints": [], "suggested_fix": None}
 )
@@ -152,13 +167,14 @@ async def test_first_turn_elicits_and_links_turn(
     setup: tuple[MockLLMClient, TurnPipeline, AsyncMock],
 ) -> None:
     mock, pipeline, repo = setup
-    mock.queue(_intent_json(), _theory_json(), _modeler_json(), _coach_json(), _CRITIC_PASS)
-    mock.queue(_SUPERVISOR_PASS)
+    mock.queue(_intent_json(), _theory_json(), _modeler_json(), _ELICIT, _SUPERVISOR_PASS)
 
     result = await pipeline.process_turn(USER_ID, "I'm not sure biology is for me")
     await _drain(pipeline)
 
     assert result.turn_id == TURN_ID
+    assert result.response.startswith("Before I give you any serious advice")
+    assert result.response.endswith("What would you pick if nobody was watching?")
     directive = repo.save_directive.await_args.args[1]
     assert directive.move == "elicit"
     assert directive.rule == "core_unprobed"
@@ -166,8 +182,13 @@ async def test_first_turn_elicits_and_links_turn(
     link = repo.link_turn.await_args.kwargs
     assert link["move_used"] == "elicit"
     assert link["directive_id"] == DIRECTIVE_ID
-    assert link["producer_used"] == "coach"
+    assert link["producer_used"] == "elicitor"
     assert link["cognition_tokens"][0] > 0
+    assert link["production_tokens"][0] > 0
+    saved = pipeline._episodic.save_turn.await_args.kwargs
+    assert saved["flow_used"] == "elicit"
+    assert saved["critic_verdicts"][-1]["source"] == "precheck"
+    assert saved["critic_verdicts"][-1]["verdict"] == "pass"
     repo.save_user_view.assert_awaited_once()
     repo.save_session_theory.assert_awaited_once()
     # Turn 0 is an audit turn: the background audit ran.
@@ -179,7 +200,7 @@ async def test_modeler_failure_falls_back_to_elicit(
 ) -> None:
     mock, pipeline, repo = setup
     mock.queue(_intent_json(), _theory_json(), "not json", "still not json")
-    mock.queue(_coach_json(), _CRITIC_PASS, _SUPERVISOR_PASS)
+    mock.queue(_ELICIT, _SUPERVISOR_PASS)
 
     await pipeline.process_turn(USER_ID, "hello")
     await _drain(pipeline)
@@ -197,7 +218,7 @@ async def test_cognition_exception_falls_back(
 ) -> None:
     mock, pipeline, repo = setup
     repo.latest_user_view.side_effect = RuntimeError("db down")
-    mock.queue(_intent_json(), _coach_json(), _CRITIC_PASS, _SUPERVISOR_PASS)
+    mock.queue(_intent_json(), _ELICIT, _SUPERVISOR_PASS)
 
     result = await pipeline.process_turn(USER_ID, "hello")
     await _drain(pipeline)
@@ -216,8 +237,7 @@ async def test_new_contradiction_becomes_card_and_is_asked(
         _intent_json(),
         _theory_json(),
         _modeler_json(covered=CORE_DIMENSIONS, contradictions=1),
-        _coach_json(),
-        _CRITIC_PASS,
+        _ELICIT,
         _SUPERVISOR_PASS,
     )
 
@@ -271,3 +291,45 @@ async def test_cognition_disabled_uses_orchestrator(
 
     repo.save_directive.assert_not_awaited()
     repo.link_turn.assert_not_awaited()
+
+
+async def test_overdue_checkpoint_is_rendered_and_saved(
+    setup: tuple[MockLLMClient, TurnPipeline, AsyncMock],
+) -> None:
+    mock, pipeline, repo = setup
+    repo.turns_since_checkpoint.return_value = (10, False)
+    pipeline._episodic.get_recent.return_value = []
+    mock.queue(
+        _intent_json(),
+        _theory_json(),
+        _modeler_json(covered=CORE_DIMENSIONS),
+        _CHECKPOINT,
+        _SUPERVISOR_PASS,
+    )
+
+    result = await pipeline.process_turn(USER_ID, "ok")
+    await _drain(pipeline)
+
+    assert result.response.startswith("Quick check that I'm tracking you.")
+    assert "**I'm fairly sure:**" in result.response
+    assert result.response.endswith("Does this land, or am I getting something wrong?")
+    cp = repo.save_checkpoint.await_args.kwargs
+    assert cp["trigger"] == "checkpoint_interval"
+    assert cp["turn_id"] == TURN_ID
+    assert repo.link_turn.await_args.kwargs["move_used"] == "checkpoint"
+    repo.record_checkpoint_response.assert_not_awaited()
+
+
+async def test_reply_after_checkpoint_is_recorded(
+    setup: tuple[MockLLMClient, TurnPipeline, AsyncMock],
+) -> None:
+    mock, pipeline, repo = setup
+    repo.turns_since_checkpoint.return_value = (0, True)
+    mock.queue(_intent_json(), _theory_json(), _modeler_json(), _ELICIT, _SUPERVISOR_PASS)
+
+    await pipeline.process_turn(USER_ID, "mostly right, but money matters more")
+    await _drain(pipeline)
+
+    repo.record_checkpoint_response.assert_awaited_once_with(
+        USER_ID, "mostly right, but money matters more"
+    )

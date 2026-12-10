@@ -1,0 +1,13 @@
+{# Elicitor fallback when the model fails twice. User-facing, deterministic. #}
+{% set defaults = {
+  "todays_driver": "What made you want to talk about this today, rather than some other week?",
+  "current_path_belief": "Where do you think you're heading right now, if nothing changes?",
+  "values_articulated": "When something you did felt really worth it, what made it feel that way?",
+  "interests_energy": "What's something you lose track of time doing?",
+  "strengths_evidence": "What's something you've done that went better than you expected?",
+  "constraints_surfaced": "Is there anything that limits what you can realistically choose right now?",
+  "alternatives_considered": "Which other directions have you thought about, even briefly?"
+} %}
+I want to make sure I understand you properly before saying more.
+
+{{ question or defaults.get(dimension or "todays_driver", defaults["todays_driver"]) }}

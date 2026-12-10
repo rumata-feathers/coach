@@ -137,3 +137,20 @@ synthesizer:
   model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 1.0
   max_tokens: 3000
+
+# ── v2 production (Milestone A) ───────────────────────────────────────────────
+# elicitor — one reflection + one question, no advice (SPEC_v2 §5.1). The spec
+# suggests 0.6 for the warmest voice; DeepSeek's card recommends 1.0, which the
+# coach already uses. Tune after the replay gate.
+elicitor:
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 1.0
+  max_tokens: 2000
+
+# checkpointer — plays the user model back in plain words (SPEC_v2 §5.6).
+checkpointer:
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.7
+  max_tokens: 2000

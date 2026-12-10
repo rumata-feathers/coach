@@ -42,9 +42,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 from typing_extensions import TypedDict
 
+from career_coach.agents.checkpointer import Checkpointer
 from career_coach.agents.coach import Coach
 from career_coach.agents.critic import Critic
 from career_coach.agents.devils_advocate import DevilsAdvocate
+from career_coach.agents.elicitor import Elicitor
 from career_coach.agents.orchestrator import Orchestrator
 from career_coach.agents.profiler import Profiler
 from career_coach.agents.researcher import Researcher
@@ -83,7 +85,12 @@ from career_coach.models.cognition import (
     SessionTheory,
     UserView,
 )
-from career_coach.models.cognition_io import SessionTheoristInput, UserModelerInput
+from career_coach.models.cognition_io import (
+    ProducerInput,
+    ProducerOutput,
+    SessionTheoristInput,
+    UserModelerInput,
+)
 from career_coach.models.directive import Directive, Mode
 from career_coach.models.intent import IntentPacket
 from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolicy
@@ -93,6 +100,11 @@ logger = logging.getLogger("career_coach.pipeline.turn")
 _MAX_COACH_RETRIES = 3  # Flow B: 1 attempt + 2 retries
 _MAX_SYNTH_RETRIES = 2  # Flow C Synthesizer loop: 1 attempt + 1 retry
 _FLOW_C_BUDGET_S = 25.0  # §7.2 latency budget
+
+# v2 move → flow. calibrated_partial and answer_grounded use the Coach (Flow B)
+# until A6 makes the Coach Directive-aware; landscape_map arrives in Milestone B.
+_FLOW_FOR_MOVE = {"deliberate": "C", "elicit": "elicit", "checkpoint": "checkpoint"}
+_PRODUCER_FOR_FLOW = {"C": "synthesizer", "elicit": "elicitor", "checkpoint": "checkpointer"}
 
 # Appended to response when Supervisor action is "warn".
 _SUPERVISOR_CAVEAT = (
@@ -144,6 +156,7 @@ class TurnState(TypedDict, total=False):
     directive_id: UUID | None
     user_view_id: UUID | None
     session_theory_id: UUID | None
+    producer_out: ProducerOutput | None
 
     # ---- orchestrator ----
     flow: str
@@ -224,6 +237,8 @@ class TurnPipeline:
         self._user_modeler = UserModeler(factory)
         self._user_modeler_audit = UserModelerAudit(factory)
         self._navigator = Navigator()
+        self._elicitor = Elicitor(factory)
+        self._checkpointer = Checkpointer(factory)
         self._structured = StructuredFactsRepo()
         self._episodic = EpisodicRepo()
         self._semantic = SemanticRepo()
@@ -298,6 +313,7 @@ class TurnPipeline:
             "cognition_error": None,
             "cognition_tokens": (0, 0),
             "new_contradictions": [],
+            "producer_out": None,
         }
 
         result_state: dict[str, Any] = await self._graph.ainvoke(initial_state)
@@ -328,6 +344,8 @@ class TurnPipeline:
         g.add_node("orchestrator", self._node_orchestrator)
         g.add_node("cognition", self._node_cognition)
         g.add_node("navigator", self._node_navigator)
+        g.add_node("elicitor", self._node_elicitor)
+        g.add_node("checkpointer", self._node_checkpointer)
         g.add_node("onboarding", self._node_onboarding)
         g.add_node("researcher", self._node_researcher)
         g.add_node("coach", self._node_coach)
@@ -362,8 +380,10 @@ class TurnPipeline:
             self._route_orchestrator,
         )
 
-        # Onboarding converges to supervisor
+        # Onboarding and the v2 producers converge to supervisor
         g.add_edge("onboarding", "supervisor")
+        g.add_edge("elicitor", "supervisor")
+        g.add_edge("checkpointer", "supervisor")
 
         # Researcher (Flow C only) always feeds into devils_advocate fan-in
         g.add_edge("researcher", "devils_advocate")
@@ -480,7 +500,10 @@ class TurnPipeline:
                 }
             )
             prior_theory = await repo.latest_session_theory(session.session_id)
-            since, _ = await repo.turns_since_checkpoint(session.session_id)
+            since, has_checkpoint = await repo.turns_since_checkpoint(session.session_id)
+            if has_checkpoint and since == 0:
+                # The previous turn was a checkpoint: this message is the reply.
+                await repo.record_checkpoint_response(user_id, state["user_message"])
             mode = await repo.get_session_mode(session.session_id)
             base.update(session_mode=mode, turns_since_checkpoint=since)
 
@@ -577,7 +600,7 @@ class TurnPipeline:
         except Exception:
             logger.exception("Failed to persist cognition rows; continuing.")
 
-        flow = "C" if directive.move == "deliberate" else "B"
+        flow = _FLOW_FOR_MOVE.get(directive.move, "B")
         return {
             **result,
             "user_view": view,
@@ -612,6 +635,35 @@ class TurnPipeline:
         if not queued:
             return view
         return view.model_copy(update={"open_questions_queue": queued + view.open_questions_queue})
+
+    async def _node_elicitor(self, state: TurnState) -> dict[str, Any]:
+        """v2 ``elicit``: one reflection, one question, no advice."""
+        out = await self._elicitor.run(
+            self._producer_input(state, Consumer.ELICITOR), user_id=state["user_id"]
+        )
+        return {"final_response": out.response_text, "producer_out": out}
+
+    async def _node_checkpointer(self, state: TurnState) -> dict[str, Any]:
+        """v2 ``checkpoint``: play the user model back for correction."""
+        out = await self._checkpointer.run(
+            self._producer_input(state, Consumer.CHECKPOINTER), user_id=state["user_id"]
+        )
+        return {"final_response": out.response_text, "producer_out": out}
+
+    def _producer_input(self, state: TurnState, consumer: Consumer) -> ProducerInput:
+        directive: Directive | None = state.get("directive")
+        if directive is None:  # routing guarantees one; keep mypy and readers honest
+            raise RuntimeError("producer reached without a Directive")
+        view = state.get("user_view") or UserView(
+            facts=state.get("user_facts", {}), hypotheses=state.get("active_hypotheses", [])
+        )
+        return ProducerInput(
+            directive=directive,
+            user_message=state["user_message"],
+            context=context_slice_for(consumer, view, state.get("session_theory_v2")),
+            recent_turns=state.get("recent_turns", []),
+            turn_index=state.get("turn_index", 0),
+        )
 
     async def _node_onboarding(self, state: TurnState) -> dict[str, Any]:
         """Onboarding flow (step 6 — onboarding path)."""
@@ -836,7 +888,7 @@ class TurnPipeline:
             assistant_message=state.get("final_response", ""),
             intent_packet=state["intent_packet"].model_dump(),
             flow_used=state.get("flow", "B"),
-            critic_verdicts=state.get("critic_verdicts") or None,
+            critic_verdicts=self._verdicts_for_persist(state),
             tokens_used=None,
             research_brief_id=state.get("research_brief_id"),
             devils_advocate_output=state.get("da_output_dict"),
@@ -856,11 +908,32 @@ class TurnPipeline:
 
         return {"turn_id": turn_id}
 
+    @staticmethod
+    def _verdicts_for_persist(state: TurnState) -> list[dict[str, Any]] | None:
+        """Critic verdicts, plus the v2 producer's pre-check result when there is one."""
+        verdicts = list(state.get("critic_verdicts") or [])
+        out: ProducerOutput | None = state.get("producer_out")
+        if out is not None:
+            verdicts.append(
+                {
+                    "source": "precheck",
+                    "verdict": "fail" if out.precheck_failures else "pass",
+                    "failure_modes": out.precheck_failures,
+                    "retry_count": out.retry_count,
+                }
+            )
+        return verdicts or None
+
     async def _persist_cognition(
         self, state: TurnState, turn_id: UUID, directive: Directive
     ) -> None:
         """Link cognition rows to the turn, consume the card, schedule the audit."""
-        producer = "synthesizer" if state.get("is_flow_c") else "coach"
+        producer = _PRODUCER_FOR_FLOW.get(state.get("flow", "B"), "coach")
+        producer_out: ProducerOutput | None = state.get("producer_out")
+        production_tokens = (
+            (producer_out.tokens_in, producer_out.tokens_out) if producer_out else (0, 0)
+        )
+        view: UserView | None = state.get("user_view")
         try:
             await self._cognition_repo.link_turn(
                 turn_id=turn_id,
@@ -871,14 +944,24 @@ class TurnPipeline:
                 producer_used=producer,
                 turns_since_checkpoint=state.get("turns_since_checkpoint", 0),
                 cognition_tokens=state.get("cognition_tokens", (0, 0)),
-                production_tokens=(0, 0),
+                production_tokens=production_tokens,
             )
             if directive.scope.card_id is not None:
                 await self._cognition_repo.consume_card(directive.scope.card_id, turn_id)
+            if directive.move == "checkpoint":
+                theory: SessionTheory | None = state.get("session_theory_v2")
+                await self._cognition_repo.save_checkpoint(
+                    user_id=state["user_id"],
+                    turn_id=turn_id,
+                    trigger=directive.rule,
+                    snapshot={
+                        "user_view": view.model_dump(mode="json") if view else None,
+                        "session_theory": theory.model_dump(mode="json") if theory else None,
+                    },
+                )
         except Exception:
             logger.exception("Failed to link cognition rows to turn %s", turn_id)
 
-        view: UserView | None = state.get("user_view")
         if view is not None and UserModelerAudit.is_due(state.get("turn_index", 0)):
             self._spawn(self._run_audit(state["user_id"], view), name=f"audit-{turn_id}")
 
@@ -939,6 +1022,10 @@ class TurnPipeline:
         flow = state.get("flow", "B")
         if flow == "onboarding":
             return "onboarding"
+        if flow == "elicit":
+            return "elicitor"
+        if flow == "checkpoint":
+            return "checkpointer"
         if flow == "C":
             # Parallel fan-out: researcher and coach run simultaneously.
             # Fan-in at devils_advocate (waits for both edges).

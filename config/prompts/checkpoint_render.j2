@@ -1,0 +1,33 @@
+{# User-facing checkpoint layout (SPEC_v2 §5.6). `confused` picks the heavier intro (§11). #}
+{% if confused %}
+I want to pause for a second and check I haven't lost the thread. Here's how I'm seeing you so far:
+{% else %}
+Quick check that I'm tracking you. Here's how I'm seeing you so far:
+{% endif %}
+{% if fairly_sure %}
+
+**I'm fairly sure:**
+{% for item in fairly_sure %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+{% if guessing %}
+
+**I'm guessing:**
+{% for item in guessing %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+{% if confused_about %}
+
+**I'm confused about:**
+{% for item in confused_about %}
+- {{ item }}
+{% endfor %}
+{% endif %}
+{% if what_this_is_about %}
+
+**What I think this conversation is really about:** {{ what_this_is_about }}
+{% endif %}
+
+Does this land, or am I getting something wrong?

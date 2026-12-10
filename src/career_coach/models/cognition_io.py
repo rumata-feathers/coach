@@ -40,3 +40,16 @@ class ProducerInput(BaseModel):
     recent_turns: list[TurnSummary] = Field(default_factory=list)
     turn_index: int = Field(default=0, ge=0)
     critic_feedback: str | None = None
+
+
+class ProducerOutput(BaseModel):
+    """What a v2 producer hands back to the pipeline."""
+
+    response_text: str
+    precheck_failures: list[str] = Field(
+        default_factory=list, description="Pre-check failures left after the retry."
+    )
+    retry_count: int = Field(default=0, ge=0)
+    fallback_reason: str | None = None
+    tokens_in: int = 0
+    tokens_out: int = 0
