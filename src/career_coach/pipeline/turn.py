@@ -32,8 +32,8 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any
 from uuid import UUID
 
-from langgraph.graph import END, StateGraph
-from langgraph.graph.graph import CompiledGraph
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 from typing_extensions import TypedDict
 
 from career_coach.agents.coach import Coach
@@ -70,8 +70,8 @@ from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolic
 
 logger = logging.getLogger("career_coach.pipeline.turn")
 
-_MAX_COACH_RETRIES = 3   # Flow B: 1 attempt + 2 retries
-_MAX_SYNTH_RETRIES = 2   # Flow C Synthesizer loop: 1 attempt + 1 retry
+_MAX_COACH_RETRIES = 3  # Flow B: 1 attempt + 2 retries
+_MAX_SYNTH_RETRIES = 2  # Flow C Synthesizer loop: 1 attempt + 1 retry
 _FLOW_C_BUDGET_S = 25.0  # §7.2 latency budget
 
 # Appended to response when Supervisor action is "warn".
@@ -192,7 +192,7 @@ class TurnPipeline:
         # Background task tracking (prevents GC before completion).
         self._background_tasks: set[asyncio.Task[Any]] = set()
         # Compile the graph once at construction time.
-        self._graph: CompiledGraph = self._build_graph()
+        self._graph: CompiledStateGraph[TurnState, None, TurnState, TurnState] = self._build_graph()
 
     # -------------------------------------------------------------------------
     # Public entry point
@@ -260,9 +260,9 @@ class TurnPipeline:
     # Graph construction
     # -------------------------------------------------------------------------
 
-    def _build_graph(self) -> CompiledGraph:
+    def _build_graph(self) -> CompiledStateGraph[TurnState, None, TurnState, TurnState]:
         """Compile the turn StateGraph.  Called once in ``__init__``."""
-        g: StateGraph = StateGraph(TurnState)
+        g: StateGraph[TurnState, None, TurnState, TurnState] = StateGraph(TurnState)
 
         # --- Register nodes ---
         g.add_node("load_context", self._node_load_context)
@@ -282,7 +282,7 @@ class TurnPipeline:
         g.add_node("profiler_dispatch", self._node_profiler_dispatch)
 
         # --- Entry point ---
-        g.set_entry_point("load_context")
+        g.add_edge(START, "load_context")
         g.add_edge("load_context", "understander")
 
         # --- After understander: clarification short-circuit or main path ---
@@ -297,7 +297,7 @@ class TurnPipeline:
         g.add_node("orchestrator_route", lambda s: {})  # no-op fan-out bridge
         g.add_conditional_edges(
             "orchestrator_route",
-            self._route_orchestrator,  # type: ignore[arg-type]
+            self._route_orchestrator,
         )
 
         # Onboarding converges to supervisor
@@ -332,9 +332,7 @@ class TurnPipeline:
 
     async def _node_load_context(self, state: TurnState) -> dict[str, Any]:
         """Steps 1-2: Get or create session, load context."""
-        session = await self._get_or_create_session(
-            state["user_id"], state.get("session_id_opt")
-        )
+        session = await self._get_or_create_session(state["user_id"], state.get("session_id_opt"))
         user_facts = await self._structured.get_all(state["user_id"])
         active_hypotheses = await self._semantic.get_active(state["user_id"])
         recent_turns = await self._episodic.get_recent(session.session_id, limit=5)
@@ -391,7 +389,9 @@ class TurnPipeline:
         )
         logger.debug(
             "Orchestrator chose flow %s (is_new=%s, fact_count=%d).",
-            flow, is_new, state.get("fact_count", 0),
+            flow,
+            is_new,
+            state.get("fact_count", 0),
         )
         return {"flow": flow, "is_new_user": is_new, "is_flow_c": flow == "C"}
 
@@ -518,9 +518,7 @@ class TurnPipeline:
 
         if is_flow_c:
             research_brief = state.get("research_brief")
-            has_research = (
-                research_brief is not None and bool(research_brief.findings)
-            )
+            has_research = research_brief is not None and bool(research_brief.findings)
             critic_input = CriticInput(
                 coach_output=state["coach_out"],
                 synthesizer_output=state.get("synth_out"),
@@ -544,9 +542,7 @@ class TurnPipeline:
 
         if verdict.verdict != "pass":
             feedback = verdict.suggested_fix or "; ".join(verdict.specific_complaints)
-            logger.debug(
-                "Critic rejected attempt (flow_c=%s): %s", is_flow_c, feedback
-            )
+            logger.debug("Critic rejected attempt (flow_c=%s): %s", is_flow_c, feedback)
             if is_flow_c:
                 result["critic_feedback_c"] = feedback
             else:
@@ -783,7 +779,8 @@ class TurnPipeline:
         # action == "retry"
         logger.info(
             "Supervisor RETRY on flow %s: %s — re-running agent once.",
-            flow, event.details,
+            flow,
+            event.details,
         )
         retry_response, new_synth_out = await self._supervisor_rerun(
             flow=flow,
@@ -872,9 +869,7 @@ class TurnPipeline:
         # Onboarding or state unavailable — no retry.
         return original_response, None
 
-    async def _save_supervisor_event(
-        self, turn_id: UUID, event: SupervisorEvent
-    ) -> None:
+    async def _save_supervisor_event(self, turn_id: UUID, event: SupervisorEvent) -> None:
         """Persist a non-pass SupervisorEvent to the supervisor_events table."""
         if event.action == "pass":
             return
@@ -917,9 +912,7 @@ class TurnPipeline:
             )
         return self._researcher
 
-    async def _get_or_create_session(
-        self, user_id: UUID, session_id: UUID | None
-    ) -> Session:
+    async def _get_or_create_session(self, user_id: UUID, session_id: UUID | None) -> Session:
         if session_id is not None:
             session = await self._episodic.get_session(session_id)
             if session is not None:

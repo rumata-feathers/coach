@@ -15,7 +15,7 @@ from uuid import uuid4
 
 import pytest
 
-from career_coach.config import Settings, get_settings
+from career_coach.config import Settings
 from career_coach.llm.factory import LLMFactory
 from career_coach.llm.mock import MockLLMClient
 from career_coach.memory.episodic import Session

@@ -15,7 +15,6 @@ from career_coach.api.limiter import _client_ip, limiter
 from career_coach.api.main import _handle_rate_limit
 from career_coach.api.routes import _require_admin
 
-
 # ── Minimal test app ──────────────────────────────────────────────────────────
 
 def _make_test_app(chat_limit: str = "60/hour", users_limit: str = "5/hour") -> FastAPI:

@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
 from openai import AsyncOpenAI
 
-from career_coach.llm.huggingface import HuggingFaceClient
 from career_coach.llm.client import Message
+from career_coach.llm.huggingface import HuggingFaceClient
 
 
 def _make_client() -> HuggingFaceClient:

@@ -58,6 +58,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     # Log the host (never the password) so misconfigured DSNs are obvious.
     try:
         from urllib.parse import urlparse as _urlparse
+
         _p = _urlparse(dsn)
         _host_hint = f"{_p.hostname}:{_p.port}"
     except Exception:
@@ -67,8 +68,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         await get_pool()
     except Exception as exc:
         logger.critical(
-            "DB pool failed to initialise — check SUPABASE_DB_URL (target: %s). "
-            "Error: %s",
+            "DB pool failed to initialise — check SUPABASE_DB_URL (target: %s). Error: %s",
             _host_hint,
             exc,
         )
@@ -85,7 +85,7 @@ async def _handle_rate_limit(request: Request, exc: RateLimitExceeded) -> JSONRe
     """Return a structured JSON 429 instead of slowapi's default plain-text."""
     retry_after = 3600
     with suppress(Exception):
-        retry_after = exc.limit.limit.granularity.seconds
+        retry_after = exc.limit.limit.granularity.seconds  # type: ignore[union-attr]
     return JSONResponse(
         status_code=429,
         content={"error": "rate_limit", "retry_after_seconds": retry_after},

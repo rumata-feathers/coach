@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from career_coach.kb.models import CareerEntry, ExitPath, PayBand
+from career_coach.kb.models import CareerEntry
 from career_coach.kb.repo import WorldKBRepo
 
 # ---------------------------------------------------------------------------
