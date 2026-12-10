@@ -9,7 +9,6 @@ All tests use httpx.AsyncClient with ASGITransport (no real TCP).
 from __future__ import annotations
 
 import json
-import re
 from pathlib import Path
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -74,14 +73,13 @@ def _profiler_json() -> str:
 def _parse_sse(resp: httpx.Response) -> dict:
     """Extract the JSON payload from a Server-Sent Events response body.
 
-    The /chat endpoint emits optional keepalive comment lines followed by a
-    single ``data: {...}`` event.  Plain ``.json()`` fails because the body
-    starts with ``: keepalive``.
+    The /chat endpoint emits ``event: progress`` messages and keepalive
+    comment lines, then a final bare ``data: {...}`` message with the result.
     """
     text = resp.text
-    match = re.search(r"^data: (.+)$", text, re.MULTILINE)
-    assert match, f"No 'data:' line found in SSE body: {text!r}"
-    return json.loads(match.group(1))
+    results = [b for b in text.split("\n\n") if b.startswith("data: ")]
+    assert results, f"No bare 'data:' message found in SSE body: {text!r}"
+    return json.loads(results[-1][len("data: ") :])
 
 
 def _make_mock_factory() -> tuple[MockLLMClient, LLMFactory]:
