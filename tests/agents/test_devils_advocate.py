@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
@@ -446,7 +445,7 @@ async def test_da_live_integration() -> None:
             response_text=(
                 "Quant finance is an excellent choice for you. With your mathematics "
                 "degree, strong programming skills, and interest in markets, you have "
-                "the right profile. The salaries are very high — expect £80k–£120k "
+                "the right profile. The salaries are very high — expect £80k–£120k "  # noqa: RUF001
                 "in your first year at a top firm. Competition is fierce but your "
                 "background gives you a real shot."
             ),
@@ -476,3 +475,33 @@ async def test_da_live_integration() -> None:
         for cp in output.counter_points:
             assert cp.severity in ("low", "med", "high")
             assert cp.source_type in ("user_profile", "research", "general")
+
+
+# ---------------------------------------------------------------------------
+# Regression: active hypotheses render without crashing
+# ---------------------------------------------------------------------------
+
+
+class TestDAActiveHypotheses:
+    """Hypotheses are keyed by ``hypothesis_id``; rendering them must not raise."""
+
+    @pytest.mark.asyncio
+    async def test_active_hypotheses_render_into_prompt(self) -> None:
+        from uuid import uuid4
+
+        from career_coach.models.user_model import Hypothesis
+
+        hyp = Hypothesis(
+            hypothesis_id=uuid4(),
+            statement="Thrives in fast-paced, high-pressure environments",
+            confidence=0.7,
+        )
+        mock = MockLLMClient()
+        mock.queue(_da_agrees_json())
+        da = _make_da(mock)
+
+        data = _make_input().model_copy(update={"active_hypotheses": [hyp]})
+        await da.run(data)
+
+        prompt = mock.calls[0].messages[0].content
+        assert str(hyp.hypothesis_id) in prompt or hyp.statement in prompt

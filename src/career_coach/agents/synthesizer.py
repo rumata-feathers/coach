@@ -23,12 +23,12 @@ from career_coach.agents.base import Agent
 from career_coach.llm.client import Message
 from career_coach.llm.factory import LLMFactory
 from career_coach.models.agent_io import (
-    Challenge,
     ChartSpec,
     Citation,
     SynthesizedResponse,
     SynthesizerInput,
 )
+from career_coach.models.user_model import Challenge
 
 logger = logging.getLogger("career_coach.agents.synthesizer")
 
@@ -98,8 +98,12 @@ class Synthesizer(Agent):
                     "confidence": f.confidence,
                     "is_numeric": f.is_numeric,
                     "citations": [
-                        {"source_type": c.source_type, "title": c.title,
-                         "url": c.url, "kb_path": c.kb_path}
+                        {
+                            "source_type": c.source_type,
+                            "title": c.title,
+                            "url": c.url,
+                            "kb_path": c.kb_path,
+                        }
                         for c in f.citations
                     ],
                 }
@@ -108,9 +112,7 @@ class Synthesizer(Agent):
             if input_data.research_brief
             else []
         )
-        research_caveats = (
-            input_data.research_brief.caveats if input_data.research_brief else []
-        )
+        research_caveats = input_data.research_brief.caveats if input_data.research_brief else []
         has_research = bool(research_findings)
 
         prompt = self.render_prompt(
@@ -138,7 +140,7 @@ class Synthesizer(Agent):
             research_caveats=research_caveats,
             user_facts=input_data.user_facts,
             active_hypotheses=[
-                {"id": str(h.id), "statement": h.statement, "confidence": h.confidence}
+                {"id": str(h.hypothesis_id), "statement": h.statement, "confidence": h.confidence}
                 for h in input_data.active_hypotheses
             ],
             intent_specific_ask=input_data.intent_packet.specific_ask,
@@ -158,9 +160,7 @@ class Synthesizer(Agent):
         try:
             output = _parse_synthesized(response.text)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "Synthesizer parse error on first attempt (%s); retrying.", first_exc
-            )
+            logger.warning("Synthesizer parse error on first attempt (%s); retrying.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty)"),
@@ -230,9 +230,7 @@ def _parse_synthesized(raw: str) -> SynthesizedResponse:
     # Coerce proposed_challenge if dict
     raw_challenge = data.get("proposed_challenge")
     proposed_challenge = (
-        Challenge(**raw_challenge)
-        if isinstance(raw_challenge, dict)
-        else raw_challenge
+        Challenge(**raw_challenge) if isinstance(raw_challenge, dict) else raw_challenge
     )
 
     # Filter referenced_hypotheses: drop any entry that is not a valid UUID.
@@ -284,8 +282,7 @@ def _serialize_input(inp: SynthesizerInput) -> dict[str, Any]:
         "specific_ask": inp.intent_packet.specific_ask[:200],
         "num_facts": len(inp.user_facts),
         "num_hypotheses": len(inp.active_hypotheses),
-        "has_research": inp.research_brief is not None
-        and bool(inp.research_brief.findings),
+        "has_research": inp.research_brief is not None and bool(inp.research_brief.findings),
         "da_agreed": inp.da_output.agrees_with_coach,
         "num_da_counter_points": len(inp.da_output.counter_points),
         "has_critic_feedback": inp.critic_feedback is not None,
