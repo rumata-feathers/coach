@@ -14,16 +14,38 @@ Python is explicitly banned (see ``CLAUDE.md``).
 from __future__ import annotations
 
 import json
+import logging
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Generic, TypeVar
 from uuid import UUID
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+from pydantic import BaseModel, ValidationError
 
 from career_coach.db import get_pool
-from career_coach.llm.client import LLMClient, LLMResponse
+from career_coach.llm.client import LLMClient, LLMResponse, Message
 from career_coach.llm.factory import AgentLLMConfig, LLMFactory
+
+logger = logging.getLogger("career_coach.agents.base")
+
+ModelT = TypeVar("ModelT", bound=BaseModel)
+
+_RETRY_TEMPLATE = "_retry_json.j2"
+
+
+@dataclass(slots=True)
+class StructuredResult(Generic[ModelT]):
+    """Outcome of :meth:`Agent.run_structured`."""
+
+    value: ModelT
+    tokens_in: int
+    tokens_out: int
+    retry_count: int
+    fallback_reason: str | None
+
 
 _PROMPTS_DIR = Path(__file__).resolve().parents[3] / "config" / "prompts"
 
@@ -145,6 +167,83 @@ class Agent:
             extra_body=self._llm_config.extra_body,
         )
 
+    async def run_structured(
+        self,
+        *,
+        system_template: str,
+        user_template: str,
+        context: dict[str, Any],
+        output_model: type[ModelT],
+        fallback: Callable[[], ModelT],
+        turn_id: UUID | None = None,
+        user_id: UUID | None = None,
+        log_input: dict[str, Any] | None = None,
+    ) -> StructuredResult[ModelT]:
+        """Render a system + user prompt pair, call the model, parse JSON.
+
+        One shared path for every v2 agent: stable system prompt first (so
+        providers that cache prefixes can reuse it), per-turn context second,
+        JSON parsed into ``output_model``, one retry with a schema reminder on
+        failure, then ``fallback()``. Every call is logged to ``agent_calls``.
+        """
+        messages = [
+            Message(role="system", content=self.render_prompt(system_template, **context)),
+            Message(role="user", content=self.render_prompt(user_template, **context)),
+        ]
+        t0 = self.now_ms()
+        tokens_in = 0
+        tokens_out = 0
+        retry_count = 0
+        fallback_reason: str | None = None
+        error: str | None = None
+
+        response = await self.complete(messages, response_format="json")
+        tokens_in += response.tokens_in or 0
+        tokens_out += response.tokens_out or 0
+        try:
+            value = parse_json_model(response.text, output_model)
+        except (json.JSONDecodeError, ValidationError, ValueError) as first:
+            logger.warning("%s: parse failed (%s); retrying once.", self.name, first)
+            retry_count = 1
+            reminder = self.render_prompt(
+                _RETRY_TEMPLATE, schema=json.dumps(output_model.model_json_schema())
+            )
+            retry_messages = [
+                *messages,
+                Message(role="assistant", content=response.text or "(empty response)"),
+                Message(role="user", content=reminder),
+            ]
+            response = await self.complete(retry_messages, response_format="json")
+            tokens_in += response.tokens_in or 0
+            tokens_out += response.tokens_out or 0
+            try:
+                value = parse_json_model(response.text, output_model)
+            except (json.JSONDecodeError, ValidationError, ValueError) as second:
+                logger.warning("%s: parse failed after retry (%s); fallback.", self.name, second)
+                error = str(second)[:2000]
+                fallback_reason = "retry_exhausted"
+                value = fallback()
+
+        await self.log_call(
+            turn_id=turn_id,
+            user_id=user_id,
+            input_payload=log_input if log_input is not None else {},
+            output_payload=value.model_dump(mode="json"),
+            latency_ms=self.now_ms() - t0,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            error=error,
+            retry_count=retry_count,
+            fallback_reason=fallback_reason,
+        )
+        return StructuredResult(
+            value=value,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            retry_count=retry_count,
+            fallback_reason=fallback_reason,
+        )
+
     async def log_call(
         self,
         *,
@@ -194,6 +293,28 @@ class Agent:
         still produce a measurable non-zero difference.
         """
         return time.perf_counter_ns() // 1_000_000
+
+
+def parse_json_model(raw: str, model: type[ModelT]) -> ModelT:
+    """Parse ``raw`` LLM output into ``model``, tolerating code fences and prose.
+
+    Strips Markdown fences; if the text is not pure JSON, falls back to the
+    last balanced ``{...}`` object in it.
+    """
+    text = (raw or "").strip()
+    if not text:
+        raise ValueError("empty response")
+    if text.startswith("```"):
+        text = "\n".join(line for line in text.splitlines() if not line.startswith("```"))
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start < 0 or end <= start:
+            raise
+        data = json.loads(text[start : end + 1])
+    return model.model_validate(data)
 
 
 def _jsonify(data: dict[str, Any]) -> dict[str, Any]:
