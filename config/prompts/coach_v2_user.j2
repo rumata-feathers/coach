@@ -1,0 +1,65 @@
+{% from "_turns.j2" import render_turns %}
+THIS TURN
+- move: {{ directive.move }}
+- question to address: {{ directive.scope.primary_question }}
+- length: {{ voice.target_length }}
+- breadth-first: {{ "yes" if voice.breadth_first else "no" }}
+- advice banned: {{ "yes" if voice.ban_advice_verbs else "no" }}
+{% if voice.name_gaps and gaps %}
+- gaps to name plainly: {{ gaps | join(", ") }}
+{% endif %}
+{% if carry %}
+- question to carry (end with it, or a sharper version):
+{% for q in carry %}
+  - {{ q }}
+{% endfor %}
+{% endif %}
+{% if theory %}
+
+What this conversation seems to be about:
+- came in for: {{ theory.what_user_came_in_for or "(unclear)" }}
+- underneath: {{ theory.what_seems_actually_at_stake or "(unclear)" }}
+{% endif %}
+{% if user_state %}
+
+Our read of the student's state (believes / wants / intends / feels):
+{{ user_state | tojson(indent=2) }}
+{% endif %}
+
+What we know about the student:
+{% if facts %}
+{% for key, value in facts.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+{% else %}
+(nothing yet)
+{% endif %}
+{% if hypotheses %}
+
+Working hypotheses (cite UUIDs only if you rely on them):
+{% for h in hypotheses %}
+- [{{ h.hypothesis_id }}] {{ h.statement }} ({{ "%.0f%%" | format(h.confidence * 100) }})
+{% endfor %}
+{% endif %}
+{% if corrections %}
+
+Times the student corrected us (do not repeat these mistakes):
+{% for c in corrections %}
+- we thought "{{ c.what_we_thought }}"; they said "{{ c.what_user_said }}"
+{% endfor %}
+{% endif %}
+
+Recent conversation (oldest → newest):
+{{ render_turns(recent_turns) }}
+
+Latest message, as understood:
+- intent: {{ intent.turn_intent }}
+- specific ask: {{ intent.specific_ask }}
+- emotional tenor: {{ intent.emotional_tenor }}
+{% if critic_feedback %}
+
+Your previous draft was rejected. Fix exactly this:
+{{ critic_feedback }}
+{% endif %}
+
+JSON only.

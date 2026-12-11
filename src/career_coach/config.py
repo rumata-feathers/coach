@@ -50,9 +50,7 @@ class Settings(BaseSettings):
     # requires a full session or superuser access (e.g. CREATE EXTENSION).
     # In Supabase: Project Settings → Database → Connection String → URI.
     # Leave unset for local development; migrations fall back to supabase_db_url.
-    supabase_direct_url: str | None = Field(
-        default=None, alias="SUPABASE_DIRECT_URL"
-    )
+    supabase_direct_url: str | None = Field(default=None, alias="SUPABASE_DIRECT_URL")
 
     # Embeddings
     embedding_model: str = Field(
@@ -76,12 +74,13 @@ class Settings(BaseSettings):
     # RAILWAY_GIT_COMMIT_SHA is injected by Railway at runtime and used as a
     # fallback so un-rebuilt images still get the correct SHA.
     git_sha: str | None = Field(default=None, alias="GIT_SHA")
-    railway_git_commit_sha: str | None = Field(
-        default=None, alias="RAILWAY_GIT_COMMIT_SHA"
-    )
+    railway_git_commit_sha: str | None = Field(default=None, alias="RAILWAY_GIT_COMMIT_SHA")
     # Human-readable release tag, e.g. "v0.5.1". Optional — when set, the
     # deployment_version property combines it with the SHA.
     deployment_tag: str | None = Field(default=None, alias="DEPLOYMENT_TAG")
+
+    # v2 cognition layer. Off restores v1 Orchestrator routing.
+    cognition_enabled: bool = Field(default=True, alias="COGNITION_ENABLED")
 
     @property
     def deployment_version(self) -> str:

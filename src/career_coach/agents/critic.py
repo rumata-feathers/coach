@@ -68,6 +68,7 @@ class Critic(Agent):
             synthesizer_output=input_data.synthesizer_output,
             da_output=input_data.da_output,
             has_research=input_data.has_research,
+            move=input_data.move,
         )
         messages = [Message(role="user", content=prompt)]
         t0 = self.now_ms()
@@ -79,9 +80,7 @@ class Critic(Agent):
         try:
             verdict = _parse_verdict(response.text)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "Critic parse error on first attempt (%s); retrying once.", first_exc
-            )
+            logger.warning("Critic parse error on first attempt (%s); retrying once.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty response)"),
@@ -94,9 +93,7 @@ class Critic(Agent):
             except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as exc:
                 error_str = str(exc)
                 fallback_reason = "retry_exhausted"
-                logger.warning(
-                    "Critic parse error after retry (%s); failing open with pass.", exc
-                )
+                logger.warning("Critic parse error after retry (%s); failing open with pass.", exc)
                 # Fail open: a broken Critic shouldn't block the user.
                 verdict = CriticVerdict(
                     verdict="pass",

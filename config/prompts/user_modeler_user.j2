@@ -1,0 +1,37 @@
+{% from "_turns.j2" import render_turns %}
+Turn number: {{ turn_index }}
+
+Known facts:
+{% if facts %}
+{% for key, value in facts.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+{% else %}
+(none yet)
+{% endif %}
+
+Working hypotheses (from earlier sessions):
+{% if hypotheses %}
+{% for h in hypotheses %}
+- {{ h.statement }} (confidence {{ "%.0f%%"|format(h.confidence * 100) }})
+{% endfor %}
+{% else %}
+(none yet)
+{% endif %}
+
+Our model before this message:
+completeness = {{ prior_completeness | tojson }}
+user_state = {{ prior_user_state | tojson }}
+{% if prior_contradictions %}
+unresolved tensions = {{ prior_contradictions | tojson }}
+{% endif %}
+
+Recent conversation (oldest → newest):
+{{ render_turns(recent_turns) }}
+
+Understander's read of the latest message: intent={{ intent.turn_intent }}, ask="{{ intent.specific_ask }}", tenor={{ intent.emotional_tenor }}
+
+Latest student message:
+{{ user_message }}
+
+Update the model. Keep what is still true, change what this message changes. JSON only.

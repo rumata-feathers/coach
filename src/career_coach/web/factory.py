@@ -74,8 +74,7 @@ def get_client(
         return TavilyClient(resolved_key, cache=cache, quota=quota)
 
     raise ValueError(
-        f"Unsupported web search provider: {provider!r}. "
-        "Supported providers in v1: 'tavily'."
+        f"Unsupported web search provider: {provider!r}. Supported providers in v1: 'tavily'."
     )
 
 
@@ -87,7 +86,6 @@ def _get_tavily_key() -> str:
     key = settings.tavily_api_key
     if not key:
         raise RuntimeError(
-            "TAVILY_API_KEY is not set. "
-            "Add it to your .env file or set it in the environment."
+            "TAVILY_API_KEY is not set. Add it to your .env file or set it in the environment."
         )
     return key

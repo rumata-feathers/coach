@@ -20,7 +20,7 @@ from career_coach.web.client import SearchResult
 
 # Default cache parameters
 _DEFAULT_TTL_SECONDS: int = 86_400  # 24 hours
-_DEFAULT_MAX_SIZE: int = 256         # max distinct key-sets to keep
+_DEFAULT_MAX_SIZE: int = 256  # max distinct key-sets to keep
 
 
 class WebSearchCache:
@@ -40,9 +40,7 @@ class WebSearchCache:
         self._max_size = max_size
         self._ttl = ttl_seconds
         # OrderedDict gives O(1) move-to-end (LRU update) and O(1) pop oldest.
-        self._store: OrderedDict[tuple[Any, ...], tuple[float, list[SearchResult]]] = (
-            OrderedDict()
-        )
+        self._store: OrderedDict[tuple[Any, ...], tuple[float, list[SearchResult]]] = OrderedDict()
 
     # ------------------------------------------------------------------
     # Public API

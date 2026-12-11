@@ -13,6 +13,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from career_coach.models.directive import ContextSlice, Directive, Move
 from career_coach.models.intent import IntentPacket
 from career_coach.models.user_model import (
     Challenge,
@@ -59,6 +60,10 @@ class CoachInput(BaseModel):
     active_hypotheses: list[Hypothesis] = Field(default_factory=list)
     recent_turns: list[TurnSummary] = Field(default_factory=list)
     critic_feedback: str | None = None
+    # v2: when set, the Coach follows the Directive (coach_v2_*.j2) and reads
+    # the user model through ``context`` instead of the v1 fields above.
+    directive: Directive | None = None
+    context: ContextSlice | None = None
 
 
 class CoachOutput(BaseModel):
@@ -83,9 +88,7 @@ class CoachOutput(BaseModel):
     def _max_one_chart(cls, v: list[ChartSpec]) -> list[ChartSpec]:
         """v1 allows at most 1 chart per Coach response."""
         if len(v) > 1:
-            raise ValueError(
-                f"CoachOutput allows at most 1 chart in v1, got {len(v)}"
-            )
+            raise ValueError(f"CoachOutput allows at most 1 chart in v1, got {len(v)}")
         return v
 
 
@@ -111,6 +114,9 @@ class CriticInput(BaseModel):
     # True when the Researcher produced ≥1 finding (not a timeout/empty brief).
     # Passed to the Critic template to enable the INTEGRATION check (#5).
     has_research: bool = False
+    # v2: the Directive's move. Switches the grounding check from "≥2 items"
+    # to move-conditioned grounding.
+    move: Move | None = None
 
 
 class CriticVerdict(BaseModel):
@@ -482,9 +488,7 @@ class SynthesizedResponse(BaseModel):
     def _max_one_chart(cls, v: list[ChartSpec]) -> list[ChartSpec]:
         """v1 allows at most 1 chart per synthesized response."""
         if len(v) > 1:
-            raise ValueError(
-                f"SynthesizedResponse allows at most 1 chart in v1, got {len(v)}"
-            )
+            raise ValueError(f"SynthesizedResponse allows at most 1 chart in v1, got {len(v)}")
         return v
 
     @field_validator("integrated_from")
@@ -494,9 +498,7 @@ class SynthesizedResponse(BaseModel):
     ) -> list[Literal["coach", "devils_advocate", "researcher"]]:
         """Coach output is always present on Flow C — must be in integrated_from."""
         if "coach" not in v:
-            raise ValueError(
-                "SynthesizedResponse.integrated_from must always include 'coach'."
-            )
+            raise ValueError("SynthesizedResponse.integrated_from must always include 'coach'.")
         return v
 
 

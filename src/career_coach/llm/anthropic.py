@@ -9,10 +9,10 @@ top-level argument, not a message with ``role="system"``).
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any, Literal, cast
+from typing import Any
 
 from anthropic import AsyncAnthropic
-from anthropic.types import TextBlock
+from anthropic.types import AssistantMessageParam, MessageParam, TextBlock, UserMessageParam
 
 from career_coach.llm.client import LLMClient, LLMResponse, Message, ResponseFormat
 
@@ -39,8 +39,16 @@ class AnthropicClient(LLMClient):
         temperature: float = 0.7,
         max_tokens: int = 2000,
         response_format: ResponseFormat = "text",
-        extra_body: dict[str, Any] | None = None,  # accepted but ignored for Anthropic
+        extra_body: dict[str, Any] | None = None,
     ) -> LLMResponse:
+        """Run one Messages API call.
+
+        ``temperature`` is accepted for interface parity but not sent: current
+        Claude models reject sampling parameters with a 400. Depth is tuned
+        with ``extra_body={"effort": "low" | "medium" | "high" | ...}``, which
+        maps to ``output_config.effort``; other ``extra_body`` keys are ignored.
+        """
+        del temperature
         system_prompt, chat_messages = _split_system(messages)
         if response_format == "json":
             # Anthropic has no strict JSON mode; prompts must instruct JSON
@@ -53,15 +61,9 @@ class AnthropicClient(LLMClient):
         response = await self._client.messages.create(
             model=model,
             system=system_prompt or "",
-            messages=[
-                {
-                    "role": cast(Literal["user", "assistant"], m.role),
-                    "content": m.content,
-                }
-                for m in chat_messages
-            ],
-            temperature=temperature,
+            messages=[_to_param(m) for m in chat_messages],
             max_tokens=max_tokens,
+            **_output_config(extra_body),
         )
 
         text = "".join(block.text for block in response.content if isinstance(block, TextBlock))
@@ -73,6 +75,21 @@ class AnthropicClient(LLMClient):
             tokens_out=getattr(response.usage, "output_tokens", None),
             raw=_safe_dump(response),
         )
+
+
+def _to_param(message: Message) -> MessageParam:
+    """Convert one non-system :class:`Message` into the SDK's typed param."""
+    if message.role == "assistant":
+        return AssistantMessageParam(role="assistant", content=message.content)
+    return UserMessageParam(role="user", content=message.content)
+
+
+def _output_config(extra_body: dict[str, Any] | None) -> dict[str, Any]:
+    """Translate our provider-neutral ``extra_body`` into Anthropic kwargs."""
+    effort = (extra_body or {}).get("effort")
+    if effort is None:
+        return {}
+    return {"output_config": {"effort": effort}}
 
 
 def _split_system(messages: Sequence[Message]) -> tuple[str | None, list[Message]]:

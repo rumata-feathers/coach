@@ -125,7 +125,9 @@ async def run_distillation(
         evidence_id_str = str(match.get("evidence_id", ""))
         ev = evidence_by_id.get(evidence_id_str)
         if ev is None:
-            logger.warning("Distillation returned unknown evidence_id %s; skipping.", evidence_id_str)
+            logger.warning(
+                "Distillation returned unknown evidence_id %s; skipping.", evidence_id_str
+            )
             continue
 
         evidence_id = ev["evidence_id"]
@@ -196,12 +198,15 @@ async def run_distillation(
             # Add to the active list so subsequent new proposals in this batch
             # can be checked against it too.
             from career_coach.models.user_model import Hypothesis as H
-            all_active_hypotheses.append(H(
-                hypothesis_id=hyp_id,
-                statement=statement,
-                confidence=initial_conf,
-                status="active",
-            ))
+
+            all_active_hypotheses.append(
+                H(
+                    hypothesis_id=hyp_id,
+                    statement=statement,
+                    confidence=initial_conf,
+                    status="active",
+                )
+            )
 
             await semantic.assign_evidence(evidence_id, hyp_id)
 
@@ -250,7 +255,9 @@ async def _check_duplicate(
             if raw_id:
                 return UUID(str(raw_id))
     except Exception as exc:
-        logger.warning("Dedup check failed for '%s': %s — treating as unique.", proposed_statement[:60], exc)
+        logger.warning(
+            "Dedup check failed for '%s': %s — treating as unique.", proposed_statement[:60], exc
+        )
     return None
 
 

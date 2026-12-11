@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock
 
-import pytest
 from openai import AsyncOpenAI
 
-from career_coach.llm.huggingface import HuggingFaceClient
 from career_coach.llm.client import Message
+from career_coach.llm.huggingface import HuggingFaceClient
 
 
 def _make_client() -> HuggingFaceClient:
@@ -55,7 +54,7 @@ async def test_no_think_block_passes_through() -> None:
 async def test_think_block_stripped_when_answer_follows() -> None:
     """Normal path: answer appears after </think>."""
     client = _make_client()
-    raw = "<think>Let me think...</think>\n{\"answer\": 42}"
+    raw = '<think>Let me think...</think>\n{"answer": 42}'
     text = await _complete(client, raw)
     assert text == '{"answer": 42}'
 
@@ -64,7 +63,9 @@ async def test_reasoning_content_json_rescued_when_content_empty() -> None:
     """HF Novita path: content='', reasoning_content has the JSON at the end."""
     client = _make_client()
     # Mirrors real DeepSeek-V4-Flash thinking_mode=thinking API response
-    reasoning = 'Let me think about this. The answer is {"response_text": "Hi!", "referenced_facts": []}'
+    reasoning = (
+        'Let me think about this. The answer is {"response_text": "Hi!", "referenced_facts": []}'
+    )
     text = await _complete(client, "", reasoning_content=reasoning)
     assert '"response_text"' in text
     assert '"Hi!"' in text
@@ -87,11 +88,7 @@ async def test_think_block_json_rescued_when_nothing_after() -> None:
 async def test_think_block_picks_last_json_object() -> None:
     """When think block has multiple JSON objects, the last one is used."""
     client = _make_client()
-    raw = (
-        '<think>First attempt: {"bad": true}\n'
-        'Second attempt: {"good": true}\n'
-        "</think>"
-    )
+    raw = '<think>First attempt: {"bad": true}\nSecond attempt: {"good": true}\n</think>'
     text = await _complete(client, raw)
     assert '"good"' in text
     assert '"bad"' not in text

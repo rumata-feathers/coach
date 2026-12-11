@@ -80,36 +80,45 @@ The interface is the Directive: strict, typed, replayable from logs.
 ```python
 class VoiceConstraints(BaseModel):
     target_length: Literal["short", "medium", "long"]
-    breadth_first: bool                # forbid niche-narrowing
-    name_gaps: bool                    # response must explicitly state what it doesn't know
-    ban_advice_verbs: bool             # forbid "consider/explore/look into" without named entity
-    must_carry_questions: int          # questions to append after main content (0–2)
+    breadth_first: bool  # forbid niche-narrowing
+    name_gaps: bool  # response must explicitly state what it doesn't know
+    ban_advice_verbs: bool  # forbid "consider/explore/look into" without named entity
+    must_carry_questions: int  # questions to append after main content (0–2)
+
 
 class DirectiveScope(BaseModel):
-    primary_question: str              # the actual ask, or the dimension being probed
-    dimension_to_probe: Literal[
-        "values_articulated",
-        "constraints_surfaced",
-        "current_path_belief",
-        "alternatives_considered",
-        "todays_driver",
-    ] | None                           # for elicit moves
-    hypothesis_to_test: UUID | None    # for re-examination
-    landscape_required: bool           # set when answer requires landscape context
+    primary_question: str  # the actual ask, or the dimension being probed
+    dimension_to_probe: (
+        Literal[
+            "values_articulated",
+            "constraints_surfaced",
+            "current_path_belief",
+            "alternatives_considered",
+            "todays_driver",
+        ]
+        | None
+    )  # for elicit moves
+    hypothesis_to_test: UUID | None  # for re-examination
+    landscape_required: bool  # set when answer requires landscape context
+
 
 class Directive(BaseModel):
-    mode: Literal["coach", "researcher"]   # session-level user preference
+    mode: Literal["coach", "researcher"]  # session-level user preference
     move: Literal[
-        "elicit", "landscape_map", "answer_grounded",
-        "deliberate", "calibrated_partial", "checkpoint",
+        "elicit",
+        "landscape_map",
+        "answer_grounded",
+        "deliberate",
+        "calibrated_partial",
+        "checkpoint",
     ]
     scope: DirectiveScope
     user_context_slice: ContextSlice
     world_context_slice: WorldContextSlice
     voice_constraints: VoiceConstraints
     open_questions_to_carry: list[str]
-    rationale: str                     # Navigator's reasoning, for dev panel + eval
-    confidence: float                  # Navigator's confidence in this move
+    rationale: str  # Navigator's reasoning, for dev panel + eval
+    confidence: float  # Navigator's confidence in this move
 ```
 
 ### 3.1 Mode
@@ -169,12 +178,12 @@ Promoted from v0.5's `session_theory` text field to a proper agent.
 
 ```python
 class SessionTheory(BaseModel):
-    what_user_came_in_for: str             # the surface ask
-    what_seems_actually_at_stake: str      # the deeper concern
-    confidence: float                      # how confident we are in the read
+    what_user_came_in_for: str  # the surface ask
+    what_seems_actually_at_stake: str  # the deeper concern
+    confidence: float  # how confident we are in the read
     convo_arc: Literal["opening", "exploring", "narrowing", "stuck", "wrapping"]
     user_demonstrated_landscape_awareness: bool  # gates `deliberate` precondition
-    confusion_signals: list[str]           # signs we don't understand the user
+    confusion_signals: list[str]  # signs we don't understand the user
     last_updated_turn: int
 ```
 
@@ -200,20 +209,22 @@ class Coverage(BaseModel):
     last_evidence_turn: int | None
     notes: str
 
+
 class CompletenessVector(BaseModel):
-    values_articulated: Coverage      # what user says they care about
-    constraints_surfaced: Coverage    # money, geography, family, time, health
-    current_path_belief: Coverage     # what user thinks they're doing / about to do
-    alternatives_considered: Coverage # paths user has weighed and dropped
-    todays_driver: Coverage           # why this specific question now
+    values_articulated: Coverage  # what user says they care about
+    constraints_surfaced: Coverage  # money, geography, family, time, health
+    current_path_belief: Coverage  # what user thinks they're doing / about to do
+    alternatives_considered: Coverage  # paths user has weighed and dropped
+    todays_driver: Coverage  # why this specific question now
+
 
 class UserView(BaseModel):
     facts: dict[str, Any]
     hypotheses: list[Hypothesis]
     completeness: CompletenessVector
-    open_questions_queue: list[OpenQuestion]    # ranked
-    recent_corrections: list[Correction]        # user corrections of system reads
-    contradictions: list[Contradiction]         # unresolved tensions
+    open_questions_queue: list[OpenQuestion]  # ranked
+    recent_corrections: list[Correction]  # user corrections of system reads
+    contradictions: list[Contradiction]  # unresolved tensions
 ```
 
 UserView is computed per turn and persisted as a full snapshot in `user_views` (per principle 10).
@@ -243,14 +254,15 @@ Owns the WorldView and KB tiered trust.
 
 ```python
 class BreadthSignal(BaseModel):
-    user_named_categories: set[str]    # categories user has actually mentioned
-    user_compared_alternatives: bool   # has user weighed at least 2 alternatives?
-    judged_aware: bool                 # composite signal
+    user_named_categories: set[str]  # categories user has actually mentioned
+    user_compared_alternatives: bool  # has user weighed at least 2 alternatives?
+    judged_aware: bool  # composite signal
+
 
 class WorldView(BaseModel):
     relevant_landscape_categories: list[str]  # canonical categories for this user's profile
-    available_kb_coverage: dict[str, Tier]    # canonical / draft / none
-    knowledge_gaps: list[str]                 # categories World Modeler thinks are relevant but unknown
+    available_kb_coverage: dict[str, Tier]  # canonical / draft / none
+    knowledge_gaps: list[str]  # categories World Modeler thinks are relevant but unknown
     breadth_signal: BreadthSignal
     last_landscape_map_turn: int | None
     last_landscape_map_invalidated_at: datetime | None
@@ -282,6 +294,7 @@ class NavigatorInput(BaseModel):
     world_view: WorldView
     turns_since_checkpoint: int
     session_mode: Literal["coach", "researcher"]
+
 
 class Navigator:
     def decide(self, input: NavigatorInput) -> Directive: ...
@@ -350,26 +363,29 @@ class SubPath(BaseModel):
     description: str
     fit_signals_for_user: list[str]
 
+
 class LandscapeCategory(BaseModel):
     name: str
-    summary: str                                        # 1–2 neutral sentences
+    summary: str  # 1–2 neutral sentences
     sub_paths: list[SubPath]
     fit_overall: Literal["strong", "possible", "weak", "unclear"]
-    fit_reasoning: str                                  # tied to user_facts
-    next_questions: list[str]                           # if user wants to explore this category
+    fit_reasoning: str  # tied to user_facts
+    next_questions: list[str]  # if user wants to explore this category
     citations: list[Citation]
     kb_tier: Literal["canonical", "draft", "none"]
 
+
 class ExcludedCategory(BaseModel):
     name: str
-    reason: str                                         # tied to user_facts
+    reason: str  # tied to user_facts
+
 
 class LandscapeMap(BaseModel):
     user_id: UUID
     generated_at: datetime
     triggering_question: str
-    categories: list[LandscapeCategory]                 # ≥4, ≤10
-    excluded_categories: list[ExcludedCategory]         # NOT shown + reason
+    categories: list[LandscapeCategory]  # ≥4, ≤10
+    excluded_categories: list[ExcludedCategory]  # NOT shown + reason
     caveats: list[str]
 ```
 

@@ -96,8 +96,7 @@ class DevilsAdvocate(Agent):
                     "confidence": f.confidence,
                     "is_numeric": f.is_numeric,
                     "citations": [
-                        {"source_type": c.source_type, "title": c.title}
-                        for c in f.citations
+                        {"source_type": c.source_type, "title": c.title} for c in f.citations
                     ],
                 }
                 for f in input_data.research_brief.findings
@@ -113,7 +112,7 @@ class DevilsAdvocate(Agent):
             user_facts=input_data.user_facts,
             active_hypotheses=[
                 {
-                    "id": str(h.id),
+                    "id": str(h.hypothesis_id),
                     "statement": h.statement,
                     "confidence": h.confidence,
                 }
@@ -134,9 +133,7 @@ class DevilsAdvocate(Agent):
         try:
             output = _parse_da_output(response.text)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "DA parse error on first attempt (%s); retrying.", first_exc
-            )
+            logger.warning("DA parse error on first attempt (%s); retrying.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty)"),

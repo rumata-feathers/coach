@@ -95,7 +95,7 @@ async def test_profiler_uses_correct_model() -> None:
     profiler = Profiler(_make_factory(mock))
     await profiler.run(_make_input())
 
-    assert mock.calls[0].model == "XiaomiMiMo/MiMo-V2-Flash"
+    assert mock.calls[0].model == "Qwen/Qwen3.8-27B"
 
 
 async def test_profiler_prompt_contains_user_message() -> None:
@@ -108,9 +108,7 @@ async def test_profiler_prompt_contains_user_message() -> None:
 
 
 async def test_profiler_empty_arrays_are_valid() -> None:
-    empty_json = json.dumps(
-        {"new_facts": [], "fact_updates": [], "hypothesis_evidence": []}
-    )
+    empty_json = json.dumps({"new_facts": [], "fact_updates": [], "hypothesis_evidence": []})
     mock = MockLLMClient(default_response=empty_json)
     profiler = Profiler(_make_factory(mock))
     output = await profiler.run(_make_input())

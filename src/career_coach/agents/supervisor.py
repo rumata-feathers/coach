@@ -102,9 +102,7 @@ class Supervisor(Agent):
             try:
                 event = _parse_event(response.text)
             except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-                logger.warning(
-                    "Supervisor parse error on first attempt (%s); retrying.", first_exc
-                )
+                logger.warning("Supervisor parse error on first attempt (%s); retrying.", first_exc)
                 retry_messages = [
                     *messages,
                     Message(role="assistant", content=response.text or "(empty)"),
@@ -129,9 +127,7 @@ class Supervisor(Agent):
             # the failure is visible in agent_calls.
             error_str = str(llm_exc)
             fallback_reason = "llm_exception"
-            logger.warning(
-                "Supervisor LLM call raised (%s); failing open with pass.", llm_exc
-            )
+            logger.warning("Supervisor LLM call raised (%s); failing open with pass.", llm_exc)
 
         latency = self.now_ms() - t0
         await self.log_call(

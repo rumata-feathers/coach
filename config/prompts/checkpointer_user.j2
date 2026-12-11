@@ -1,0 +1,52 @@
+{% from "_turns.j2" import render_turns %}
+Turn number: {{ turn_index }}
+Why we are checking in: {{ "we may be losing the thread" if confused else "it has been a while since we checked" }}
+
+Facts the student has given:
+{% if facts %}
+{% for key, value in facts.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+{% else %}
+(none yet)
+{% endif %}
+{% if hypotheses %}
+
+Our working hypotheses (with confidence):
+{% for h in hypotheses %}
+- ({{ "%.1f" | format(h.confidence) }}) {{ h.statement }}
+{% endfor %}
+{% endif %}
+{% if contradictions %}
+
+Unresolved tensions:
+{% for c in contradictions %}
+- {{ c.summary }}
+{% endfor %}
+{% endif %}
+{% if gaps %}
+
+Things we have not explored yet: {{ gaps | join(", ") }}
+{% endif %}
+{% if user_state %}
+
+Our read of their state:
+{{ user_state | tojson(indent=2) }}
+{% endif %}
+{% if theory %}
+
+Session theory: came in for "{{ theory.what_user_came_in_for }}"; underneath: "{{ theory.what_seems_actually_at_stake }}"
+{% endif %}
+
+Recent conversation (oldest → newest):
+{{ render_turns(recent_turns) }}
+
+Latest student message:
+{{ user_message }}
+{% if critic_feedback %}
+
+Your previous draft failed these checks. Fix them:
+{{ critic_feedback }}
+{% endif %}
+
+JSON only.

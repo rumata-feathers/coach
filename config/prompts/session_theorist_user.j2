@@ -1,0 +1,45 @@
+{% from "_turns.j2" import render_turns %}
+Turn number: {{ turn_index }}
+
+Prior theory of this session:
+{% if prior_theory %}
+{{ prior_theory | tojson(indent=2) }}
+{% else %}
+(none yet — this is the start of the session)
+{% endif %}
+
+What we know about the student:
+{% if facts %}
+{% for key, value in facts.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+{% else %}
+(nothing yet)
+{% endif %}
+{% if corrections %}
+
+Times the student corrected us:
+{% for c in corrections %}
+- Turn {{ c.turn_index }}: we thought "{{ c.what_we_thought }}"; they said "{{ c.what_user_said }}"
+{% endfor %}
+{% endif %}
+{% if contradictions %}
+
+Unresolved tensions:
+{% for c in contradictions %}
+- (since turn {{ c.first_seen_turn }}) {{ c.summary }}
+{% endfor %}
+{% endif %}
+
+Recent conversation (oldest → newest):
+{{ render_turns(recent_turns) }}
+
+Interpretation of the latest message (from the Understander):
+- intent: {{ intent.turn_intent }}
+- specific ask: {{ intent.specific_ask }}
+- emotional tenor: {{ intent.emotional_tenor }}
+
+Latest student message:
+{{ user_message }}
+
+Update the session theory. JSON only.

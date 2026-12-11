@@ -13,9 +13,8 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
@@ -73,14 +72,14 @@ def _brief_json(
     if findings is None:
         findings = [
             {
-                "claim": "Quant finance graduates at top London firms earn £80k–£120k base in their first year.",
+                "claim": "Quant finance graduates at top London firms earn £80k–£120k base in their first year.",  # noqa: RUF001
                 "confidence": 0.75,
                 "citations": [
                     {
                         "url": "https://www.efinancialcareers.com/news/quant-salary-2025",
                         "kb_path": None,
                         "title": "eFinancialCareers quant salary guide 2025",
-                        "accessed_at": datetime.now(timezone.utc).isoformat(),
+                        "accessed_at": datetime.now(UTC).isoformat(),
                         "source_type": "web",
                     }
                 ],
@@ -94,7 +93,7 @@ def _brief_json(
                         "url": None,
                         "kb_path": "kb/careers/quant_finance.yaml",
                         "title": "Quantitative Finance — World KB",
-                        "accessed_at": datetime.now(timezone.utc).isoformat(),
+                        "accessed_at": datetime.now(UTC).isoformat(),
                         "source_type": "kb",
                     }
                 ],
@@ -109,9 +108,7 @@ def _brief_json(
             "next_questions": ["What programming languages do quant firms expect?"],
             "used_kb_files": ["kb/careers/quant_finance.yaml"],
             "web_searches_run": ["quant finance graduate salary UK 2025"],
-            "web_sources_consulted": [
-                "https://www.efinancialcareers.com/news/quant-salary-2025"
-            ],
+            "web_sources_consulted": ["https://www.efinancialcareers.com/news/quant-salary-2025"],
         }
     )
 
@@ -201,7 +198,7 @@ class TestResearcherHandlesEmptyWebResults:
                                 "url": None,
                                 "kb_path": "kb/careers/quant_finance.yaml",
                                 "title": "Quantitative Finance — World KB",
-                                "accessed_at": datetime.now(timezone.utc).isoformat(),
+                                "accessed_at": datetime.now(UTC).isoformat(),
                                 "source_type": "kb",
                             }
                         ],
@@ -283,7 +280,7 @@ class TestResearcherHandlesEmptyKBMatch:
                                 "url": "https://www.example.com/quant",
                                 "kb_path": None,
                                 "title": "Quant salary article",
-                                "accessed_at": datetime.now(timezone.utc).isoformat(),
+                                "accessed_at": datetime.now(UTC).isoformat(),
                                 "source_type": "web",
                             }
                         ],
@@ -434,15 +431,17 @@ class TestResearchBriefValidation:
     """Citation and Finding validators work correctly."""
 
     def test_citation_must_have_url_or_kb_path(self) -> None:
-        from career_coach.models.agent_io import Citation
         from pydantic import ValidationError
+
+        from career_coach.models.agent_io import Citation
 
         with pytest.raises(ValidationError):
             Citation(url=None, kb_path=None, title="no source", source_type="web")
 
     def test_citation_cannot_have_both(self) -> None:
-        from career_coach.models.agent_io import Citation
         from pydantic import ValidationError
+
+        from career_coach.models.agent_io import Citation
 
         with pytest.raises(ValidationError):
             Citation(
@@ -453,15 +452,17 @@ class TestResearchBriefValidation:
             )
 
     def test_finding_requires_at_least_one_citation(self) -> None:
-        from career_coach.models.agent_io import Finding
         from pydantic import ValidationError
+
+        from career_coach.models.agent_io import Finding
 
         with pytest.raises(ValidationError):
             Finding(claim="This claim has no support.", confidence=0.5, citations=[])
 
     def test_finding_confidence_range(self) -> None:
-        from career_coach.models.agent_io import Citation, Finding
         from pydantic import ValidationError
+
+        from career_coach.models.agent_io import Citation, Finding
 
         good_citation = Citation(
             url="https://example.com",
@@ -476,9 +477,7 @@ class TestResearchBriefValidation:
 # 7. Live integration test (skipped without real API keys)
 # ---------------------------------------------------------------------------
 
-_SKIP_LIVE = not (
-    os.getenv("TAVILY_API_KEY") and os.getenv("HUGGINGFACE_API_TOKEN")
-)
+_SKIP_LIVE = not (os.getenv("TAVILY_API_KEY") and os.getenv("HUGGINGFACE_API_TOKEN"))
 
 
 @pytest.mark.live
@@ -506,6 +505,4 @@ async def test_researcher_live_integration() -> None:
     assert len(brief.caveats) >= 1 or len(brief.findings) >= 2
     for finding in brief.findings:
         assert finding.citations, f"Finding has no citations: {finding.claim}"
-    assert brief.web_sources_consulted or brief.used_kb_files, (
-        "Brief has no consulted sources"
-    )
+    assert brief.web_sources_consulted or brief.used_kb_files, "Brief has no consulted sources"

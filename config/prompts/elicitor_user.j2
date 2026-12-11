@@ -1,0 +1,49 @@
+{% from "_turns.j2" import render_turns %}
+Turn number: {{ turn_index }}
+
+Dimension to probe this turn: {{ dimension or "whatever matters most right now" }}
+{% if carry %}
+A question we already want to ask (use it, or a sharper version of it):
+{% for q in carry %}
+- {{ q }}
+{% endfor %}
+{% endif %}
+{% if theory %}
+
+What this conversation seems to be about:
+- came in for: {{ theory.what_user_came_in_for or "(unclear)" }}
+- underneath: {{ theory.what_seems_actually_at_stake or "(unclear)" }}
+{% endif %}
+{% if user_state %}
+
+Our read of the student's state (believes / wants / intends / feels):
+{{ user_state | tojson(indent=2) }}
+{% endif %}
+{% if completeness %}
+
+What we have covered so far:
+{% for dim, cov in completeness.items() %}
+- {{ dim }}: {{ cov.state }}{% if cov.notes %} ({{ cov.notes }}){% endif %}
+
+{% endfor %}
+{% endif %}
+{% if corrections %}
+
+Times the student corrected us (do not repeat these mistakes):
+{% for c in corrections %}
+- we thought "{{ c.what_we_thought }}"; they said "{{ c.what_user_said }}"
+{% endfor %}
+{% endif %}
+
+Recent conversation (oldest → newest):
+{{ render_turns(recent_turns) }}
+
+Latest student message:
+{{ user_message }}
+{% if critic_feedback %}
+
+Your previous draft failed these checks. Fix them:
+{{ critic_feedback }}
+{% endif %}
+
+JSON only.

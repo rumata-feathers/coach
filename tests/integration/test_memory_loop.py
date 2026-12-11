@@ -47,38 +47,48 @@ def _make_factory(mock: MockLLMClient) -> LLMFactory:
 
 
 def _understander_json(budget: str = "quick") -> str:
-    return json.dumps({
-        "session_theory": "User exploring CS PhD vs industry.",
-        "turn_intent": "explore",
-        "specific_ask": "Should I do a PhD or go into industry?",
-        "emotional_tenor": "curious",
-        "clarity_score": 0.8,
-        "needs_clarification": False,
-        "clarification_question": None,
-        "inferred_constraints": [],
-        "budget_hint": budget,
-    })
+    return json.dumps(
+        {
+            "session_theory": "User exploring CS PhD vs industry.",
+            "turn_intent": "explore",
+            "specific_ask": "Should I do a PhD or go into industry?",
+            "emotional_tenor": "curious",
+            "clarity_score": 0.8,
+            "needs_clarification": False,
+            "clarification_question": None,
+            "inferred_constraints": [],
+            "budget_hint": budget,
+        }
+    )
 
 
 def _coach_json(msg: str = "That's a great question.", hyp_ids: list[str] | None = None) -> str:
-    return json.dumps({
-        "response_text": msg,
-        "referenced_facts": ["age", "location"],
-        "referenced_hypotheses": hyp_ids or [],
-        "proposed_challenge": None,
-        "uncertainty_flags": [],
-    })
+    return json.dumps(
+        {
+            "response_text": msg,
+            "referenced_facts": ["age", "location"],
+            "referenced_hypotheses": hyp_ids or [],
+            "proposed_challenge": None,
+            "uncertainty_flags": [],
+        }
+    )
 
 
 def _profiler_json() -> str:
-    return json.dumps({"new_facts": [], "fact_updates": [], "hypothesis_evidence": [
+    return json.dumps(
         {
-            "source_type": "user_statement",
-            "excerpt": "User is considering PhD vs industry with analytical mindset.",
-            "weight": 0.6,
-            "hypothesis_hint": "analytical_career_preference",
+            "new_facts": [],
+            "fact_updates": [],
+            "hypothesis_evidence": [
+                {
+                    "source_type": "user_statement",
+                    "excerpt": "User is considering PhD vs industry with analytical mindset.",
+                    "weight": 0.6,
+                    "hypothesis_hint": "analytical_career_preference",
+                }
+            ],
         }
-    ]})
+    )
 
 
 def _distillation_json(evidence_ids: list[object]) -> str:
@@ -86,21 +96,25 @@ def _distillation_json(evidence_ids: list[object]) -> str:
         return json.dumps({"matches": []})
     first = evidence_ids[0]
     rest = evidence_ids[1:]
-    matches = [{
-        "evidence_id": str(first),
-        "action": "create_new",
-        "statement": "User exhibits an analytical mindset and is drawn to intellectually rigorous career paths.",
-        "initial_confidence": 0.45,
-        "confidence_delta": 0.10,
-    }]
-    for eid in rest:
-        matches.append({
-            "evidence_id": str(eid),
+    matches = [
+        {
+            "evidence_id": str(first),
             "action": "create_new",
             "statement": "User exhibits an analytical mindset and is drawn to intellectually rigorous career paths.",
             "initial_confidence": 0.45,
-            "confidence_delta": 0.07,
-        })
+            "confidence_delta": 0.10,
+        }
+    ]
+    for eid in rest:
+        matches.append(
+            {
+                "evidence_id": str(eid),
+                "action": "create_new",
+                "statement": "User exhibits an analytical mindset and is drawn to intellectually rigorous career paths.",
+                "initial_confidence": 0.45,
+                "confidence_delta": 0.07,
+            }
+        )
     return json.dumps({"matches": matches})
 
 
@@ -180,7 +194,7 @@ async def test_memory_loop_hypotheses_reach_coach(migrated_db: str) -> None:
         mock_a.queue(_understander_json(), _coach_json(), _profiler_json())
 
     factory_a = _make_factory(mock_a)
-    pipeline_a = TurnPipeline(factory_a)
+    pipeline_a = TurnPipeline(factory_a, cognition_enabled=False)
     pipeline_a._onboarding_policy = AsyncMock()
     pipeline_a._onboarding_policy.is_new_user.return_value = False
 
@@ -193,6 +207,7 @@ async def test_memory_loop_hypotheses_reach_coach(migrated_db: str) -> None:
         )
         session_id = result.session_id
         import asyncio
+
         await asyncio.sleep(0.1)  # let background Profiler complete
 
     # ── Distillation ─────────────────────────────────────────────────────────
@@ -246,7 +261,7 @@ async def test_memory_loop_hypotheses_reach_coach(migrated_db: str) -> None:
     )
 
     factory_b = _make_factory(mock_b)
-    pipeline_b = TurnPipeline(factory_b)
+    pipeline_b = TurnPipeline(factory_b, cognition_enabled=False)
     pipeline_b._onboarding_policy = AsyncMock()
     pipeline_b._onboarding_policy.is_new_user.return_value = False
 

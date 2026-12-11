@@ -102,9 +102,7 @@ async def test_process_turn_end_to_end(
     async with pool.acquire() as conn:
         calls_after: int = await conn.fetchval("SELECT COUNT(*) FROM agent_calls")
     calls_delta = calls_after - calls_before
-    assert calls_delta >= 2, (
-        f"Expected at least 2 new agent_calls rows, got delta={calls_delta}"
-    )
+    assert calls_delta >= 2, f"Expected at least 2 new agent_calls rows, got delta={calls_delta}"
 
     # Give the Profiler background task up to 30 seconds to complete.
     # Profiler writes to agent_calls WITH the real turn_id, so we can query by it.

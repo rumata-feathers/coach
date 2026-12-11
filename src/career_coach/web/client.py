@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from datetime import date
 from typing import Protocol
+from uuid import UUID
 
 from pydantic import BaseModel
 
@@ -54,6 +55,7 @@ class WebSearchClient(Protocol):
         *,
         max_results: int = 5,
         recency_days: int | None = None,
+        turn_id: UUID | None = None,
     ) -> list[SearchResult]:
         """Search for *query* and return up to *max_results* ranked results.
 
@@ -61,6 +63,7 @@ class WebSearchClient(Protocol):
             query: Natural-language search query.
             max_results: Maximum number of results to return.
             recency_days: If set, restrict results to the last N days.
+            turn_id: Optional turn the search belongs to, for quota accounting.
 
         Returns:
             List of search results (may be empty on quota exhaustion or when

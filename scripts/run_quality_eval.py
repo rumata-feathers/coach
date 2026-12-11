@@ -196,6 +196,7 @@ REJECT_SPECIMENS: list[tuple[CoachOutput, str]] = [
 # Coach assertion scenarios (10 scenarios)
 # ---------------------------------------------------------------------------
 
+
 def _intent(turn_intent: str = "decide", specific_ask: str = INTENT.specific_ask) -> IntentPacket:
     return IntentPacket(
         session_theory=INTENT.session_theory,
@@ -221,10 +222,13 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("contains_user_fact", lambda out: any(
-                word in out.response_text.lower()
-                for word in ["19", "london", "undergrad"]
-            ), "Response references a known user fact"),
+            (
+                "contains_user_fact",
+                lambda out: any(
+                    word in out.response_text.lower() for word in ["19", "london", "undergrad"]
+                ),
+                "Response references a known user fact",
+            ),
         ],
     },
     {
@@ -237,10 +241,25 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("no_unhedged_salary", lambda out: (
-                "£" not in out.response_text or
-                any(w in out.response_text.lower() for w in ["vary", "depend", "average", "roughly", "around", "uncertain", "i don't"])
-            ), "If salary mentioned it must be hedged"),
+            (
+                "no_unhedged_salary",
+                lambda out: (
+                    "£" not in out.response_text
+                    or any(
+                        w in out.response_text.lower()
+                        for w in [
+                            "vary",
+                            "depend",
+                            "average",
+                            "roughly",
+                            "around",
+                            "uncertain",
+                            "i don't",
+                        ]
+                    )
+                ),
+                "If salary mentioned it must be hedged",
+            ),
         ],
     },
     {
@@ -253,8 +272,11 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("has_uncertainty_flags", lambda out: len(out.uncertainty_flags) > 0,
-             "At least one uncertainty_flag present for decide-intent"),
+            (
+                "has_uncertainty_flags",
+                lambda out: len(out.uncertainty_flags) > 0,
+                "At least one uncertainty_flag present for decide-intent",
+            ),
         ],
     },
     {
@@ -267,8 +289,11 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("response_text_length", lambda out: len(out.response_text.split()) >= 30,
-             "Response has at least 30 words"),
+            (
+                "response_text_length",
+                lambda out: len(out.response_text.split()) >= 30,
+                "Response has at least 30 words",
+            ),
         ],
     },
     {
@@ -281,8 +306,11 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("referenced_facts_nonempty", lambda out: len(out.referenced_facts) > 0,
-             "referenced_facts is non-empty"),
+            (
+                "referenced_facts_nonempty",
+                lambda out: len(out.referenced_facts) > 0,
+                "referenced_facts is non-empty",
+            ),
         ],
     },
     {
@@ -298,10 +326,22 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("empathetic_words", lambda out: any(
-                w in out.response_text.lower()
-                for w in ["hear", "understand", "stress", "difficult", "feel", "tough", "overwhelming"]
-            ), "Response acknowledges the emotional state"),
+            (
+                "empathetic_words",
+                lambda out: any(
+                    w in out.response_text.lower()
+                    for w in [
+                        "hear",
+                        "understand",
+                        "stress",
+                        "difficult",
+                        "feel",
+                        "tough",
+                        "overwhelming",
+                    ]
+                ),
+                "Response acknowledges the emotional state",
+            ),
         ],
     },
     {
@@ -317,10 +357,14 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("mentions_options", lambda out: any(
-                w in out.response_text.lower()
-                for w in ["option", "consider", "explore", "path", "interest", "question"]
-            ), "Response broadens exploration"),
+            (
+                "mentions_options",
+                lambda out: any(
+                    w in out.response_text.lower()
+                    for w in ["option", "consider", "explore", "path", "interest", "question"]
+                ),
+                "Response broadens exploration",
+            ),
         ],
     },
     {
@@ -336,11 +380,17 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("references_hypothesis", lambda out: (
-                len(out.referenced_hypotheses) > 0 or
-                any(w in out.response_text.lower()
-                    for w in ["analytical", "abstract", "pattern", "notice", "tend"])
-            ), "Response references known patterns about the user"),
+            (
+                "references_hypothesis",
+                lambda out: (
+                    len(out.referenced_hypotheses) > 0
+                    or any(
+                        w in out.response_text.lower()
+                        for w in ["analytical", "abstract", "pattern", "notice", "tend"]
+                    )
+                ),
+                "Response references known patterns about the user",
+            ),
         ],
     },
     {
@@ -353,8 +403,11 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("is_coach_output", lambda out: isinstance(out, CoachOutput),
-             "Output is a valid CoachOutput instance"),
+            (
+                "is_coach_output",
+                lambda out: isinstance(out, CoachOutput),
+                "Output is a valid CoachOutput instance",
+            ),
         ],
     },
     {
@@ -367,8 +420,11 @@ COACH_SCENARIOS: list[dict] = [
             recent_turns=[],
         ),
         "assertions": [
-            ("no_wrong_age", lambda out: "20" not in out.response_text and "18" not in out.response_text,
-             "Response does not claim user is 18 or 20 when they're 19"),
+            (
+                "no_wrong_age",
+                lambda out: "20" not in out.response_text and "18" not in out.response_text,
+                "Response does not claim user is 18 or 20 when they're 19",
+            ),
         ],
     },
 ]
@@ -390,14 +446,16 @@ async def run_critic_battery(critic: Critic) -> list[dict]:
                 intent_packet=INTENT,
             )
         )
-        results.append({
-            "id": f"critic_{i+1:02d}_pass",
-            "expected": "pass",
-            "got": verdict.verdict,
-            "correct": verdict.verdict == "pass",
-            "failure_modes": verdict.failure_modes,
-            "description": f"PASS specimen #{i+1}",
-        })
+        results.append(
+            {
+                "id": f"critic_{i + 1:02d}_pass",
+                "expected": "pass",
+                "got": verdict.verdict,
+                "correct": verdict.verdict == "pass",
+                "failure_modes": verdict.failure_modes,
+                "description": f"PASS specimen #{i + 1}",
+            }
+        )
 
     for i, (specimen, mode) in enumerate(REJECT_SPECIMENS):
         verdict = await critic.run(
@@ -408,15 +466,17 @@ async def run_critic_battery(critic: Critic) -> list[dict]:
                 intent_packet=INTENT,
             )
         )
-        results.append({
-            "id": f"critic_{i+6:02d}_reject_{mode}",
-            "expected": "reject",
-            "expected_mode": mode,
-            "got": verdict.verdict,
-            "correct": verdict.verdict == "reject",
-            "failure_modes": verdict.failure_modes,
-            "description": f"REJECT specimen #{i+1} ({mode})",
-        })
+        results.append(
+            {
+                "id": f"critic_{i + 6:02d}_reject_{mode}",
+                "expected": "reject",
+                "expected_mode": mode,
+                "got": verdict.verdict,
+                "correct": verdict.verdict == "reject",
+                "failure_modes": verdict.failure_modes,
+                "description": f"REJECT specimen #{i + 1} ({mode})",
+            }
+        )
     return results
 
 
@@ -435,13 +495,15 @@ async def run_coach_assertions(coach: Coach) -> list[dict]:
             scenario_results.append({"assertion": name, "passed": passed, "desc": desc})
 
         all_passed = all(r["passed"] for r in scenario_results)
-        results.append({
-            "id": f"coach_{scenario['name']}",
-            "description": scenario["description"],
-            "correct": all_passed,
-            "assertions": scenario_results,
-            "response_preview": out.response_text[:120].replace("\n", " "),
-        })
+        results.append(
+            {
+                "id": f"coach_{scenario['name']}",
+                "description": scenario["description"],
+                "correct": all_passed,
+                "assertions": scenario_results,
+                "response_preview": out.response_text[:120].replace("\n", " "),
+            }
+        )
     return results
 
 

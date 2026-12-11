@@ -141,8 +141,11 @@ class TavilyClient:
                     agent_name="web_search",
                     model_used=self.provider,
                     turn_id=turn_id,
-                    input_payload={"query": query, "max_results": max_results,
-                                   "recency_days": recency_days},
+                    input_payload={
+                        "query": query,
+                        "max_results": max_results,
+                        "recency_days": recency_days,
+                    },
                     output_payload={"result_count": len(results)},
                     latency_ms=latency_ms,
                     tokens_in=None,
@@ -170,7 +173,7 @@ class TavilyClient:
                 data = resp.json()
                 results = data.get("results", [])
                 if results and results[0].get("raw_content"):
-                    text = results[0]["raw_content"]
+                    text = str(results[0]["raw_content"])
                     return text[:_MAX_FETCH_CHARS]
         except httpx.HTTPError:
             pass
@@ -199,7 +202,7 @@ def _parse_result(raw: dict[str, object]) -> SearchResult:
             published = date.fromisoformat(pub[:10])
 
     score_raw = raw.get("score")
-    score: float | None = float(score_raw) if score_raw is not None else None
+    score: float | None = float(str(score_raw)) if score_raw is not None else None
 
     return SearchResult(
         url=str(raw.get("url", "")),

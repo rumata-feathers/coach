@@ -90,9 +90,7 @@ async def _supervisor_calls_before() -> int:
     pool = await get_pool()
     async with pool.acquire() as conn:
         return int(
-            await conn.fetchval(
-                "SELECT COUNT(*) FROM agent_calls WHERE agent_name = 'supervisor'"
-            )
+            await conn.fetchval("SELECT COUNT(*) FROM agent_calls WHERE agent_name = 'supervisor'")
         )
 
 

@@ -63,8 +63,18 @@ def _intent(question: str) -> IntentPacket:
 
 def _has_question(text: str) -> bool:
     """Return True if the response contains a question."""
-    question_phrases = ["?", "tell me", "could you", "what do", "how do", "why do",
-                        "which", "where are", "what are", "what prompted"]
+    question_phrases = [
+        "?",
+        "tell me",
+        "could you",
+        "what do",
+        "how do",
+        "why do",
+        "which",
+        "where are",
+        "what are",
+        "what prompted",
+    ]
     text_lower = text.lower()
     return "?" in text or any(p in text_lower for p in question_phrases)
 
@@ -97,6 +107,7 @@ async def _run_onboarding_arc(question: str, factory: LLMFactory) -> list[str]:
         responses.append(output.response_text)
 
         from datetime import datetime
+
         turns.append(
             TurnSummary(
                 turn_id=uuid4(),
@@ -123,9 +134,7 @@ async def test_onboarding_turn_1_acknowledges_and_probes(
 
     assert len(turn1) > 20, "Response too short"
     assert _has_question(turn1), (
-        f"Turn 1 response should ask a probe question.\n"
-        f"Question: {question!r}\n"
-        f"Response: {turn1!r}"
+        f"Turn 1 response should ask a probe question.\nQuestion: {question!r}\nResponse: {turn1!r}"
     )
 
 
@@ -141,9 +150,7 @@ async def test_onboarding_turn_2_includes_values_probe(
 
     assert len(turn2) > 20, "Response too short"
     assert _has_question(turn2), (
-        f"Turn 2 response should ask a values probe.\n"
-        f"Question: {question!r}\n"
-        f"Response: {turn2!r}"
+        f"Turn 2 response should ask a values probe.\nQuestion: {question!r}\nResponse: {turn2!r}"
     )
 
 
@@ -159,7 +166,5 @@ async def test_onboarding_turn_3_references_and_checks_framing(
 
     assert len(turn3) > 30, "Response too short"
     assert _has_question(turn3), (
-        f"Turn 3 response should check the framing.\n"
-        f"Question: {question!r}\n"
-        f"Response: {turn3!r}"
+        f"Turn 3 response should check the framing.\nQuestion: {question!r}\nResponse: {turn3!r}"
     )

@@ -194,19 +194,19 @@ Every agent is a Python class with a typed `run()` method. Inputs and outputs ar
 class UnderstanderInput(BaseModel):
     user_message: str
     session_id: UUID
-    session_theory: str | None        # current working theory
-    recent_turns: list[TurnSummary]   # last 3-5 turns
-    user_facts: dict                  # structured facts dump
+    session_theory: str | None  # current working theory
+    recent_turns: list[TurnSummary]  # last 3-5 turns
+    user_facts: dict  # structured facts dump
 ```
 
 **Output:**
 ```python
 class IntentPacket(BaseModel):
-    session_theory: str               # updated working theory
+    session_theory: str  # updated working theory
     turn_intent: Literal["explore", "decide", "reflect", "research", "vent"]
-    specific_ask: str                 # distilled concrete ask
+    specific_ask: str  # distilled concrete ask
     emotional_tenor: str
-    clarity_score: float              # 0-1
+    clarity_score: float  # 0-1
     needs_clarification: bool
     clarification_question: str | None
     inferred_constraints: list[str]
@@ -242,17 +242,17 @@ class CoachInput(BaseModel):
     user_facts: dict
     active_hypotheses: list[Hypothesis]
     recent_turns: list[TurnSummary]
-    critic_feedback: str | None      # present on retries
+    critic_feedback: str | None  # present on retries
 ```
 
 **Output:**
 ```python
 class CoachOutput(BaseModel):
     response_text: str
-    referenced_facts: list[str]       # which user-specific facts this response grounds on
+    referenced_facts: list[str]  # which user-specific facts this response grounds on
     referenced_hypotheses: list[UUID]
     proposed_challenge: Challenge | None
-    uncertainty_flags: list[str]      # things the coach is explicitly unsure about
+    uncertainty_flags: list[str]  # things the coach is explicitly unsure about
 ```
 
 **Prompt principles (encoded in template):**
@@ -310,8 +310,8 @@ class ProfilerInput(BaseModel):
 **Output:**
 ```python
 class ProfilerOutput(BaseModel):
-    new_facts: list[FactUpdate]               # with key, value, confidence, source
-    fact_updates: list[FactUpdate]            # updates to existing
+    new_facts: list[FactUpdate]  # with key, value, confidence, source
+    fact_updates: list[FactUpdate]  # updates to existing
     hypothesis_evidence: list[EvidenceDraft]  # to be matched to hypotheses in distillation
 ```
 
@@ -349,6 +349,7 @@ class LLMClient(Protocol):
         max_tokens: int = 2000,
         response_format: Literal["text", "json"] = "text",
     ) -> LLMResponse: ...
+
 
 # Implementations:
 # AnthropicClient (default)

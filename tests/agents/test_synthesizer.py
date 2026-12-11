@@ -157,9 +157,7 @@ def _brief_with_findings() -> ResearchBrief:
     )
 
 
-def _good_synth_json(
-    integrated_from=None, tradeoffs=None, chart_specs=None, findings=None
-) -> str:
+def _good_synth_json(integrated_from=None, tradeoffs=None, chart_specs=None, findings=None) -> str:
     return json.dumps(
         {
             "response_text": (
@@ -180,7 +178,9 @@ def _good_synth_json(
             "surfaced_tradeoffs": (
                 tradeoffs
                 if tradeoffs is not None
-                else ["Quant offers higher ceiling but narrower access vs SWE's broader optionality."]
+                else [
+                    "Quant offers higher ceiling but narrower access vs SWE's broader optionality."
+                ]
             ),
             "integrated_from": integrated_from or ["coach", "devils_advocate", "researcher"],
             "chart_specs": chart_specs if chart_specs is not None else [],
@@ -668,3 +668,33 @@ async def test_synthesizer_live_integration() -> None:
     assert output.surfaced_tradeoffs, "DA disagreed — expect ≥1 tradeoff"
     # Should contain an inline citation
     assert "[" in output.response_text, "expected inline citation [N] in response_text"
+
+
+# ---------------------------------------------------------------------------
+# Regression: active hypotheses render without crashing
+# ---------------------------------------------------------------------------
+
+
+class TestSynthesizerActiveHypotheses:
+    """Hypotheses are keyed by ``hypothesis_id``; rendering them must not raise."""
+
+    @pytest.mark.asyncio
+    async def test_active_hypotheses_render_into_prompt(self) -> None:
+        from uuid import uuid4
+
+        from career_coach.models.user_model import Hypothesis
+
+        hyp = Hypothesis(
+            hypothesis_id=uuid4(),
+            statement="Prefers analytical work over people management",
+            confidence=0.6,
+        )
+        mock = MockLLMClient()
+        mock.queue(_good_synth_json())
+        synth = _make_synth(mock)
+
+        data = _make_input().model_copy(update={"active_hypotheses": [hyp]})
+        await synth.run(data)
+
+        prompt = mock.calls[0].messages[0].content
+        assert str(hyp.hypothesis_id) in prompt or hyp.statement in prompt

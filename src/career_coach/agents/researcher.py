@@ -213,8 +213,7 @@ class Researcher(Agent):
         """Phase 2: run searches + KB lookups in parallel, then synthesise."""
         # Run all searches and KB lookup concurrently
         search_tasks = [
-            self._web.search(q, max_results=5, turn_id=turn_id)
-            for q in plan.search_queries
+            self._web.search(q, max_results=5, turn_id=turn_id) for q in plan.search_queries
         ]
         kb_task = asyncio.create_task(
             asyncio.to_thread(self._load_kb_careers, plan, max_kb_careers)
@@ -269,9 +268,7 @@ class Researcher(Agent):
         try:
             brief = _parse_brief(response.text, input_data.question)
         except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
-            logger.warning(
-                "Researcher parse error on first attempt (%s); retrying.", first_exc
-            )
+            logger.warning("Researcher parse error on first attempt (%s); retrying.", first_exc)
             retry_messages = [
                 *messages,
                 Message(role="assistant", content=response.text or "(empty)"),
@@ -301,9 +298,9 @@ class Researcher(Agent):
 
         # Direct name lookup
         for name in plan.kb_career_names:
-            entry = self._kb.get_career(name)
-            if entry and entry.name not in matched:
-                matched[entry.name] = entry
+            found = self._kb.get_career(name)
+            if found and found.name not in matched:
+                matched[found.name] = found
 
         careers = list(matched.values())[:max_kb_careers]
 

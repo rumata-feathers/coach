@@ -65,22 +65,22 @@ def _parse_args() -> tuple[datetime, UUID | None, str | None, Path, bool]:
             i += 1
             since_raw = argv[i] if i < len(argv) else "24h"
         elif a.startswith("--since="):
-            since_raw = a[len("--since="):]
+            since_raw = a[len("--since=") :]
         elif a in ("--user-id", "-u"):
             i += 1
             user_id = UUID(argv[i]) if i < len(argv) else None
         elif a.startswith("--user-id="):
-            user_id = UUID(a[len("--user-id="):])
+            user_id = UUID(a[len("--user-id=") :])
         elif a in ("--dsn", "-d"):
             i += 1
             dsn = argv[i] if i < len(argv) else None
         elif a.startswith("--dsn="):
-            dsn = a[len("--dsn="):]
+            dsn = a[len("--dsn=") :]
         elif a in ("--output", "-o"):
             i += 1
             output = argv[i] if i < len(argv) else None
         elif a.startswith("--output="):
-            output = a[len("--output="):]
+            output = a[len("--output=") :]
         elif a == "--include-test":
             include_test = True
         elif a in ("-h", "--help"):
@@ -101,6 +101,7 @@ def _resolve_dsn(dsn_override: str | None) -> str:
         return dsn_override
     try:
         from career_coach.config import get_settings
+
         return get_settings().supabase_db_url
     except Exception:
         return os.environ.get("SUPABASE_DB_URL", "")
@@ -184,7 +185,8 @@ async def _fetch_summary(
         JOIN users u ON u.user_id = t.user_id
         WHERE t.created_at >= $1{uf}{tf}
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     # Total tokens: aggregate from agent_calls (authoritative source — turns.tokens_used
@@ -199,11 +201,10 @@ async def _fetch_summary(
         JOIN users u ON u.user_id = ac.user_id
         WHERE ac.created_at >= $1{uf_ac}{tf}
         """,
-        since, *up_ac,
+        since,
+        *up_ac,
     )
-    total_tokens = int(
-        (token_row["total_in"] or 0) + (token_row["total_out"] or 0)
-    )
+    total_tokens = int((token_row["total_in"] or 0) + (token_row["total_out"] or 0))
 
     # Agent calls
     uf2, up2 = _uf(user_id, alias="t", base_param=1)
@@ -217,7 +218,8 @@ async def _fetch_summary(
         JOIN users u ON u.user_id = t.user_id
         WHERE t.created_at >= $1{uf2}{tf}
         """,
-        since, *up2,
+        since,
+        *up2,
     )
 
     # Deployment versions
@@ -227,21 +229,22 @@ async def _fetch_summary(
         JOIN users u ON u.user_id = t.user_id
         WHERE t.created_at >= $1{uf}{tf}
         """,
-        since, *up,
+        since,
+        *up,
     )
     versions = [r["deployment_version"] or "unknown" for r in ver_rows]
 
     return {
-        "active_users":    int(row["active_users"]),
-        "sessions":        int(row["sessions"]),
-        "turns":           int(row["turns"]),
-        "flow_b_turns":    int(row["flow_b_turns"]),
-        "critic_rejects":  int(row["critic_rejects"]),
+        "active_users": int(row["active_users"]),
+        "sessions": int(row["sessions"]),
+        "turns": int(row["turns"]),
+        "flow_b_turns": int(row["flow_b_turns"]),
+        "critic_rejects": int(row["critic_rejects"]),
         "onboarding_turns": int(row["onboarding_turns"]),
-        "total_tokens":    total_tokens,
-        "total_calls":     int(ac_row["total_calls"]),
-        "fallback_calls":  int(ac_row["fallback_calls"]),
-        "versions":        sorted(set(versions)),
+        "total_tokens": total_tokens,
+        "total_calls": int(ac_row["total_calls"]),
+        "fallback_calls": int(ac_row["fallback_calls"]),
+        "versions": sorted(set(versions)),
     }
 
 
@@ -330,7 +333,8 @@ async def _fetch_user_breakdown(
         LEFT JOIN evidence_delta ed ON ed.user_id = pu.user_id
         ORDER BY pu.turn_count DESC
         """,
-        since, *up,
+        since,
+        *up,
     )
     return [dict(r) for r in rows]
 
@@ -360,7 +364,8 @@ async def _fetch_quality(
           AND t.critic_verdicts->-1->>'verdict' = 'reject'
         ORDER BY t.created_at
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     # 2. Agent fallbacks
@@ -378,7 +383,8 @@ async def _fetch_quality(
           AND ac.fallback_reason IS NOT NULL
         ORDER BY t.turn_id, t.created_at
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     # 3. Suspiciously short/long responses (exclude clarification turns)
@@ -395,7 +401,8 @@ async def _fetch_quality(
           AND (LENGTH(t.assistant_message) < 100 OR LENGTH(t.assistant_message) > 2000)
         ORDER BY t.created_at
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     # 4. Late clarifications (clarification turn after the 3rd turn in a session)
@@ -410,7 +417,8 @@ async def _fetch_quality(
           AND t.turn_index >= 3
         ORDER BY t.created_at
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     # 5. Retried turns (user sent "[retried]")
@@ -424,15 +432,16 @@ async def _fetch_quality(
           AND t.user_message LIKE '%[retried]%'
         ORDER BY t.created_at
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     return {
         "critic_exhausted": [dict(r) for r in critic_rows],
-        "fallbacks":         [dict(r) for r in fallback_rows],
-        "length_anomalies":  [dict(r) for r in length_rows],
-        "late_clarifs":      [dict(r) for r in late_clarif_rows],
-        "user_retries":      [dict(r) for r in retry_rows],
+        "fallbacks": [dict(r) for r in fallback_rows],
+        "length_anomalies": [dict(r) for r in length_rows],
+        "late_clarifs": [dict(r) for r in late_clarif_rows],
+        "user_retries": [dict(r) for r in retry_rows],
     }
 
 
@@ -458,7 +467,8 @@ async def _fetch_extractions(
         WHERE sf.created_at >= $1{uf_sf}{tf}
         ORDER BY u.display_name, sf.key
         """,
-        since, *up_sf,
+        since,
+        *up_sf,
     )
 
     hyp_rows = await conn.fetch(
@@ -472,7 +482,8 @@ async def _fetch_extractions(
         WHERE h.created_at >= $1{uf_h}{tf}
         ORDER BY u.display_name, h.confidence DESC
         """,
-        since, *up_h,
+        since,
+        *up_h,
     )
 
     # Group by user
@@ -523,7 +534,8 @@ async def _fetch_transcripts(
         WHERE t.created_at >= $1{uf}{tf}
         ORDER BY s.user_id, s.started_at
         """,
-        since, *up,
+        since,
+        *up,
     )
 
     if not session_rows:
@@ -531,8 +543,9 @@ async def _fetch_transcripts(
 
     session_ids = [r["session_id"] for r in session_rows]
 
-    turn_rows = await conn.fetch(
-        """
+    turn_rows = (
+        await conn.fetch(
+            """
         SELECT t.turn_id, t.session_id, t.turn_index, t.flow_used,
                t.user_message, t.assistant_message, t.created_at,
                t.deployment_version
@@ -540,8 +553,11 @@ async def _fetch_transcripts(
         WHERE t.session_id = ANY($1::uuid[])
         ORDER BY t.session_id, t.turn_index
         """,
-        session_ids,
-    ) if session_ids else []
+            session_ids,
+        )
+        if session_ids
+        else []
+    )
 
     # Group turns by session
     turns_by_session: dict[str, list[dict[str, Any]]] = {}
@@ -552,14 +568,16 @@ async def _fetch_transcripts(
     sessions = []
     for sr in session_rows:
         sid = str(sr["session_id"])
-        sessions.append({
-            "session_id":    sid,
-            "user_id":       str(sr["user_id"]),
-            "display_name":  sr["display_name"],
-            "started_at":    sr["started_at"],
-            "session_theory": sr["session_theory"],
-            "turns":         turns_by_session.get(sid, []),
-        })
+        sessions.append(
+            {
+                "session_id": sid,
+                "user_id": str(sr["user_id"]),
+                "display_name": sr["display_name"],
+                "started_at": sr["started_at"],
+                "session_theory": sr["session_theory"],
+                "turns": turns_by_session.get(sid, []),
+            }
+        )
 
     return sessions
 
@@ -607,12 +625,20 @@ def _render_report(
     p(f"| Total turns | {s['turns']} |")
     p(f"| Total agent calls | {s['total_calls']} |")
     p(f"| Total tokens | {s['total_tokens']:,} |")
-    p(f"| Critic rejection rate | {_pct(s['critic_rejects'], s['flow_b_turns'])} ({s['critic_rejects']}/{s['flow_b_turns']} flow-B turns) |")
-    p(f"| Agent fallback rate | {_pct(s['fallback_calls'], s['total_calls'])} ({s['fallback_calls']}/{s['total_calls']} calls) |")
-    p(f"| Onboarding share | {_pct(s['onboarding_turns'], s['turns'])} ({s['onboarding_turns']}/{s['turns']} turns) |")
+    p(
+        f"| Critic rejection rate | {_pct(s['critic_rejects'], s['flow_b_turns'])} ({s['critic_rejects']}/{s['flow_b_turns']} flow-B turns) |"
+    )
+    p(
+        f"| Agent fallback rate | {_pct(s['fallback_calls'], s['total_calls'])} ({s['fallback_calls']}/{s['total_calls']} calls) |"
+    )
+    p(
+        f"| Onboarding share | {_pct(s['onboarding_turns'], s['turns'])} ({s['onboarding_turns']}/{s['turns']} turns) |"
+    )
 
     if len(s["versions"]) > 1:
-        p(f"\n> ⚠️ **Multiple deployment versions** in this window — transcripts may span releases: {', '.join(s['versions'])}")
+        p(
+            f"\n> ⚠️ **Multiple deployment versions** in this window — transcripts may span releases: {', '.join(s['versions'])}"
+        )
     else:
         v = s["versions"][0] if s["versions"] else "none"
         p(f"\nDeployment version: `{v}`")
@@ -623,8 +649,12 @@ def _render_report(
     if not users:
         p("_No active users in this window._")
     else:
-        p("| User | ID | Sessions | Turns | First turn | Last turn | Tokens | Critic rejects | Fallbacks | Onboarding turns | Fact Δ | Evidence Δ |")
-        p("|------|----|----------|-------|------------|-----------|--------|----------------|-----------|------------------|--------|------------|")
+        p(
+            "| User | ID | Sessions | Turns | First turn | Last turn | Tokens | Critic rejects | Fallbacks | Onboarding turns | Fact Δ | Evidence Δ |"
+        )
+        p(
+            "|------|----|----------|-------|------------|-----------|--------|----------------|-----------|------------------|--------|------------|"
+        )
         for u in users:
             uid8 = str(u["user_id"])[:8]
             p(
@@ -809,9 +839,9 @@ async def _main() -> None:
     try:
         async with pool.acquire() as conn:
             # asyncpg connections are single-query-at-a-time; run sequentially.
-            summary     = await _fetch_summary(conn, since, user_id, include_test)
-            users       = await _fetch_user_breakdown(conn, since, user_id, include_test)
-            quality     = await _fetch_quality(conn, since, user_id, include_test)
+            summary = await _fetch_summary(conn, since, user_id, include_test)
+            users = await _fetch_user_breakdown(conn, since, user_id, include_test)
+            quality = await _fetch_quality(conn, since, user_id, include_test)
             extractions = await _fetch_extractions(conn, since, user_id, include_test)
             transcripts = await _fetch_transcripts(conn, since, user_id, include_test)
     finally:

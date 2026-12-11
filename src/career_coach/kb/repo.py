@@ -78,11 +78,7 @@ class WorldKBRepo:
             Matching :class:`CareerEntry` objects sorted by name.
         """
         tag_set = set(tags)
-        matches = [
-            entry
-            for entry in self._careers.values()
-            if tag_set.issubset(set(entry.tags))
-        ]
+        matches = [entry for entry in self._careers.values() if tag_set.issubset(set(entry.tags))]
         return sorted(matches, key=lambda e: e.name)
 
     def list_all_careers(self) -> list[CareerEntry]:

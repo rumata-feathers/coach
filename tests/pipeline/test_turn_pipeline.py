@@ -99,9 +99,7 @@ def _patch_repos(
     user_facts: dict | None = None,
 ) -> tuple[AsyncMock, AsyncMock, AsyncMock]:
     """Return patched (episodic, structured, semantic) repo mocks."""
-    sess = session or Session(
-        session_id=FAKE_SESSION_ID, user_id=FAKE_USER_ID, session_theory=None
-    )
+    sess = session or Session(session_id=FAKE_SESSION_ID, user_id=FAKE_USER_ID, session_theory=None)
     structured = AsyncMock()
     structured.get_all.return_value = user_facts or {}
     structured.bulk_upsert.return_value = None
@@ -126,11 +124,12 @@ def pipeline_mocks() -> tuple[MockLLMClient, TurnPipeline]:
 
     ``_onboarding_policy.is_new_user`` is mocked to return ``False`` so tests
     exercise the standard Coach/Critic paths. Onboarding is tested separately
-    in ``tests/pipeline/test_onboarding.py``.
+    in ``tests/pipeline/test_onboarding.py``. These tests pin v1 Orchestrator
+    routing; the v2 cognition path is covered in ``test_cognition_routing.py``.
     """
     mock = MockLLMClient()
     factory = _make_factory(mock)
-    pipeline = TurnPipeline(factory)
+    pipeline = TurnPipeline(factory, cognition_enabled=False)
 
     structured, episodic, semantic = _patch_repos(user_facts={"location": "London"})
     pipeline._structured = structured
@@ -147,11 +146,11 @@ async def test_process_turn_returns_turn_result(
 ) -> None:
     mock, pipeline = pipeline_mocks
     mock.queue(
-        _intent_json(),       # Understander
-        _coach_json(),        # Coach (attempt 1)
+        _intent_json(),  # Understander
+        _coach_json(),  # Coach (attempt 1)
         _critic_pass_json(),  # Critic → pass
         _supervisor_pass_json(),  # Supervisor
-        _profiler_json(),     # Profiler (background)
+        _profiler_json(),  # Profiler (background)
     )
 
     result = await pipeline.process_turn(
@@ -220,8 +219,11 @@ async def test_process_turn_creates_session_when_none_given(
 ) -> None:
     mock, pipeline = pipeline_mocks
     mock.queue(
-        _intent_json(), _coach_json(), _critic_pass_json(),
-        _supervisor_pass_json(), _profiler_json(),
+        _intent_json(),
+        _coach_json(),
+        _critic_pass_json(),
+        _supervisor_pass_json(),
+        _profiler_json(),
     )
 
     # Passing session_id=None should trigger create_session

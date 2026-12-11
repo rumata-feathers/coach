@@ -1,5 +1,7 @@
 # Coach v1 — Architecture Reference
 
+> Model names below are as of the v1 design. `config/models.yaml` is the source of truth for what each agent runs today.
+
 > **Audience:** Engineers onboarding to the codebase or returning after a break.
 > Read this before touching `pipeline/turn.py` or any agent.
 
@@ -289,8 +291,9 @@ Critic node **appends** (not overwrites) across retry iterations.
 # Flow C parallel fan-out: returns a list → both run simultaneously
 def _route_orchestrator(state):
     if state["flow"] == "C":
-        return ["researcher", "coach"]   # LangGraph super-step
+        return ["researcher", "coach"]  # LangGraph super-step
     ...
+
 
 # Fan-in at devils_advocate: waits for both researcher and coach edges
 g.add_edge("researcher", "devils_advocate")

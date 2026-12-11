@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 from uuid import UUID
 
@@ -23,12 +23,14 @@ from career_coach.api.limiter import limiter
 from career_coach.config import get_settings
 from career_coach.db import get_pool
 from career_coach.llm.factory import LLMFactory
-from career_coach.pipeline.turn import TurnPipeline
+from career_coach.pipeline.progress import ProgressEvent, ProgressSink
+from career_coach.pipeline.turn import TurnPipeline, TurnResult
 
 logger = logging.getLogger("career_coach.api.routes")
 
 
 # ---- Admin gate ----------------------------------------------------------
+
 
 async def _require_admin(x_admin_token: str | None = Header(default=None)) -> None:
     """Dependency: validate X-Admin-Token against ADMIN_TOKEN env var.
@@ -60,7 +62,10 @@ def _get_factory() -> LLMFactory:
 
 class CreateUserRequest(BaseModel):
     display_name: str = Field(..., min_length=1, max_length=200)
-    is_test: bool = Field(default=False, description="Mark as a test/dev user; excluded from daily reports by default.")
+    is_test: bool = Field(
+        default=False,
+        description="Mark as a test/dev user; excluded from daily reports by default.",
+    )
 
 
 class CreateUserResponse(BaseModel):
@@ -98,6 +103,8 @@ class DistillResponse(BaseModel):
 
 router = APIRouter()
 
+_KEEPALIVE_S = 5.0
+
 
 @router.post("/users", response_model=CreateUserResponse, status_code=201, tags=["users"])
 @limiter.limit("5/hour")
@@ -121,8 +128,10 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
 
     Uses Server-Sent Events so Railway's 30-second idle timeout does not
     disconnect long-running Flow C pipeline calls.  The stream emits:
-      • ``": keepalive"`` comment lines every 5 s while the pipeline runs
-      • A single ``data: {…JSON…}`` line with the full ChatResponse payload
+      • ``event: progress`` messages as each pipeline step starts
+        (``{"step", "label", "detail"}``)
+      • ``": keepalive"`` comment lines after 5 s without other output
+      • A final ``data: {…JSON…}`` line with the full ChatResponse payload
 
     Clients that do not speak SSE can read the raw body: the final line is
     always a valid ``data:`` event they can parse directly.
@@ -141,38 +150,16 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
     if not exists:
         raise HTTPException(status_code=404, detail=f"User {body.user_id} not found.")
 
-    async def _stream() -> AsyncIterator[str]:
-        task = asyncio.create_task(
-            TurnPipeline(_get_factory()).process_turn(
-                user_id=body.user_id,
-                user_message=body.message,
-                session_id=body.session_id,
-            )
+    def _run(sink: ProgressSink) -> Awaitable[TurnResult]:
+        return TurnPipeline(_get_factory()).process_turn(
+            user_id=body.user_id,
+            user_message=body.message,
+            session_id=body.session_id,
+            on_progress=sink,
         )
-        try:
-            # Keep Railway's load-balancer alive with periodic comment lines.
-            while not task.done():
-                yield ": keepalive\n\n"
-                await asyncio.sleep(5)
-            result = await task
-        except Exception as exc:
-            logger.exception("Pipeline error for user %s: %s", body.user_id, exc)
-            payload = json.dumps({"error": "pipeline_error", "message": str(exc)})
-            yield f"data: {payload}\n\n"
-            return
-
-        resp = ChatResponse(
-            response=result.response,
-            turn_id=result.turn_id,
-            session_id=result.session_id,
-            clarification_only=result.clarification_only,
-            chart_specs=result.chart_specs,
-            citations=result.citations,
-        )
-        yield f"data: {resp.model_dump_json()}\n\n"
 
     return StreamingResponse(
-        _stream(),
+        turn_event_stream(_run, user_id=body.user_id),
         media_type="text/event-stream",
         headers={
             # Instruct proxies not to buffer the stream.
@@ -180,6 +167,51 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
             "X-Accel-Buffering": "no",
         },
     )
+
+
+async def turn_event_stream(
+    run: Callable[[ProgressSink], Awaitable[TurnResult]],
+    *,
+    user_id: UUID,
+    keepalive_s: float = _KEEPALIVE_S,
+) -> AsyncIterator[str]:
+    """Run one turn and yield its SSE messages (progress, keepalives, result).
+
+    Progress events are forwarded as they happen. The last message is always
+    a bare ``data:`` line: the ChatResponse, or an error payload.
+    """
+    queue: asyncio.Queue[ProgressEvent] = asyncio.Queue()
+    task = asyncio.ensure_future(run(queue.put_nowait))
+    try:
+        while not task.done():
+            getter = asyncio.ensure_future(queue.get())
+            done, _ = await asyncio.wait(
+                {task, getter}, timeout=keepalive_s, return_when=asyncio.FIRST_COMPLETED
+            )
+            if getter in done:
+                yield f"event: progress\ndata: {getter.result().model_dump_json()}\n\n"
+                continue
+            getter.cancel()
+            if not done:
+                yield ": keepalive\n\n"
+        while not queue.empty():
+            yield f"event: progress\ndata: {queue.get_nowait().model_dump_json()}\n\n"
+        result = await task
+    except Exception as exc:
+        logger.exception("Pipeline error for user %s: %s", user_id, exc)
+        payload = json.dumps({"error": "pipeline_error", "message": str(exc)})
+        yield f"data: {payload}\n\n"
+        return
+
+    resp = ChatResponse(
+        response=result.response,
+        turn_id=result.turn_id,
+        session_id=result.session_id,
+        clarification_only=result.clarification_only,
+        chart_specs=result.chart_specs,
+        citations=result.citations,
+    )
+    yield f"data: {resp.model_dump_json()}\n\n"
 
 
 @router.post(
@@ -231,8 +263,7 @@ async def _run_distillation(user_id: UUID) -> None:
         await run_distillation(user_id)
     except ImportError:
         logger.warning(
-            "Distillation job not yet implemented (Task 10). "
-            "Skipping distillation for user %s.",
+            "Distillation job not yet implemented (Task 10). Skipping distillation for user %s.",
             user_id,
         )
     except Exception as exc:

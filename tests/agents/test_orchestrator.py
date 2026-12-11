@@ -29,13 +29,13 @@ def _packet(**kw: object) -> IntentPacket:
     [
         # fact_count=0 (default) — Flow C never fires
         ("explore", "standard", "B"),
-        ("decide", "standard", "B"),   # decide but < 5 facts → B
+        ("decide", "standard", "B"),  # decide but < 5 facts → B
         ("reflect", "standard", "B"),
         ("research", "standard", "B"),
-        ("research", "deep", "B"),     # deep but < 5 facts → B
-        ("vent", "standard", "A"),     # vent always → A
-        ("explore", "quick", "A"),     # quick always → A
-        ("vent", "quick", "A"),        # both conditions → A
+        ("research", "deep", "B"),  # deep but < 5 facts → B
+        ("vent", "standard", "A"),  # vent always → A
+        ("explore", "quick", "A"),  # quick always → A
+        ("vent", "quick", "A"),  # both conditions → A
     ],
 )
 def test_orchestrator_flow_routing(turn_intent: str, budget_hint: str, expected_flow: str) -> None:
@@ -47,9 +47,9 @@ def test_orchestrator_flow_routing(turn_intent: str, budget_hint: str, expected_
 @pytest.mark.parametrize(
     "turn_intent,budget_hint",
     [
-        ("decide", "standard"),   # decide intent alone triggers C when ≥5 facts
-        ("explore", "deep"),      # deep budget alone triggers C when ≥5 facts
-        ("decide", "deep"),       # both conditions — still C
+        ("decide", "standard"),  # decide intent alone triggers C when ≥5 facts
+        ("explore", "deep"),  # deep budget alone triggers C when ≥5 facts
+        ("decide", "deep"),  # both conditions — still C
     ],
 )
 def test_orchestrator_routes_to_flow_c_with_enough_facts(
@@ -77,9 +77,7 @@ def test_orchestrator_flow_c_never_fires_on_vent_or_quick() -> None:
     for turn_intent, budget_hint in [("vent", "deep"), ("explore", "quick")]:
         packet = _packet(turn_intent=turn_intent, budget_hint=budget_hint)
         result = orch.decide(packet, fact_count=10)
-        assert result == "A", (
-            f"Expected 'A' for {turn_intent}/{budget_hint} but got {result!r}"
-        )
+        assert result == "A", f"Expected 'A' for {turn_intent}/{budget_hint} but got {result!r}"
 
 
 def test_orchestrator_routes_new_users_to_onboarding() -> None:

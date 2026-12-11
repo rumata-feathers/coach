@@ -71,6 +71,7 @@ async def _main() -> int:
     # Mask credentials in logs — show host/db but not user:password.
     try:
         from urllib.parse import urlparse
+
         parsed = urlparse(dsn)
         safe_url = f"{parsed.scheme}://***@{parsed.hostname}{parsed.path}"
     except Exception:

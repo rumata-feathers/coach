@@ -58,20 +58,22 @@ Same reason as the LLM adapter: lock-in to a single search provider is a tax we 
 ```python
 # career_coach/web/client.py
 
+
 class SearchResult(BaseModel):
     url: str
     title: str
-    snippet: str                       # short excerpt from the search provider
-    content: str | None                # full extracted text, populated by fetch()
+    snippet: str  # short excerpt from the search provider
+    content: str | None  # full extracted text, populated by fetch()
     published_date: date | None
-    score: float | None                # provider's relevance score, 0-1, optional
+    score: float | None  # provider's relevance score, 0-1, optional
+
 
 class WebSearchClient(Protocol):
     async def search(
         self,
         query: str,
         max_results: int = 5,
-        recency_days: int | None = None,    # restrict to recent results when set
+        recency_days: int | None = None,  # restrict to recent results when set
     ) -> list[SearchResult]: ...
 
     async def fetch(self, url: str) -> str:
@@ -135,22 +137,25 @@ class ResearcherInput(BaseModel):
     # depth controls: shallow = ≤3 web searches, ≤2 fetches, ≤1 KB file deep-read
     #                 deep    = ≤8 web searches, ≤5 fetches, full matched KB
 
+
 class Citation(BaseModel):
-    url: str | None              # null for KB sources
-    kb_path: str | None          # null for web sources
+    url: str | None  # null for KB sources
+    kb_path: str | None  # null for web sources
     title: str
     accessed_at: datetime
     source_type: Literal["web", "kb"]
 
+
 class Finding(BaseModel):
     claim: str
-    confidence: float            # 0-1, Researcher's own confidence
-    citations: list[Citation]    # at least 1 required
-    is_numeric: bool             # numeric findings get extra scrutiny in Critic
+    confidence: float  # 0-1, Researcher's own confidence
+    citations: list[Citation]  # at least 1 required
+    is_numeric: bool  # numeric findings get extra scrutiny in Critic
+
 
 class ResearchBrief(BaseModel):
     question: str
-    findings: list[Finding]      # at least 2 on success; empty on graceful failure
+    findings: list[Finding]  # at least 2 on success; empty on graceful failure
     caveats: list[str]
     next_questions: list[str]
     used_kb_files: list[str]
@@ -193,16 +198,17 @@ For deep-decision questions ("compare quant vs SWE comp progression," "show me h
 ```python
 class AxisSpec(BaseModel):
     label: str
-    unit: str | None             # "GBP", "years", etc.
+    unit: str | None  # "GBP", "years", etc.
     scale: Literal["linear", "log"] = "linear"
+
 
 class ChartSpec(BaseModel):
     chart_type: Literal["bar", "line", "scatter", "pie", "table", "range"]
     title: str
-    description: str             # one-sentence caption for accessibility
+    description: str  # one-sentence caption for accessibility
     x_axis: AxisSpec | None
     y_axis: AxisSpec | None
-    data: list[dict]             # rows; column names match axis labels for bar/line/scatter
+    data: list[dict]  # rows; column names match axis labels for bar/line/scatter
     source_citation_indices: list[int]  # indices into the parent SynthesizedResponse's citations
 ```
 
@@ -242,6 +248,7 @@ The Orchestrator routes to Flow C when ALL of:
 
 ```python
 Flow = Literal["A", "B", "C", "onboarding"]
+
 
 def decide(self, intent: IntentPacket, is_new_user: bool, fact_count: int) -> Flow:
     if is_new_user:
@@ -315,13 +322,15 @@ class CounterPoint(BaseModel):
     severity: Literal["low", "med", "high"]
     source_type: Literal["user_profile", "research", "general"]
 
+
 class Risk(BaseModel):
     scenario: str
     likelihood: Literal["low", "med", "high"]
     impact: Literal["low", "med", "high"]
 
+
 class DevilsAdvocateOutput(BaseModel):
-    counter_points: list[CounterPoint]   # ≥2 unless agrees_with_coach
+    counter_points: list[CounterPoint]  # ≥2 unless agrees_with_coach
     blind_spots: list[str]
     risks: list[Risk]
     agrees_with_coach: bool
@@ -344,12 +353,12 @@ class SynthesizedResponse(BaseModel):
     response_text: str
     referenced_facts: list[str]
     referenced_hypotheses: list[UUID]
-    referenced_findings: list[str]            # finding.claim strings
-    citations: list[Citation]                 # all cited sources, deduped
+    referenced_findings: list[str]  # finding.claim strings
+    citations: list[Citation]  # all cited sources, deduped
     surfaced_tradeoffs: list[str]
     integrated_from: list[Literal["coach", "devils_advocate", "researcher"]]
-    chart_specs: list[ChartSpec]              # 0 or 1 in v1
-    proposed_challenge: Challenge | None      # field exists; v1 ignores it; v1.5 promotes it
+    chart_specs: list[ChartSpec]  # 0 or 1 in v1
+    proposed_challenge: Challenge | None  # field exists; v1 ignores it; v1.5 promotes it
     uncertainty_flags: list[str]
 ```
 

@@ -106,6 +106,7 @@ async def test_session_continuity_turn_indices_increment(migrated_db: str) -> No
 
         # Allow background profiler task to complete
         import asyncio
+
         await asyncio.sleep(0.05)
 
     # Verify turn indices in DB
@@ -146,6 +147,7 @@ async def test_session_continuity_recent_turns_visible(migrated_db: str) -> None
     pipeline._onboarding_policy.is_new_user.return_value = False
 
     import asyncio
+
     session_id = None
     turn_ids = []
     for i in range(4):

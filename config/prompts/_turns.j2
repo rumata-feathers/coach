@@ -1,0 +1,12 @@
+{# Shared macro: render recent turns oldest → newest. #}
+{% macro render_turns(recent_turns) -%}
+{% if recent_turns %}
+{% for turn in recent_turns %}
+[Turn {{ turn.turn_index }}]
+Student: {{ turn.user_message or "(none)" }}
+Coach: {{ turn.assistant_message or "(none)" }}
+{% endfor %}
+{% else %}
+(no earlier turns in this session)
+{% endif %}
+{%- endmacro %}
