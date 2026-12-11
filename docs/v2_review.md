@@ -79,3 +79,17 @@ Unchanged: the two invariants (cognition writes no prose, production picks no mo
 - "Fourteen papers, three ways to break: ICLR 2026's multi-agent failure playbook" (summary of ICLR 2026 papers, including "Rethinking the Value of Multi-Agent Workflow"): https://swarmsignal.net/iclr-multi-agent-failures/
 - "Infusing Theory of Mind into Socially Intelligent LLM Agents" (ToMA), ACL Findings 2026: https://arxiv.org/abs/2509.22887
 - LangChain, "How and when to build multi-agent systems": https://blog.langchain.com/how-and-when-to-build-multi-agent-systems
+
+## 4. Replay gate tuning (2026-12-11)
+
+Replay of 8 prod sessions / 55 turns (`scripts/replay_cognition.py`; notes in the project files under `v2-replay/`). Moves: elicit 25, answer_grounded 17, checkpoint 6, calibrated_partial 5, deliberate 2. Quality eval 18/20 (Critic 8/10 with two false rejects, Coach 10/10).
+
+| Finding | Change |
+|---|---|
+| Re-examination cards on 25% of turns, mostly ambivalence or topic changes | User Modeler prompt defines a contradiction as two stated facts that cannot both hold, lists what is not one, and keeps at most one new contradiction per turn (also enforced in `merge_view`) |
+| Explicit asks (a salary chart, 4–5 times) lost to cards and elicitation | Session Theorist emits `unmet_request`; Navigator rule 2b delivers it before cards, core elicitation and the interval checkpoint (`deliberate` for research/decision asks, else `answer_grounded`) |
+| `checkpoint_confusion` fired on coach misses | Coach misses go to `coach_miss_signals`, which do not count toward the confusion flag |
+| User Modeler JSON failed on 23/55 first attempts | Thinking off, temperature 0.7, max_tokens 3000 |
+| `interests_energy` never reached sufficient | Prompt states what sufficient means for it |
+
+Not changed yet: the v1 Critic false rejects (`critic_01`, `critic_02`), and per-turn latency (~1 min when the replay runs sequentially). Re-run the replay after this change to confirm.

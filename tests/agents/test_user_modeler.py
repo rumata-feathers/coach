@@ -160,3 +160,18 @@ async def test_audit_sorted_and_capped() -> None:
     assert [f.priority for f in out] == [1, 2, 3, 4, 7]
     assert UserModelerAudit.is_due(0) and UserModelerAudit.is_due(20)
     assert not UserModelerAudit.is_due(3)
+
+
+def test_merge_keeps_at_most_one_new_contradiction() -> None:
+    from career_coach.agents.user_modeler import UserModelerOutput, merge_view
+    from career_coach.models.cognition import CompletenessVector, Contradiction, UserView
+
+    out = UserModelerOutput(
+        completeness=CompletenessVector(),
+        new_contradictions=[
+            Contradiction(summary="a", first_seen_turn=1),
+            Contradiction(summary="b", first_seen_turn=1),
+        ],
+    )
+    view = merge_view(UserView(), out, turn_index=1)
+    assert [c.summary for c in view.contradictions] == ["a"]

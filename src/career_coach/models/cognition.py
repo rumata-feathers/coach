@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from career_coach.models.user_model import Hypothesis
 
@@ -177,8 +177,25 @@ class SessionTheory(BaseModel):
         default=False,
         description="User explicitly asked to stop being questioned and get an answer.",
     )
-    confusion_signals: list[str] = Field(default_factory=list)
+    confusion_signals: list[str] = Field(
+        default_factory=list, description="Signs that we misunderstand the user."
+    )
+    coach_miss_signals: list[str] = Field(
+        default_factory=list,
+        description="Turns where the coach failed to deliver what was asked. Not confusion.",
+    )
+    unmet_request: str | None = Field(
+        default=None, description="An explicit ask the coach has not delivered yet."
+    )
     last_updated_turn: int = 0
+
+    @field_validator("unmet_request", mode="before")
+    @classmethod
+    def _blank_is_none(cls, value: object) -> object:
+        """Models often write "" or "null" for "no request"."""
+        if isinstance(value, str) and value.strip().lower() in ("", "null", "none"):
+            return None
+        return value
 
     @property
     def confusion_flag(self) -> bool:

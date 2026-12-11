@@ -5,10 +5,15 @@ priority order:
 
 1. ``checkpoint``: confusion (from turn 3 on, and only when the Session
    Theorist did not fall back) or 10 turns without one, never sooner than 5
-   turns after the last.
+   turns after the last. The interval checkpoint waits while an explicit
+   request is unmet.
 2. ``calibrated_partial``: the user asked to stop being questioned. Placed
    ahead of the elicitation rules because SPEC_v2 calls "stop asking, just
    tell me" critical.
+2b. Deliver an explicit, still-unmet request (the 2026-12-11 replay showed
+   students asking for the same chart four or five times while being
+   probed): ``deliberate`` for research or decision asks, which runs the
+   research flow with citations and charts, else ``answer_grounded``.
 3. ``elicit`` a reactive re-examination card.
 4. ``elicit`` the highest-priority unprobed core dimension when too many are
    unprobed (two in Coach mode, three in Researcher mode).
@@ -82,7 +87,9 @@ class Navigator:
             and not data.theory_is_fallback
             and data.turn_index >= CONFUSION_MIN_TURN
         )
-        overdue = data.turns_since_checkpoint >= CHECKPOINT_EVERY_TURNS
+        overdue = (
+            data.turns_since_checkpoint >= CHECKPOINT_EVERY_TURNS and theory.unmet_request is None
+        )
         if gap_ok and (confused or overdue):
             reason = "confusion flag" if confused else f"{data.turns_since_checkpoint} turns"
             return Directive(
@@ -101,6 +108,22 @@ class Navigator:
         if theory.user_waved_off_questions:
             return self._partial(
                 data, rule="waved_off", rationale="User asked to stop being questioned."
+            )
+
+        # Rule 2b: an explicit request we have not delivered yet.
+        if theory.unmet_request:
+            research = data.intent.turn_intent in ("research", "decide")
+            return Directive(
+                mode=mode,
+                move="deliberate" if research else "answer_grounded",
+                scope=DirectiveScope(primary_question=theory.unmet_request),
+                voice_constraints=VoiceConstraints(
+                    target_length="long" if research or mode == "researcher" else "medium",
+                    breadth_first=False,
+                ),
+                rationale="The user explicitly asked for this and has not had it yet.",
+                confidence=0.85,
+                rule="explicit_research" if research else "explicit_request",
             )
 
         # Rule 3: a reactive re-examination card.

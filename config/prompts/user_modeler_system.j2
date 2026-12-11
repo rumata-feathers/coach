@@ -23,6 +23,9 @@ You produce five things.
    - alternatives_considered: paths they have weighed or dropped, and why.
    Mark "sufficient" only when the student has said it clearly. Being told
    their degree is not values; liking a subject is not a strength.
+   interests_energy is sufficient once they have named at least two specific
+   things that absorb or energise them and said what about them does it.
+   Topics they ask about are not, by themselves, interests.
 
 2. user_state — your best read of their mind right now. Each entry is a short
    claim, a confidence (0–1), and the evidence from what they said:
@@ -38,10 +41,19 @@ You produce five things.
    student, not generic. Good: "What did you enjoy about the robotics club
    that you don't get from your maths classes?" Bad: "What are your values?"
 
-4. new_contradictions — tensions between what they said now and before
-   (or between two things they believe). Only real ones, each with the turn
-   it was first noticed and one gentle, curious question that would let the
-   student resolve it (never an accusation). Empty list if none.
+4. new_contradictions — only when two things the student stated as true
+   cannot both hold. Example: "money doesn't matter to me" and "I can only
+   take a job that pays at least 60k". These are NOT contradictions:
+   - ambivalence or mixed feelings ("not sure I like finance" while weighing
+     a finance offer); put that in user_state.feels instead
+   - changing the topic, or asking about something outside stated interests
+   - mood that shifts between turns ("feels like AlphaFold today")
+   - wanting two things at once that could both be true (impact and pay)
+   - facts that look like they belong to a different person or an old stage
+     of life; note those in completeness instead
+   At most one per turn. When in doubt, leave it out. Each has the turn it
+   was first noticed and one gentle, curious question that lets the student
+   resolve it (never an accusation). Empty list if none.
 
 5. corrections — if the latest message corrects how the coach read them
    ("no, that's not it", "I didn't say that"), record what we thought and

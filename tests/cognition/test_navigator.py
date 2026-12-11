@@ -97,6 +97,38 @@ def _decide(**kw: Any) -> str:
             {"session_theory": _theory(user_waved_off_questions=True), "user_view": _view(())},
             "calibrated_partial/waved_off",
         ),
+        # Rule 2b: an unmet explicit request beats cards, elicitation and the interval.
+        (
+            {"session_theory": _theory(unmet_request="DCM salary chart"), "user_view": _view(())},
+            "answer_grounded/explicit_request",
+        ),
+        (
+            {
+                "intent": _intent(turn_intent="research"),
+                "session_theory": _theory(unmet_request="DCM salary chart with sources"),
+                "user_view": _view(()),
+            },
+            "deliberate/explicit_research",
+        ),
+        (
+            {"session_theory": _theory(unmet_request="x"), "turns_since_checkpoint": 12},
+            "answer_grounded/explicit_request",
+        ),
+        (
+            {
+                "session_theory": _theory(confidence=0.2, unmet_request="x"),
+                "turns_since_checkpoint": 6,
+            },
+            "checkpoint/checkpoint_confusion",
+        ),
+        # Coach misses are not confusion.
+        (
+            {
+                "session_theory": _theory(coach_miss_signals=["asked for chart", "again"]),
+                "turns_since_checkpoint": 6,
+            },
+            "answer_grounded/default_answer",
+        ),
         # Rule 3: reactive card.
         (
             {
@@ -218,3 +250,20 @@ def test_fallback_directive_is_elicit() -> None:
     assert d.fallback_reason == "user_modeler: parse"
     assert d.scope.dimension_to_probe == "todays_driver"
     assert d.voice_constraints.first_turn_framing
+
+
+def test_unmet_request_blank_strings_are_none() -> None:
+    for blank in ("", "null", " None "):
+        assert SessionTheory(unmet_request=blank).unmet_request is None
+
+
+def test_explicit_request_scopes_to_the_request() -> None:
+    d = Navigator().decide(
+        NavigatorInput(
+            intent=_intent(),
+            session_theory=_theory(unmet_request="Compare DCM and S&T pay"),
+            user_view=_view(),
+        )
+    )
+    assert d.scope.primary_question == "Compare DCM and S&T pay"
+    assert d.open_questions_to_carry == []

@@ -76,6 +76,8 @@ class ReplayRow(BaseModel):
     completeness: str = ""
     theory_confidence: float = 0.0
     confusion_signals: list[str] = Field(default_factory=list)
+    coach_miss_signals: list[str] = Field(default_factory=list)
+    unmet_request: str | None = None
     new_contradictions: list[str] = Field(default_factory=list)
 
 
@@ -196,6 +198,8 @@ class CognitionReplayer:
                     completeness=completeness_code(view.completeness),
                     theory_confidence=theory.confidence,
                     confusion_signals=theory.confusion_signals,
+                    coach_miss_signals=theory.coach_miss_signals,
+                    unmet_request=theory.unmet_request,
                     new_contradictions=[c.summary for c in new_contras],
                 )
             )

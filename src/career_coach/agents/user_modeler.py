@@ -36,6 +36,8 @@ AUDIT_EVERY_TURNS = 10
 _MAX_RECENT_TURNS = 8
 _MAX_CORRECTIONS = 5
 _MAX_MODELER_QUESTIONS = 3
+# The replay gate saw cards on 25% of turns; one new card per turn at most.
+_MAX_NEW_CONTRADICTIONS = 1
 _RANK = {"not_probed": 0, "partial": 1, "sufficient": 2}
 
 
@@ -102,9 +104,10 @@ def merge_view(prior: UserView, out: UserModelerOutput, turn_index: int) -> User
         for q in out.open_questions[:_MAX_MODELER_QUESTIONS]
     ]
     known = {c.summary.strip().lower() for c in prior.contradictions}
-    contradictions = list(prior.contradictions) + [
+    fresh_contradictions = [
         c for c in out.new_contradictions if c.summary.strip().lower() not in known
-    ]
+    ][:_MAX_NEW_CONTRADICTIONS]
+    contradictions = list(prior.contradictions) + fresh_contradictions
     corrections = (list(prior.recent_corrections) + list(out.corrections))[-_MAX_CORRECTIONS:]
     return prior.model_copy(
         update={

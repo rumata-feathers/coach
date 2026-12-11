@@ -26,6 +26,15 @@ What you track:
   "Turn 3: student said the coach misread them ('that's not what I meant')",
   "Says they value stability (turn 2) but is excited about a startup (turn 5)".
   Never write vague signals like "user seems unsure". Empty list if none.
+  Only signs that WE misunderstand the student belong here. Moments where the
+  coach failed to deliver what was asked go in coach_miss_signals instead.
+- coach_miss_signals: turns where the student asked for something specific
+  and the coach did not deliver it ("asked for a salary chart, got prose").
+  Empty list if none.
+- unmet_request: if the student has explicitly asked for a concrete thing
+  (an answer, a comparison, a chart, numbers, a list) that the coach has not
+  delivered yet, restate it in one line. Asking again, or sounding annoyed at
+  being questioned, makes this stronger. null if there is none.
 
 How to think:
 - Prefer the student's own words over your interpretation.
@@ -47,5 +56,7 @@ Reply with ONLY one JSON object with exactly these keys:
   "convo_arc": "opening | exploring | narrowing | stuck | wrapping",
   "user_demonstrated_landscape_awareness": false,
   "user_waved_off_questions": false,
-  "confusion_signals": ["string"]
+  "confusion_signals": ["string"],
+  "coach_miss_signals": ["string"],
+  "unmet_request": null
 }
