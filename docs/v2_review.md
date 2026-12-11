@@ -92,4 +92,6 @@ Replay of 8 prod sessions / 55 turns (`scripts/replay_cognition.py`; notes in th
 | User Modeler JSON failed on 23/55 first attempts | Tried thinking off at 3000 tokens: worse (42/55 fallbacks, truncated at `finish_reason=length`, so the provider still reasons out of sight). Now thinking on with max_tokens 9000 |
 | `interests_energy` never reached sufficient | Prompt states what sufficient means for it |
 
+Replay v3 (thinking on, 9000 tokens): User Modeler fallbacks 3/55, but `unmet_request` fired on 45/55 turns and `explicit_research` sent 21 turns to `deliberate`, while new contradictions dropped to 0. Follow-up: `unmet_request` is limited to concrete deliverables that the latest message still asks for; only `research` asks go to `deliberate`; identity facts that cannot both be true count as contradictions again; token caps raised (modeler 12000, theorist 8000).
+
 Not changed yet: the v1 Critic false rejects (`critic_01`, `critic_02`), and per-turn latency (~1 min when the replay runs sequentially). Re-run the replay after this change to confirm.

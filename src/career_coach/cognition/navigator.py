@@ -12,8 +12,8 @@ priority order:
    tell me" critical.
 2b. Deliver an explicit, still-unmet request (the 2026-12-11 replay showed
    students asking for the same chart four or five times while being
-   probed): ``deliberate`` for research or decision asks, which runs the
-   research flow with citations and charts, else ``answer_grounded``.
+   probed): ``deliberate`` for research asks, which runs the research flow
+   with citations and charts, else ``answer_grounded``.
 3. ``elicit`` a reactive re-examination card.
 4. ``elicit`` the highest-priority unprobed core dimension when too many are
    unprobed (two in Coach mode, three in Researcher mode).
@@ -112,7 +112,9 @@ class Navigator:
 
         # Rule 2b: an explicit request we have not delivered yet.
         if theory.unmet_request:
-            research = data.intent.turn_intent in ("research", "decide")
+            # Only data-and-sources asks need the research flow; landscape_map
+            # (Milestone B) will take the breadth asks.
+            research = data.intent.turn_intent == "research"
             return Directive(
                 mode=mode,
                 move="deliberate" if research else "answer_grounded",

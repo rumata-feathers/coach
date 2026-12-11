@@ -80,18 +80,18 @@ session_theorist:
   provider: huggingface
   model: Qwen/Qwen3.8-27B
   temperature: 1.0
-  max_tokens: 4000
+  max_tokens: 8000
 
 # Thinking stays on. The first replay (thinking on, 5000 tokens) had 23/55
 # first-attempt JSON failures; turning thinking off at 3000 tokens made it
 # worse (42/55 fallbacks, finish_reason=length) because the HF provider still
-# spends hidden reasoning tokens. More output room is the fix to try
-# (docs/v2_review.md §4).
+# spends hidden reasoning tokens. Replay v3 at 9000: 3/55 fallbacks, median
+# 3.9k completion tokens, p90 5.6k, one call hit the cap (docs/v2_review.md §4).
 user_modeler:
   provider: huggingface
   model: Qwen/Qwen3.8-27B
   temperature: 1.0
-  max_tokens: 9000
+  max_tokens: 12000
 
 user_modeler_audit:
   provider: huggingface

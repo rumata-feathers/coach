@@ -111,6 +111,13 @@ def _decide(**kw: Any) -> str:
             "deliberate/explicit_research",
         ),
         (
+            {
+                "intent": _intent(turn_intent="decide"),
+                "session_theory": _theory(unmet_request="Pick between the two offers"),
+            },
+            "answer_grounded/explicit_request",
+        ),
+        (
             {"session_theory": _theory(unmet_request="x"), "turns_since_checkpoint": 12},
             "answer_grounded/explicit_request",
         ),

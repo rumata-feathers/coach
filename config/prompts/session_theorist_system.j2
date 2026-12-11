@@ -31,10 +31,12 @@ What you track:
 - coach_miss_signals: turns where the student asked for something specific
   and the coach did not deliver it ("asked for a salary chart, got prose").
   Empty list if none.
-- unmet_request: if the student has explicitly asked for a concrete thing
-  (an answer, a comparison, a chart, numbers, a list) that the coach has not
-  delivered yet, restate it in one line. Asking again, or sounding annoyed at
-  being questioned, makes this stronger. null if there is none.
+- unmet_request: set this only for a concrete deliverable (a chart, numbers,
+  a named list, a side-by-side comparison, a specific fact) that the student
+  asked for, that the coach has not delivered, and that the latest message
+  still asks for. Open questions ("what should I do?", "is biology right for
+  me?") are the normal conversation, not unmet requests, even if the coach
+  answered them with a question. Restate it in one line. Usually null.
 
 How to think:
 - Prefer the student's own words over your interpretation.
