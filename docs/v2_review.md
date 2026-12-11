@@ -94,4 +94,6 @@ Replay of 8 prod sessions / 55 turns (`scripts/replay_cognition.py`; notes in th
 
 Replay v3 (thinking on, 9000 tokens): User Modeler fallbacks 3/55, but `unmet_request` fired on 45/55 turns and `explicit_research` sent 21 turns to `deliberate`, while new contradictions dropped to 0. Follow-up: `unmet_request` is limited to concrete deliverables that the latest message still asks for; only `research` asks go to `deliberate`; identity facts that cannot both be true count as contradictions again; token caps raised (modeler 12000, theorist 8000).
 
+Replay v4 (d0da488): `unmet_request` on 29/55 turns, nearly all real deliverables the v1 replies missed; 3 new contradictions, all on the one genuine identity clash; modeler fallbacks 3, theorist 0. Follow-up: off-scope asks (a jam recipe) are excluded from `unmet_request`, and an unmet request now defers the confusion checkpoint too.
+
 Not changed yet: the v1 Critic false rejects (`critic_01`, `critic_02`), and per-turn latency (~1 min when the replay runs sequentially). Re-run the replay after this change to confirm.

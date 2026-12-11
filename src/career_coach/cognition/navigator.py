@@ -5,8 +5,8 @@ priority order:
 
 1. ``checkpoint``: confusion (from turn 3 on, and only when the Session
    Theorist did not fall back) or 10 turns without one, never sooner than 5
-   turns after the last. The interval checkpoint waits while an explicit
-   request is unmet.
+   turns after the last. Both kinds of checkpoint wait while an explicit
+   request is unmet: deliver first, then check in.
 2. ``calibrated_partial``: the user asked to stop being questioned. Placed
    ahead of the elicitation rules because SPEC_v2 calls "stop asking, just
    tell me" critical.
@@ -83,7 +83,8 @@ class Navigator:
         # Rule 1: checkpoint.
         gap_ok = data.turns_since_checkpoint >= CHECKPOINT_MIN_GAP
         confused = (
-            theory.confusion_flag
+            theory.unmet_request is None
+            and theory.confusion_flag
             and not data.theory_is_fallback
             and data.turn_index >= CONFUSION_MIN_TURN
         )

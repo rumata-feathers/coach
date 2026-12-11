@@ -126,7 +126,7 @@ def _decide(**kw: Any) -> str:
                 "session_theory": _theory(confidence=0.2, unmet_request="x"),
                 "turns_since_checkpoint": 6,
             },
-            "checkpoint/checkpoint_confusion",
+            "answer_grounded/explicit_request",
         ),
         # Coach misses are not confusion.
         (
