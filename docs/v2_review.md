@@ -89,7 +89,7 @@ Replay of 8 prod sessions / 55 turns (`scripts/replay_cognition.py`; notes in th
 | Re-examination cards on 25% of turns, mostly ambivalence or topic changes | User Modeler prompt defines a contradiction as two stated facts that cannot both hold, lists what is not one, and keeps at most one new contradiction per turn (also enforced in `merge_view`) |
 | Explicit asks (a salary chart, 4–5 times) lost to cards and elicitation | Session Theorist emits `unmet_request`; Navigator rule 2b delivers it before cards, core elicitation and the interval checkpoint (`deliberate` for research/decision asks, else `answer_grounded`) |
 | `checkpoint_confusion` fired on coach misses | Coach misses go to `coach_miss_signals`, which do not count toward the confusion flag |
-| User Modeler JSON failed on 23/55 first attempts | Thinking off, temperature 0.7, max_tokens 3000 |
+| User Modeler JSON failed on 23/55 first attempts | Tried thinking off at 3000 tokens: worse (42/55 fallbacks, truncated at `finish_reason=length`, so the provider still reasons out of sight). Now thinking on with max_tokens 9000 |
 | `interests_energy` never reached sufficient | Prompt states what sufficient means for it |
 
 Not changed yet: the v1 Critic false rejects (`critic_01`, `critic_02`), and per-turn latency (~1 min when the replay runs sequentially). Re-run the replay after this change to confirm.
