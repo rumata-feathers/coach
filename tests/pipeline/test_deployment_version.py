@@ -57,6 +57,12 @@ def test_deployment_version_railway_sha_fallback() -> None:
     assert s.deployment_version == "feed000"
 
 
+def test_deployment_version_vercel_sha_fallback() -> None:
+    """VERCEL_GIT_COMMIT_SHA is used when neither GIT_SHA nor Railway's SHA is set."""
+    s = Settings(VERCEL_GIT_COMMIT_SHA="0ddba11beef")  # type: ignore[call-arg]
+    assert s.deployment_version == "0ddba11"
+
+
 def test_deployment_version_prefers_git_sha_over_railway() -> None:
     """GIT_SHA (baked at build time) takes priority over Railway runtime SHA."""
     s = Settings(

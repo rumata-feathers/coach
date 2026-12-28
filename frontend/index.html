@@ -331,19 +331,27 @@ async function sendMessage(text, isRetry = false) {
       appendMsg('coach', errText, { error: true });
     } else {
       // SSE stream: "event: progress" messages update the thinking bubble as
-      // each step starts; comment lines (": keepalive") keep Railway alive;
-      // the final bare "data: {…}" line carries the full response.
+      // each step starts; comment lines (": keepalive") keep the host alive;
+      // the bare "data: {…}" message carries the full response. On serverless
+      // hosts the server may keep the stream open after that message while
+      // background work (the Profiler) finishes, so render the reply as soon
+      // as it arrives and keep reading the rest without waiting on it.
       const reader = res.body.getReader();
       const dec    = new TextDecoder();
       const thinkBubble = thinkEl.querySelector('.bubble');
       let buf = '';
       let seen = 0;
-      for (;;) {
+      let data = null;
+      while (data === null) {
         const { done, value } = await reader.read();
         if (done) break;
         buf += dec.decode(value, { stream: true });
         const blocks = buf.split('\n\n');
         for (const block of blocks.slice(seen, -1)) {
+          if (block.startsWith('data: ')) {
+            data = JSON.parse(block.match(/^data: (.+)$/m)[1]);
+            break;
+          }
           if (!block.startsWith('event: progress')) continue;
           const line = block.split('\n').find(l => l.startsWith('data: '));
           try {
@@ -354,14 +362,10 @@ async function sendMessage(text, isRetry = false) {
         seen = Math.max(seen, blocks.length - 1);
       }
       thinkEl.remove();
-
-      // The result is the last bare "data: {…}" message (not a progress event).
-      const match = buf.split('\n\n')
-        .filter(b => b.startsWith('data: '))
-        .map(b => b.match(/^data: (.+)$/m))
-        .at(-1);
-      if (!match) throw new Error('empty SSE stream');
-      const data = JSON.parse(match[1]);
+      if (data === null) throw new Error('empty SSE stream');
+      (async () => {
+        try { while (!(await reader.read()).done) { /* drain */ } } catch (_) { /* closed */ }
+      })();
 
       if (data.error) {
         console.error('Pipeline error', data);

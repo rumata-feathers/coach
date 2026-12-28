@@ -150,8 +150,10 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
     if not exists:
         raise HTTPException(status_code=404, detail=f"User {body.user_id} not found.")
 
+    pipeline = TurnPipeline(_get_factory())
+
     def _run(sink: ProgressSink) -> Awaitable[TurnResult]:
-        return TurnPipeline(_get_factory()).process_turn(
+        return pipeline.process_turn(
             user_id=body.user_id,
             user_message=body.message,
             session_id=body.session_id,
@@ -159,7 +161,11 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
         )
 
     return StreamingResponse(
-        turn_event_stream(_run, user_id=body.user_id),
+        turn_event_stream(
+            _run,
+            user_id=body.user_id,
+            after=pipeline.drain_background if get_settings().drain_background_tasks else None,
+        ),
         media_type="text/event-stream",
         headers={
             # Instruct proxies not to buffer the stream.
@@ -174,11 +180,14 @@ async def turn_event_stream(
     *,
     user_id: UUID,
     keepalive_s: float = _KEEPALIVE_S,
+    after: Callable[[], Awaitable[None]] | None = None,
 ) -> AsyncIterator[str]:
     """Run one turn and yield its SSE messages (progress, keepalives, result).
 
     Progress events are forwarded as they happen. The last message is always
-    a bare ``data:`` line: the ChatResponse, or an error payload.
+    a bare ``data:`` line: the ChatResponse, or an error payload. When
+    ``after`` is given, it is awaited once the result has been sent and before
+    the stream closes, so the host keeps the request alive while it runs.
     """
     queue: asyncio.Queue[ProgressEvent] = asyncio.Queue()
     task = asyncio.ensure_future(run(queue.put_nowait))
@@ -212,6 +221,11 @@ async def turn_event_stream(
         citations=result.citations,
     )
     yield f"data: {resp.model_dump_json()}\n\n"
+    if after is not None:
+        try:
+            await after()
+        except Exception:
+            logger.exception("Post-response work failed for user %s", user_id)
 
 
 @router.post(
