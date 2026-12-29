@@ -52,3 +52,30 @@ async def test_error_is_a_data_payload() -> None:
 
     msgs = await _collect(run)
     assert json.loads(msgs[-1][6:]) == {"error": "pipeline_error", "message": "boom"}
+
+
+async def test_after_runs_once_result_is_sent() -> None:
+    order: list[str] = []
+
+    async def run(sink: ProgressSink) -> TurnResult:
+        return TurnResult(response="ok", turn_id=None, session_id=_SESSION)
+
+    async def after() -> None:
+        order.append("after")
+
+    stream = turn_event_stream(run, user_id=uuid4(), after=after)
+    async for msg in stream:
+        if msg.startswith("data: "):
+            order.append("result")
+    assert order == ["result", "after"]
+
+
+async def test_after_failure_does_not_break_stream() -> None:
+    async def run(sink: ProgressSink) -> TurnResult:
+        return TurnResult(response="ok", turn_id=None, session_id=_SESSION)
+
+    async def after() -> None:
+        raise RuntimeError("profiler down")
+
+    msgs = [m async for m in turn_event_stream(run, user_id=uuid4(), after=after)]
+    assert json.loads(msgs[-1][6:])["response"] == "ok"

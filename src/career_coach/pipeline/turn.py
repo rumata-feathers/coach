@@ -1021,6 +1021,25 @@ class TurnPipeline:
         except Exception:
             logger.exception("User Modeler audit failed for user %s", user_id)
 
+    async def drain_background(self, timeout_s: float = 120.0) -> None:
+        """Wait for this pipeline's background tasks (Profiler, audits) to finish.
+
+        Used on serverless hosts, where work left running after the response
+        may be frozen or killed. Tasks still running after ``timeout_s`` are
+        left alone and logged.
+        """
+        pending = set(self._background_tasks)
+        if not pending:
+            return
+        _, still_running = await asyncio.wait(pending, timeout=timeout_s)
+        if still_running:
+            logger.warning(
+                "%d background task(s) still running after %.0fs: %s",
+                len(still_running),
+                timeout_s,
+                sorted(t.get_name() for t in still_running),
+            )
+
     def _spawn(self, coro: Coroutine[Any, Any, None], *, name: str) -> None:
         """Run ``coro`` in the background, keeping a reference until it finishes."""
         task = asyncio.create_task(coro, name=name)

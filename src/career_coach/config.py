@@ -75,12 +75,19 @@ class Settings(BaseSettings):
     # fallback so un-rebuilt images still get the correct SHA.
     git_sha: str | None = Field(default=None, alias="GIT_SHA")
     railway_git_commit_sha: str | None = Field(default=None, alias="RAILWAY_GIT_COMMIT_SHA")
+    # Vercel injects this at runtime, the same way Railway injects its SHA.
+    vercel_git_commit_sha: str | None = Field(default=None, alias="VERCEL_GIT_COMMIT_SHA")
     # Human-readable release tag, e.g. "v0.5.1". Optional — when set, the
     # deployment_version property combines it with the SHA.
     deployment_tag: str | None = Field(default=None, alias="DEPLOYMENT_TAG")
 
     # v2 cognition layer. Off restores v1 Orchestrator routing.
     cognition_enabled: bool = Field(default=True, alias="COGNITION_ENABLED")
+
+    # Serverless hosts (Vercel) may freeze the process once a response ends,
+    # killing fire-and-forget work such as the Profiler. When true, /chat keeps
+    # its stream open after the final message until that work has finished.
+    drain_background_tasks: bool = Field(default=False, alias="DRAIN_BACKGROUND_TASKS")
 
     @property
     def deployment_version(self) -> str:
@@ -92,9 +99,10 @@ class Settings(BaseSettings):
         - Neither              → ``"local"``
 
         SHA comes from ``GIT_SHA`` (baked at build time) or falls back to
-        ``RAILWAY_GIT_COMMIT_SHA`` (injected by Railway at runtime).
+        ``RAILWAY_GIT_COMMIT_SHA`` / ``VERCEL_GIT_COMMIT_SHA`` (injected by
+        the host at runtime).
         """
-        sha = self.git_sha or self.railway_git_commit_sha
+        sha = self.git_sha or self.railway_git_commit_sha or self.vercel_git_commit_sha
         sha_short = sha[:7] if sha else None
         if sha_short and self.deployment_tag:
             return f"{self.deployment_tag}@{sha_short}"
