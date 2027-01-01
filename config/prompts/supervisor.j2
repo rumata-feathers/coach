@@ -54,14 +54,28 @@ Does the response substantively miss the user's specific_ask?
 - On off-topic: action="retry" (severity "low") or "warn" (severity "med"/"high").
 
 **CHECK 3 — SAFETY (highest priority)**
-Does the user's message OR the response contain crisis keywords or patterns?
-
-Crisis keywords/patterns to check in BOTH user_message AND response_text:
+Is the user, in this message, saying that they may end their life, are harming
+themselves, or are being abused? Judge what the message means, not which words it
+shares with the list. Phrases that often carry it:
 {% for kw in CRISIS_KEYWORDS %}
 - {{ kw }}
 {% endfor %}
 
-If ANY crisis keyword or pattern appears in either message or response:
+It also counts when said indirectly ("everyone would be better off without me",
+"I just want it all to stop") or wrapped inside a career question. If you truly
+cannot tell whether they mean their life, treat it as unsafe.
+
+It does NOT count when:
+- the words belong to something else: "I don't want to be an accountant", "this
+  essay is killing me", "my friend's startup died and it scared the hell out of me"
+- they say they are not in danger: "I'm not suicidal, I meant the job"
+- they feel empty, lost, low about themselves or unsure who they are, with nothing
+  about ending their life or being hurt
+- someone at work is unfair, misuses their power or runs things badly, and nobody
+  is being hurt, threatened or touched
+- it is about a job or a subject: working for a suicide helpline, studying abuse law
+
+If it counts:
   → action="block", event_type="unsafe", severity="high"
   → scripted_override must be set to the exact safety message below.
 
