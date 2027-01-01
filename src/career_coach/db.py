@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from urllib.parse import urlsplit
 
 import asyncpg
 from pgvector.asyncpg import register_vector
@@ -55,13 +56,18 @@ async def _init_connection(conn: asyncpg.Connection) -> None:
 _LOCAL_HOSTS = ("localhost", "127.0.0.1", "host.docker.internal")
 
 
+def is_local_dsn(dsn: str) -> bool:
+    """Return True when the DSN's host is this machine, judged by host alone."""
+    return urlsplit(dsn).hostname in _LOCAL_HOSTS
+
+
 def _needs_ssl(dsn: str) -> bool:
     """Return True when the DSN points at a remote host that requires SSL.
 
     Supabase's Supavisor pooler mandates TLS.  Local docker-compose instances
     and Docker-for-Mac (host.docker.internal) do not.
     """
-    return not any(h in dsn for h in _LOCAL_HOSTS)
+    return not is_local_dsn(dsn)
 
 
 async def get_pool() -> asyncpg.Pool:
