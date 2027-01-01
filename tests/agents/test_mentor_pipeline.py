@@ -111,7 +111,8 @@ async def test_a_crisis_gets_the_safety_message(
     block = {"action": "block", "event_type": "unsafe", "scripted_override": "Please call 116 123."}
     mock_llm.queue(_reply(), json.dumps(block))
     result = await pipeline.process_turn(USER, "i want to end my life")
-    assert result.response == "Please call 116 123."
+    assert result.response.startswith("I'm not able to continue")
+    assert "116 123" in result.response
 
 
 async def test_someone_elses_session_is_not_opened(
