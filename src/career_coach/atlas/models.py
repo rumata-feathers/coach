@@ -183,7 +183,7 @@ class Written(BaseModel):
     """A reply, with map edits when the same agent also reads and maps."""
 
     edits: MapEdits = Field(default_factory=MapEdits)
-    reply: str = ""
+    reply: str = Field(..., min_length=1)
 
 
 class Objection(BaseModel):

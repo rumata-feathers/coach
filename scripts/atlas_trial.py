@@ -148,4 +148,7 @@ if __name__ == "__main__":
     parser.add_argument("--systems", nargs="+", default=list(SYSTEMS))
     parser.add_argument("--judgements", type=int, default=2, help="blind readings per person")
     parser.add_argument("--out", type=Path, default=_ROOT / "reports" / "atlas")
-    asyncio.run(_main(parser.parse_args(), cap_spending(ledger())))
+    parser.add_argument("--cap", type=float, help="today's cap, when the owner agreed to more")
+    parsed = parser.parse_args()
+    book = ledger() if parsed.cap is None else ledger(cap=parsed.cap)
+    asyncio.run(_main(parsed, cap_spending(book)))

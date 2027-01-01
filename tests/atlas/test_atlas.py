@@ -137,3 +137,16 @@ async def test_judge_never_sees_names(llm: tuple[LLMFactory, MockLLMClient]) -> 
     assert set(verdict.best_first) == set(systems)
     seen = client.calls[-1].messages[1].content
     assert "MENTOR P" in seen and "scouts" not in seen
+
+
+async def test_an_answer_lost_to_reasoning_is_asked_again_without_it(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    client.queue("", json.dumps({"reply": "Here now."}))
+    result = await SoloSystem(factory).turn(TurnView(message=_SAID))
+    assert result.reply == "Here now."
+    assert [c.extra_body for c in client.calls] == [
+        {"reasoning_effort": "low"},
+        {"reasoning_effort": "none"},
+    ]

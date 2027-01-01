@@ -32,6 +32,12 @@ class AtlasAgent(Agent):
         super().__init__(f"atlas_{type(self).__name__.lower()}", factory)
         self._calls = calls
 
+    def _nothing(self, output: type[OutT]) -> OutT:
+        """What is left when a call fails twice: no edits, and a plain sorry if it talks."""
+        if "reply" in output.model_fields:
+            return output(reply=self.render_prompt("mentor_fallback.j2").strip())
+        return output()
+
     async def _ask(self, task: Task, output: type[OutT]) -> OutT:
         started = self.now_ms()
         result = await self.run_structured(
@@ -39,7 +45,7 @@ class AtlasAgent(Agent):
             user_template="atlas_view.j2",
             context={"t": task, "routes": sample_career_map() if self.uses_kb else {}},
             output_model=output,
-            fallback=output,
+            fallback=lambda: self._nothing(output),
         )
         self._calls.append(
             AgentCall(

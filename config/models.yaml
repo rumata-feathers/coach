@@ -237,28 +237,35 @@ added_reader:
   extra_body:
     reasoning_effort: none
 
-# ── Career atlas (docs/atlas.md), not live yet. One model for all, so that a test
-# compares the systems and not the models. ──────────────────────────────────────
-atlas_solo: &atlas
+# ── Career atlas (docs/atlas.md), not live yet. One model for all. The specialists do
+# not reason first: splitting the work is the thinking, and reasoning cost them 30 s and
+# often every token they had. ──────────────────────────────────────────────────
+atlas_solo: &atlas_talks
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 0.8
-  max_tokens: 8000
+  max_tokens: 9000
   extra_body:
     reasoning_effort: low
-atlas_companion: *atlas
-atlas_voice: *atlas
-atlas_mapper: *atlas
-atlas_scout: *atlas
-atlas_listener: &atlas_strict
+atlas_companion: *atlas_talks
+atlas_voice: *atlas_talks
+atlas_mapper: &atlas_explores
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.8
+  max_tokens: 6000
+  extra_body:
+    reasoning_effort: none
+atlas_scout: *atlas_explores
+atlas_listener: &atlas_weighs
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 0.3
-  max_tokens: 8000
+  max_tokens: 6000
   extra_body:
-    reasoning_effort: low
-atlas_advocate: *atlas_strict
-atlas_sifter: *atlas_strict
+    reasoning_effort: none
+atlas_advocate: *atlas_weighs
+atlas_sifter: *atlas_weighs
 atlas_judge:
   provider: huggingface
   model: zai-org/GLM-5.4
