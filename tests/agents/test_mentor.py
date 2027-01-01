@@ -60,21 +60,31 @@ def test_knowing_enough_needs_them_not_our_hunches() -> None:
 
 
 def test_directions_are_refused_until_we_know_the_person() -> None:
-    early = MentorDraft(kind="open", reply=_OPENED, directions=_DIRECTIONS)
+    early = MentorDraft(
+        kind="open", reply=_OPENED, asked_with="What should I do", directions=_DIRECTIONS
+    )
     assert "too_early" in check(early, _input())
     assert "too_early" in check(early.model_copy(update={"kind": "talk"}), _input())
     assert check(early.model_copy(update={"portrait": _KNOWN}), _input()) == {}
 
 
 def test_directions_are_wide() -> None:
-    opened = MentorDraft(kind="open", reply=_OPENED, portrait=_KNOWN, directions=_DIRECTIONS)
+    opened = MentorDraft(
+        kind="open",
+        reply=_OPENED,
+        asked_with="What should I do",
+        portrait=_KNOWN,
+        directions=_DIRECTIONS,
+    )
     assert check(opened, _input()) == {}
     no_own = [d for d in _DIRECTIONS if d.kind != "own"]
     assert "narrow" in check(opened.model_copy(update={"directions": no_own}), _input())
 
 
 def test_nobody_is_questioned_forever() -> None:
-    opened = MentorDraft(kind="open", reply=_OPENED, directions=_DIRECTIONS)
+    opened = MentorDraft(
+        kind="open", reply=_OPENED, asked_with="What should I do", directions=_DIRECTIONS
+    )
     assert check(opened.model_copy(update={"insisted": True}), _input()) == {}
     assert check(opened, _input(recent_turns=_turns(6))) == {}
 
@@ -117,8 +127,35 @@ async def test_a_figure_the_page_does_not_have_is_cut(
     assert out.citations
 
 
+def test_ideas_wait_until_they_ask() -> None:
+    opened = MentorDraft(
+        kind="open",
+        reply=_OPENED,
+        portrait=_KNOWN,
+        directions=_DIRECTIONS,
+        asked_with="What should I do?",
+    )
+    assert check(opened, _input()) == {}
+    assert "not_asked" in check(opened, _input(user_message="my brother is a lawyer"))
+
+
+def test_a_fourth_question_in_a_row_is_an_interview() -> None:
+    asked = MentorDraft(reply="What did you build?", question=_QUESTION)
+    turns = [t.model_copy(update={"assistant_message": "Why?"}) for t in _turns(3)]
+    assert "interrogation" in check(asked, _input(recent_turns=turns))
+    turns[-1].assistant_message = "You like order."
+    assert check(asked, _input(recent_turns=turns)) == {}
+
+
+def test_an_offer_must_be_one_we_can_keep() -> None:
+    offer = _QUESTION.model_copy(update={"missing": "offer"})
+    draft = MentorDraft(reply="Want to see a few directions?", question=offer)
+    assert "hollow_offer" in check(draft, _input())
+    assert check(draft.model_copy(update={"portrait": _KNOWN}), _input()) == {}
+
+
 async def test_an_early_list_is_sent_back(mock_llm: MockLLMClient, factory: LLMFactory) -> None:
-    mock_llm.queue(_draft(_OPENED, kind="open"), _draft())
+    mock_llm.queue(_draft(_OPENED, kind="open", asked_with="what should I do"), _draft())
     out = await Mentor(factory).run(_input())
     assert out.response_text == "What did you build?"
     assert "without knowing" in mock_llm.calls[1].messages[1].content

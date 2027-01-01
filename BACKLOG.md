@@ -5,9 +5,9 @@ Rules for working through it: `docs/improvement_loop.md`.
 
 ## Next
 
-0. **Questions the mentor still wastes** (`docs/mentor.md`). v3.1 asks only what can
-   change its view, but the model judges that itself and a trivial one still slips
-   through now and then. Wait for the owner's try before changing it again.
+0. **Facts stated without a figure** (`docs/mentor.md`). The check compares numbers,
+   so "Student Finance England" for someone in Cardiff, or a broad claim about a
+   job, passes. Wait for the owner's try before changing the mentor again.
 1. **Check facts at the job level.** The judge cannot tell a real deadline from
    an invented one. Build a small set of jobs with known answers (employer page,
    deadline, who can apply) and score the Explorer against it.

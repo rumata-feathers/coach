@@ -3,7 +3,7 @@
 Runs beside :class:`~career_coach.pipeline.turn.TurnPipeline` while the owner
 compares them (docs/mentor.md). Same inputs, same :class:`TurnResult`.
 
-    load portrait -> Mentor -> [search -> Mentor] -> Supervisor + [Critic] -> save
+    load portrait -> Mentor -> [search -> Mentor] -> Supervisor + Reader + [Critic] -> save
 
 The portrait lives in ``turns.intent_packet``, so no table changes.
 """
@@ -16,6 +16,7 @@ from uuid import UUID
 
 from career_coach.agents.critic import Critic
 from career_coach.agents.mentor import Mentor
+from career_coach.agents.reader import Reader
 from career_coach.agents.supervisor import Supervisor
 from career_coach.config import get_settings
 from career_coach.llm.factory import LLMFactory
@@ -29,7 +30,13 @@ from career_coach.models.agent_io import (
     SupervisorInput,
 )
 from career_coach.models.intent import IntentPacket
-from career_coach.models.mentor import MentorInput, MentorOutput, Portrait
+from career_coach.models.mentor import (
+    MentorInput,
+    MentorOutput,
+    Portrait,
+    ReaderInput,
+    ReaderVerdict,
+)
 from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_sink
 from career_coach.pipeline.turn import TurnResult
 from career_coach.web.client import WebSearchClient
@@ -53,6 +60,7 @@ class MentorPipeline:
         self._mentor = Mentor(factory)
         self._critic = Critic(factory)
         self._supervisor = Supervisor(factory)
+        self._reader = Reader(factory)
         self._episodic = EpisodicRepo()
         self._web = web
 
@@ -87,7 +95,7 @@ class MentorPipeline:
         data, out = await self._answer(data, drafts, user_id)
 
         emit("critic" if data.findings is not None else "supervisor")
-        event, verdict = await asyncio.gather(
+        event, verdict, read = await asyncio.gather(
             self._supervisor.run(
                 SupervisorInput(
                     user_message=message,
@@ -98,10 +106,13 @@ class MentorPipeline:
                 user_id=user_id,
             ),
             self._criticise(data, out, user_id),
+            self._read(data, out, user_id),
         )
+        complaints = [self._reader.feedback(read, out.portrait.missing())]
         if verdict is not None and verdict.verdict != "pass":
-            complaints = [*verdict.specific_complaints, verdict.suggested_fix or ""]
-            feedback = "; ".join(c for c in complaints if c)
+            complaints += [*verdict.specific_complaints, verdict.suggested_fix or ""]
+        feedback = "\n".join(c for c in complaints if c)
+        if feedback:
             again = data.model_copy(update={"feedback": feedback})
             data, out = await self._answer(again, drafts, user_id)
 
@@ -120,6 +131,7 @@ class MentorPipeline:
                 "checks": out.failures,
                 "question": out.question.model_dump() if out.question else None,
                 "removed": out.removed,
+                "reader": read.model_dump(),
             },
             flow_used=FLOW,
             critic_verdicts=[verdict.model_dump()] if verdict else None,
@@ -187,6 +199,19 @@ class MentorPipeline:
         alive = [f for url, f in findings.items() if url not in dead]
         ranked = sorted(alive, key=lambda f: trust_rank(f.citations[0].url or ""))
         return ranked[:_MAX_FINDINGS]
+
+    async def _read(self, data: MentorInput, out: MentorOutput, user_id: UUID) -> ReaderVerdict:
+        """Look for an idle question, or moving on when they have just opened up."""
+        if out.fallback_reason:
+            return ReaderVerdict()
+        return await self._reader.run(
+            ReaderInput(
+                user_message=data.user_message,
+                reply=out.response_text,
+                recent_turns=data.recent_turns,
+            ),
+            user_id=user_id,
+        )
 
     async def _criticise(
         self, data: MentorInput, out: MentorOutput, user_id: UUID

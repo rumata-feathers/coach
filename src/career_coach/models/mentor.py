@@ -10,7 +10,7 @@ from career_coach.models.agent_io import Citation, Finding
 from career_coach.models.user_model import TurnSummary
 
 ReplyKind = Literal["talk", "open", "deep", "plan"]
-Missing = Literal["enjoys", "good_at", "avoids", "situation", "decision", "pick"]
+Missing = Literal["enjoys", "good_at", "avoids", "situation", "decision", "pick", "offer"]
 MapKind = Literal["job", "own", "solo", "purpose", "odd"]
 
 _MAX_PER_PART = 8
@@ -101,6 +101,9 @@ class MentorDraft(BaseModel):
     insisted: bool = Field(
         default=False, description="They asked again for ideas after we held off."
     )
+    asked_with: str = Field(
+        default="", description="Their own words asking for ideas, or saying yes to an offer."
+    )
     search: list[str] = Field(default_factory=list)
     question: Question | None = None
     directions: list[Direction] = Field(default_factory=list)
@@ -120,7 +123,7 @@ class MentorDraft(BaseModel):
         known = full and value["missing"] in get_args(Missing)
         return value if known or isinstance(value, Question) else None
 
-    @field_validator("reply", mode="before")
+    @field_validator("reply", "asked_with", mode="before")
     @classmethod
     def _null_is_empty(cls, value: Any) -> Any:
         return "" if value is None else value
@@ -140,3 +143,34 @@ class MentorOutput(BaseModel):
     tokens_in: int = 0
     tokens_out: int = 0
     fallback_reason: str | None = None
+
+
+class ReaderInput(BaseModel):
+    """A reply about to be sent, and the chat it belongs to."""
+
+    user_message: str
+    reply: str
+    recent_turns: list[TurnSummary] = Field(default_factory=list)
+
+
+AsksAbout = Literal["none", "pick", "decision", "other_person", "told", "story_detail", "them"]
+
+
+class ReaderVerdict(BaseModel):
+    """What a reply asks about, and whether it stays with something painful."""
+
+    question: str = ""
+    asks_about: AsksAbout = "none"
+    exposed: str = ""
+    weight: Literal["light", "heavy"] = "light"
+    stays: bool = True
+
+    @property
+    def idle_question(self) -> bool:
+        """The question cannot change how the mentor sees or advises them."""
+        return self.asks_about in ("other_person", "told", "story_detail")
+
+    @property
+    def too_soon(self) -> bool:
+        """They opened up and the reply moved on."""
+        return self.weight == "heavy" and not self.stays

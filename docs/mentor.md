@@ -7,7 +7,7 @@ coach until the owner decides.
 
 ## How a turn works
 
-    load portrait -> Mentor -> [search -> Mentor] -> Supervisor + [Critic] -> save
+    load portrait -> Mentor -> [search -> Mentor] -> Supervisor + Reader + [Critic] -> save
 
 - **Mentor** (`agents/mentor.py`, `mentor_system.j2`): one model call writes the
   reply and updates the portrait. It asks for searches only when a reply needs
@@ -19,14 +19,18 @@ coach until the owner decides.
 - **Career map** (`kb/career_map.yaml`): 415 routes, including own businesses and
   little-known jobs. Each reply sees a random 40% as food for thought.
 - **Checks in code** (`check`), with one redraft: nothing laid out too early; 4 to
-  6 directions with an own business and a little-known one; one question, and only
+  6 directions, only once they asked, with an own business and a little-known one; one question, and only
   if its two likely answers lead somewhere different (`Question`); no filler; no
-  questions about them once we know enough; going deep needs a search.
+  fourth question in a row, and none about them once we know enough; going deep needs a search.
 - **Facts** (`production/facts.py`): every figure and date must be on the page its
   sentence cites. What still is not after the redraft is cut and the page is given
   to check. Official pages come first (`web/sources.py`) and pages that no
   longer exist are dropped (`web/links.py`). It compares numbers, not
   meaning: the Critic judges meaning, and entry rules without digits rest on it.
+- **Reader** (`agents/reader.py`) reads every reply before it goes out and sends it
+  back once for two faults: a question that changes nothing (the next bit of a
+  story, someone else's life, something already told), or moving on when the person
+  has just said something painful. It fails open.
 - **Critic** reads only replies that used search. **Supervisor** reads every one.
 
 ## When it may suggest anything
