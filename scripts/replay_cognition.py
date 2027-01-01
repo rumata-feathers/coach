@@ -53,6 +53,7 @@ from career_coach.cognition.replay import (  # noqa: E402
     ReplayRow,
 )
 from career_coach.config import get_settings  # noqa: E402
+from career_coach.evals.spend import cap_spending  # noqa: E402
 from career_coach.llm.factory import LLMFactory  # noqa: E402
 
 
@@ -193,4 +194,5 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    cap_spending()
     asyncio.run(main())

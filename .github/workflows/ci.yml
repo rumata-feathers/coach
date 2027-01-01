@@ -72,6 +72,8 @@ jobs:
       - name: App boots and answers /health
         run: |
           uv run uvicorn app:app --port 8000 > server.log 2>&1 &
+          # A server left running holds uv's cache lock, and the cache clean-up then fails.
+          trap "kill $! && wait $! || true" EXIT
           for _ in $(seq 20); do
             curl -fsS localhost:8000/health && exit 0
             sleep 1

@@ -38,6 +38,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
 
 from career_coach.agents.researcher import Researcher  # noqa: E402
+from career_coach.evals.spend import cap_spending  # noqa: E402
 from career_coach.llm.factory import LLMFactory  # noqa: E402
 from career_coach.models.agent_io import ResearchBrief, ResearcherInput  # noqa: E402
 from career_coach.web.factory import get_client  # noqa: E402
@@ -307,4 +308,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    cap_spending()
     main()

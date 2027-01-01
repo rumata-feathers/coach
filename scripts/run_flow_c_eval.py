@@ -59,6 +59,7 @@ sys.path.insert(0, str(_REPO_ROOT / "src"))
 
 from career_coach.config import get_settings  # noqa: E402
 from career_coach.db import get_pool  # noqa: E402
+from career_coach.evals.spend import cap_spending  # noqa: E402
 from career_coach.llm.factory import LLMFactory  # noqa: E402
 from career_coach.pipeline.turn import TurnPipeline, TurnResult  # noqa: E402
 
@@ -586,5 +587,6 @@ def _parse_args() -> argparse.Namespace:
 
 
 if __name__ == "__main__":
+    cap_spending()
     args = _parse_args()
     sys.exit(asyncio.run(main(args)))

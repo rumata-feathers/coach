@@ -19,6 +19,7 @@ from career_coach.db import close_pool
 from career_coach.evals.agents import PairJudge
 from career_coach.evals.models import PairInput, PairVerdict, PersonaRun, load_personas
 from career_coach.evals.runner import require_local_db
+from career_coach.evals.spend import cap_spending
 from career_coach.llm.factory import LLMFactory
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +61,7 @@ async def _main(args: argparse.Namespace) -> None:
 
 
 if __name__ == "__main__":
+    cap_spending()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("a", type=Path)
     parser.add_argument("b", type=Path)

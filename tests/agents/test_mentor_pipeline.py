@@ -11,6 +11,7 @@ import pytest
 from career_coach.llm.factory import LLMFactory
 from career_coach.llm.mock import MockLLMClient
 from career_coach.memory.episodic import Session
+from career_coach.models.mentor import AddedNotes
 from career_coach.pipeline.mentor import MentorPipeline
 from career_coach.web.client import SearchResult
 
@@ -132,3 +133,26 @@ async def test_an_idle_question_is_written_again(
     result = await pipeline.process_turn(USER, "i cut church videos")
     assert result.response == "You notice timing."
     assert "Which app?" in mock_llm.calls[-1].messages[1].content
+
+
+async def test_what_they_add_is_kept_as_notes(
+    mock_llm: MockLLMClient, pipeline: MentorPipeline
+) -> None:
+    pipeline._episodic.latest_portrait.return_value = {"added": ["plays chess"]}  # type: ignore[attr-defined]
+    mock_llm.queue(_reply("You left the rota out."), _PASS, "{}")
+    added = AddedNotes(kind="cv", notes=["ran the rota"])
+    result = await pipeline.process_added(USER, added, "RAW TEXT OF THE CV")
+    assert result.portrait["added"] == ["plays chess", "ran the rota"]
+    saved = pipeline._episodic.save_turn.call_args.kwargs  # type: ignore[attr-defined]
+    assert saved["user_message"] == "I've added my CV."
+    assert "RAW TEXT" not in str(saved)
+    assert "RAW TEXT" in mock_llm.calls[1].messages[0].content  # the safety check reads it
+
+
+async def test_they_can_ask_us_to_forget_it(
+    mock_llm: MockLLMClient, pipeline: MentorPipeline
+) -> None:
+    pipeline._episodic.latest_portrait.return_value = {"added": ["ran the rota"]}  # type: ignore[attr-defined]
+    mock_llm.queue(_reply("Done.", question=None, forget_added=True), _PASS, "{}")
+    result = await pipeline.process_turn(USER, "forget my cv")
+    assert result.portrait["added"] == []

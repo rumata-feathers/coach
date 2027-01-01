@@ -20,6 +20,7 @@ from scripts.run_migrations import apply_migrations
 
 from career_coach.config import get_settings
 from career_coach.db import close_pool, get_pool, is_local_dsn
+from career_coach.evals.spend import cap_spending
 
 # Load .env into os.environ so that os.getenv() skip-guards in tests work the
 # same whether the token was exported in the shell or only set in .env.
@@ -31,6 +32,10 @@ _LOCAL_DSN = "postgresql://coach:coach@localhost:5432/coach"
 if not is_local_dsn(os.environ.get("SUPABASE_DB_URL", _LOCAL_DSN)):
     os.environ["SUPABASE_DB_URL"] = _LOCAL_DSN
     get_settings.cache_clear()
+
+# The live batteries run only with a token, and then count towards the daily test budget.
+if os.getenv("HUGGINGFACE_API_TOKEN"):
+    cap_spending()
 
 
 async def _postgres_reachable(dsn: str) -> bool:

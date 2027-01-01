@@ -6,8 +6,10 @@ Rules for working through it: `docs/improvement_loop.md`.
 ## Next
 
 0. **Facts stated without a figure** (`docs/mentor.md`). The check compares numbers,
-   so "Student Finance England" for someone in Cardiff, or a broad claim about a
-   job, passes. Wait for the owner's try before changing the mentor again.
+   so "Student Finance England" for someone in Cardiff passes. A first try (a reader
+   that wants a quote from the cited page) removed nearly all of them but made replies
+   less useful, so it was not merged. Next try: let the mentor search for what it needs
+   before it writes, instead of cutting afterwards.
 1. **Check facts at the job level.** The judge cannot tell a real deadline from
    an invented one. Build a small set of jobs with known answers (employer page,
    deadline, who can apply) and score the Explorer against it.

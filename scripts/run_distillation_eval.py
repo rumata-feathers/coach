@@ -39,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from career_coach.config import get_settings
 from career_coach.db import close_pool, get_pool
+from career_coach.evals.spend import cap_spending
 from career_coach.jobs.distillation import run_distillation
 from career_coach.llm.client import Message
 from career_coach.llm.factory import LLMFactory
@@ -360,5 +361,6 @@ def _parse_args() -> argparse.Namespace:
 
 
 if __name__ == "__main__":
+    cap_spending()
     args = _parse_args()
     sys.exit(asyncio.run(_main(args.output)))
