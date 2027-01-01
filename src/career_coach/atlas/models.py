@@ -8,14 +8,17 @@ in the person's mouth are dropped when they never said them.
 from __future__ import annotations
 
 import re
-from typing import Any, Literal
+from typing import Any, Literal, TypeVar
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from career_coach.models.agent_io import Finding
 
 Fit = Literal["strong", "possible", "unsure", "poor"]
 BranchKind = Literal["area", "job", "own"]
 Standing = Literal["said", "hunch", "wrong"]
 Role = Literal["listener", "mapper", "voice"]
+ItemT = TypeVar("ItemT")
 
 
 def slug(name: str) -> str:
@@ -36,6 +39,9 @@ class Reason(BaseModel):
     pulls: bool = Field(default=True, description="False when it pushes them away.")
     weight: str = Field(default="", description="How much it matters to them, and how we know.")
     quotes: list[str] = Field(default_factory=list)
+    merges: list[str] = Field(
+        default_factory=list, description="Names of reasons that turned out to be this one."
+    )
 
 
 class Branch(BaseModel):
@@ -50,6 +56,9 @@ class Branch(BaseModel):
     doubt: str = Field(default="", description="The best argument against it for them.")
     liked_with: str = Field(default="", description="Their words when they said they like it.")
     refused_with: str = Field(default="", description="Their words when they turned it down.")
+    merges: list[str] = Field(
+        default_factory=list, description="Names of branches that are the same as this one."
+    )
 
     @field_validator("fit", mode="before")
     @classmethod
@@ -90,24 +99,54 @@ class CareerMap(BaseModel):
             return bool(_letters(quote)) and _letters(quote) in heard
 
         facts = [*self.facts, *(f for f in edits.facts if f and f not in self.facts)]
-        reasons = dict(self.reasons)
+        reasons, branches = dict(self.reasons), dict(self.branches)
         for new in edits.reasons:
-            old = reasons.get(slug(new.name))
-            quotes = [q for q in new.quotes if real(q)]
-            if old:
-                quotes = [*old.quotes, *(q for q in quotes if q not in old.quotes)]
+            key = slug(new.name)
+            olds = _take(reasons, [new.name, *new.merges])
+            known = [q for old in olds for q in old.quotes]
+            quotes = list(dict.fromkeys([*known, *(q for q in new.quotes if real(q))]))
             standing: Standing = "hunch" if new.standing == "said" and not quotes else new.standing
-            reasons[slug(new.name)] = new.model_copy(
-                update={"quotes": quotes, "standing": standing}
+            reasons[key] = new.model_copy(
+                update={"quotes": quotes, "standing": standing, "merges": []}
             )
-        branches = dict(self.branches)
+            _rename(branches, {slug(n) for n in new.merges}, new.name, "because")
         for branch in edits.branches:
-            branches[slug(branch.name)] = _merge(branches.get(slug(branch.name)), branch, real)
+            olds_b = _take(branches, [branch.name, *branch.merges])
+            merged = branch
+            previous: list[Branch | None] = [*olds_b] or [None]
+            for old in previous:
+                merged = _merge(old, merged, real)
+            branches[slug(branch.name)] = merged.model_copy(update={"merges": []})
+            _rename(branches, {slug(n) for n in branch.merges}, branch.name, "parent")
         return CareerMap(facts=facts, reasons=reasons, branches=branches)
+
+    def apply_all(self, edits: list[MapEdits], said: str) -> CareerMap:
+        """Merge several agents' edits, in order."""
+        drawn = self
+        for one in edits:
+            drawn = drawn.apply(one, said)
+        return drawn
 
     def new_since(self, before: CareerMap) -> list[str]:
         """Names of branches that ``before`` did not have."""
         return [b.name for key, b in self.branches.items() if key not in before.branches]
+
+
+def _take(items: dict[str, ItemT], names: list[str]) -> list[ItemT]:
+    """Remove and return the items stored under ``names``."""
+    return [items.pop(key) for key in dict.fromkeys(map(slug, names)) if key in items]
+
+
+def _rename(branches: dict[str, Branch], old: set[str], new: str, field: str) -> None:
+    """Point every branch that used an absorbed name at the one that took it over."""
+    if not old:
+        return
+    for key, branch in branches.items():
+        if field == "parent" and slug(branch.parent) in old and key != slug(new):
+            branches[key] = branch.model_copy(update={"parent": new})
+        if field == "because" and any(slug(n) in old for n in branch.because):
+            names = [new if slug(n) in old else n for n in branch.because]
+            branches[key] = branch.model_copy(update={"because": list(dict.fromkeys(names))})
 
 
 def _merge(old: Branch | None, new: Branch, real: Any) -> Branch:
@@ -147,6 +186,7 @@ class TurnView(BaseModel):
     history: list[Exchange] = Field(default_factory=list)
     map: CareerMap = Field(default_factory=CareerMap)
     added: list[str] = Field(default_factory=list, description="Notes from a CV.")
+    whisper: str = Field(default="", description="What the advocate told the mentor last time.")
 
     def said(self) -> str:
         """Everything the person wrote, for checking quotes."""
@@ -163,6 +203,10 @@ class Task(BaseModel):
     lens: str = Field(default="", description="Where a scout should look.")
     proposals: list[Branch] = Field(default_factory=list, description="For the sifter.")
     fresh: list[str] = Field(default_factory=list, description="Branches added this turn.")
+    can_search: bool = Field(default=False, description="The talker may look facts up.")
+    findings: list[Finding] | None = Field(
+        default=None, description="What a search found; None means nothing was looked up yet."
+    )
 
 
 class Heard(BaseModel):
@@ -179,11 +223,34 @@ class Proposed(BaseModel):
     notes: str = ""
 
 
+class World(BaseModel):
+    """Where a reason is at its strongest, thought up before any job title."""
+
+    reason: str = ""
+    where: list[str] = Field(default_factory=list)
+
+
+class Charted(BaseModel):
+    """The next branches, with the worlds they came from."""
+
+    worlds: list[World] = Field(default_factory=list)
+    edits: MapEdits = Field(default_factory=MapEdits)
+
+
 class Written(BaseModel):
     """A reply, with map edits when the same agent also reads and maps."""
 
     edits: MapEdits = Field(default_factory=MapEdits)
-    reply: str = Field(..., min_length=1)
+    search: list[str] = Field(default_factory=list, description="Queries it needs first.")
+    reply: str = ""
+    explore: str = Field(default="", description="What scouts should look for now, if anything.")
+
+    @model_validator(mode="after")
+    def _says_something(self) -> Written:
+        """An empty reply is a failed call, unless it is waiting for a search."""
+        if not self.reply.strip() and not self.search:
+            raise ValueError("reply is empty")
+        return self
 
 
 class Objection(BaseModel):
@@ -198,6 +265,7 @@ class Review(BaseModel):
     """What the advocate sends back. Empty when the work holds up."""
 
     objections: list[Objection] = Field(default_factory=list)
+    whisper: str = Field(default="", description="For the mentor, before the next reply.")
 
 
 class Sifted(BaseModel):
@@ -217,6 +285,17 @@ class AgentCall(BaseModel):
     failed: bool = False
 
 
+class Step(BaseModel):
+    """What a system did: edits in order, and the reply if there is one."""
+
+    edits: list[MapEdits] = Field(default_factory=list)
+    reply: str = ""
+    notes: list[str] = Field(default_factory=list, description="Objections and cuts.")
+    findings: list[Finding] = Field(default_factory=list, description="Pages the reply used.")
+    explore: str = Field(default="", description="What to look for while the person reads.")
+    whisper: str = Field(default="", description="For the mentor, before the next reply.")
+
+
 class TurnResult(BaseModel):
     """A finished turn of any system."""
 
@@ -226,3 +305,4 @@ class TurnResult(BaseModel):
     reply_seconds: float = Field(default=0.0, description="Until the person can read the reply.")
     total_seconds: float = Field(default=0.0, description="Until the map is settled too.")
     notes: list[str] = Field(default_factory=list, description="Objections and cuts.")
+    whisper: str = Field(default="", description="For the mentor, before the next reply.")

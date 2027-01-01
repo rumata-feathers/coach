@@ -1,6 +1,7 @@
 edits holds only what is new or changed:
 {"facts": ["their situation, newly learned"],
- "reasons": [{"name": "2-4 plain words", "reading": "what you make of it, written to them as you", "standing": "said|hunch|wrong", "pulls": true, "weight": "how much it matters and how you know", "quotes": ["exact words"]}],
- "branches": [{"name": "...", "kind": "area|job|own", "parent": "area name", "because": ["reason names"], "fit": "strong|possible|unsure|poor", "why": "...", "doubt": "...", "liked_with": "their exact words if they said they like it, else empty", "refused_with": "their exact words if they turned it down, else empty"}]}
+ "reasons": [{"name": "2-4 plain words", "reading": "what you make of it, written to them as you", "standing": "said|hunch|wrong", "pulls": true, "weight": "how much it matters and how you know", "quotes": ["exact words"], "merges": ["names of reasons that are really this one"]}],
+ "branches": [{"name": "...", "kind": "area|job|own", "parent": "area name", "because": ["reason names"], "fit": "strong|possible|unsure|poor", "why": "...", "doubt": "...", "liked_with": "their exact words if they said they like it, else empty", "refused_with": "their exact words if they turned it down, else empty", "merges": ["names of branches that are really this one"]}]}
 To change something already on the map, send it again under the same name. Leave out
-whatever stays as it is.
+whatever stays as it is. When two things on the map are one thing under two names, send the
+better name and put the other in merges: their words are kept together.

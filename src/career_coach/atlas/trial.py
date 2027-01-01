@@ -108,12 +108,18 @@ async def converse(name: str, system: System, case: Case) -> Run:
     """Take one person's messages through one system."""
     run = Run(system=name, case=case.id)
     history: list[Exchange] = []
-    drawn = CareerMap()
+    drawn, whisper = CareerMap(), ""
     for message in case.messages:
-        view = TurnView(message=message, history=list(history), map=drawn, added=case.added)
+        view = TurnView(
+            message=message,
+            history=list(history),
+            map=drawn,
+            added=case.added,
+            whisper=whisper,
+        )
         result = await system.turn(view)
         run.turns.append(result)
-        drawn = result.map
+        drawn, whisper = result.map, result.whisper
         history.append(Exchange(student=message, mentor=result.reply))
     return run
 

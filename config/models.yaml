@@ -249,6 +249,7 @@ atlas_solo: &atlas_talks
     reasoning_effort: low
 atlas_companion: *atlas_talks
 atlas_voice: *atlas_talks
+atlas_host: *atlas_talks
 atlas_mapper: &atlas_explores
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
@@ -257,6 +258,7 @@ atlas_mapper: &atlas_explores
   extra_body:
     reasoning_effort: none
 atlas_scout: *atlas_explores
+atlas_cartographer: *atlas_explores
 atlas_listener: &atlas_weighs
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
@@ -266,6 +268,7 @@ atlas_listener: &atlas_weighs
     reasoning_effort: none
 atlas_advocate: *atlas_weighs
 atlas_sifter: *atlas_weighs
+atlas_skeptic: *atlas_weighs
 atlas_judge:
   provider: huggingface
   model: zai-org/GLM-5.4

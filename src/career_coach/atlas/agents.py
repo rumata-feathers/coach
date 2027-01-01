@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from career_coach.agents.base import Agent
 from career_coach.atlas.models import (
     AgentCall,
+    Charted,
     Heard,
     Proposed,
     Review,
@@ -59,6 +60,14 @@ class AtlasAgent(Agent):
         return result.value
 
 
+class Talker(AtlasAgent):
+    """Writes what the person reads."""
+
+    async def run(self, task: Task) -> Written:
+        """Write the reply, with map edits if this agent also reads and maps."""
+        return await self._ask(task, Written)
+
+
 class Listener(AtlasAgent):
     """Works out what in a message matters, and the reason behind it."""
 
@@ -77,12 +86,8 @@ class Mapper(AtlasAgent):
         return await self._ask(task, Proposed)
 
 
-class Voice(AtlasAgent):
+class Voice(Talker):
     """The only one the person hears, in the team."""
-
-    async def run(self, task: Task) -> Written:
-        """Write the reply."""
-        return await self._ask(task, Written)
 
 
 class Advocate(AtlasAgent):
@@ -93,22 +98,14 @@ class Advocate(AtlasAgent):
         return await self._ask(task, Review)
 
 
-class Solo(AtlasAgent):
+class Solo(Talker):
     """One mind that listens, maps and talks."""
 
     uses_kb = True
 
-    async def run(self, task: Task) -> Written:
-        """Do the whole turn in one call."""
-        return await self._ask(task, Written)
 
-
-class Companion(AtlasAgent):
+class Companion(Talker):
     """Listens and talks, and leaves exploring to the scouts."""
-
-    async def run(self, task: Task) -> Written:
-        """Reply now, and note what was heard."""
-        return await self._ask(task, Written)
 
 
 class Scout(AtlasAgent):
@@ -127,3 +124,25 @@ class Sifter(AtlasAgent):
     async def run(self, task: Task) -> Sifted:
         """Decide what goes on the map."""
         return await self._ask(task, Sifted)
+
+
+class Host(Talker):
+    """On stage: listens and talks at once, and says what is worth exploring."""
+
+
+class Cartographer(AtlasAgent):
+    """Backstage: overviews the map and predicts the next branches."""
+
+    uses_kb = True
+
+    async def run(self, task: Task) -> Charted:
+        """Think of worlds first, then of the work in them."""
+        return await self._ask(task, Charted)
+
+
+class Skeptic(AtlasAgent):
+    """Backstage: the devil's advocate against the branches, the reading and the reply."""
+
+    async def run(self, task: Task) -> Review:
+        """Object to what does not hold, and leave the mentor a note."""
+        return await self._ask(task, Review)

@@ -1,0 +1,98 @@
+"""Saves the career map with the turns, so it lasts between chats (docs/atlas.md).
+
+The map lives in ``turns.intent_packet`` of the person's newest atlas turn: no table
+changes. Every write merges edits into the newest map under a lock, because scouts may
+still be adding branches when the next message arrives.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from career_coach.atlas.models import CareerMap, MapEdits
+from career_coach.db import get_pool
+
+FLOW = "atlas"
+
+_LATEST = """
+    SELECT turn_id, session_id, intent_packet FROM turns
+    WHERE user_id = $1 AND flow_used = $2
+    ORDER BY created_at DESC LIMIT 1
+"""
+# Held until the transaction ends, one person at a time.
+_LOCK = "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))"
+
+
+class SavedAtlas(BaseModel):
+    """What we keep about a person between messages."""
+
+    map: CareerMap = Field(default_factory=CareerMap)
+    added: list[str] = Field(default_factory=list, description="Notes from a CV.")
+    session_id: UUID | None = None
+
+
+class AtlasRepo:
+    """Reads and grows the saved map."""
+
+    async def load(self, user_id: UUID) -> SavedAtlas:
+        """The newest map, or an empty one."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            return _saved(await conn.fetchrow(_LATEST, user_id, FLOW))
+
+    async def grow(
+        self, user_id: UUID, turn_id: UUID, edits: list[MapEdits], said: str
+    ) -> CareerMap:
+        """Merge ``edits`` into the newest map. ``turn_id`` is used when it is the first."""
+        pool = await get_pool()
+        async with pool.acquire() as conn, conn.transaction():
+            await conn.execute(_LOCK, str(user_id))
+            row = await conn.fetchrow(_LATEST, user_id, FLOW)
+            drawn = _saved(row).map.apply_all(edits, said)
+            await conn.execute(
+                """
+                UPDATE turns SET intent_packet = jsonb_set(
+                    COALESCE(intent_packet, '{}'::jsonb), '{map}', $2::jsonb
+                ) WHERE turn_id = $1
+                """,
+                row["turn_id"] if row else turn_id,
+                drawn.model_dump(),
+            )
+        return drawn
+
+    async def chat(self, session_id: UUID, limit: int = 30) -> list[dict[str, Any]]:
+        """The last messages of a chat, oldest first, to show again after a reload."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                """
+                SELECT user_message, assistant_message, intent_packet->'citations' AS citations
+                FROM turns WHERE session_id = $1 AND flow_used = $2
+                ORDER BY turn_index DESC LIMIT $3
+                """,
+                session_id,
+                FLOW,
+                limit,
+            )
+        return [
+            {
+                "student": r["user_message"],
+                "mentor": r["assistant_message"],
+                "citations": r["citations"] or [],
+            }
+            for r in reversed(rows)
+        ]
+
+
+def _saved(row: Any) -> SavedAtlas:
+    if row is None:
+        return SavedAtlas()
+    packet = row["intent_packet"] or {}
+    return SavedAtlas(
+        map=CareerMap.model_validate(packet.get("map") or {}),
+        added=packet.get("added") or [],
+        session_id=row["session_id"],
+    )
