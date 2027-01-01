@@ -463,7 +463,7 @@ function show(role, text, { options = [], citations = [], charts = [], more = fa
   }
   charts.forEach(spec => { const c = renderChart(spec, citations); if (c) wrap.append(c); });
   if (citations.length) {
-    wrap.append(el('details', { className: 'sources' },
+    wrap.append(el('details', { className: 'sources', open: MENTOR },
       el('summary', { textContent: `Sources (${citations.length})` }),
       el('ol', {}, ...citations.map(c => {
         const url = safeUrl(c.url);

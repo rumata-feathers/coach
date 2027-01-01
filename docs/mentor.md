@@ -18,16 +18,22 @@ coach until the owner decides.
   It is saved in `turns.intent_packet`, so there is no table change.
 - **Career map** (`kb/career_map.yaml`): 415 routes, including own businesses and
   little-known jobs. Each reply sees a random 40% as food for thought.
-- **Checks in code** (`check`): no directions before we know the person, length,
-  questions per reply, figures without a source, too many figures. One redraft.
+- **Checks in code** (`check`), with one redraft: nothing laid out too early; 4 to
+  6 directions with an own business and a little-known one; one question, and only
+  if its two likely answers lead somewhere different (`Question`); no filler; no
+  questions about them once we know enough; going deep needs a search.
+- **Facts** (`production/facts.py`): every figure and date must be on the page its
+  sentence cites. What still is not after the redraft is cut and the page is given
+  to check. Official pages come first (`web/sources.py`) and pages that no
+  longer exist are dropped (`web/links.py`). It compares numbers, not
+  meaning: the Critic judges meaning, and entry rules without digits rest on it.
 - **Critic** reads only replies that used search. **Supervisor** reads every one.
 
 ## When it may suggest anything
 
-`Portrait.knows_enough`: their situation, what pulls them in, and two more of
-good at / drains / matters / limits. It also opens up after five exchanges, or when
-they ask again after being held off. A direct question always gets an honest
-sentence in answer.
+`Portrait.missing` is empty: what they enjoy, are good at, want to avoid, and
+their situation. It may also open up after six exchanges, or when they insist.
+Asked for jobs earlier, it gives a taste in a sentence or two.
 
 ## What differs from SPEC.md
 

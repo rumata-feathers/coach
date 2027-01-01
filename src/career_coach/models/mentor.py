@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, Field, field_validator
 
 from career_coach.models.agent_io import Citation, Finding
 from career_coach.models.user_model import TurnSummary
 
-ReplyKind = Literal["talk", "open", "deep"]
+ReplyKind = Literal["talk", "open", "deep", "plan"]
+Missing = Literal["enjoys", "good_at", "avoids", "situation", "decision", "pick"]
 MapKind = Literal["job", "own", "solo", "purpose", "odd"]
 
 _MAX_PER_PART = 8
@@ -45,14 +46,39 @@ class Portrait(BaseModel):
         items = [value] if isinstance(value, str) else value
         return [i for i in items if i][-_MAX_PER_PART:] if isinstance(items, list) else items
 
-    def knows_enough(self) -> bool:
-        """True once there is a real basis for suggesting anything.
+    def missing(self) -> list[str]:
+        """What we still need before suggesting anything, in plain words.
 
-        We need what pulls them in, where they are in life, and two more sides
-        of them. Hunches do not count: they are ours, not theirs.
+        Hunches do not count: they are ours, not theirs.
         """
-        others = (self.good_at, self.drains, self.matters, self.limits)
-        return bool(self.situation and self.absorbs) and sum(map(bool, others)) >= 2
+        needed = {
+            "what they enjoy": self.absorbs,
+            "what they are good at": self.good_at,
+            "what they want to avoid": self.drains,
+            "their situation": self.situation,
+        }
+        return [name for name, notes in needed.items() if not notes]
+
+
+class Question(BaseModel):
+    """A question and why it is worth asking: each answer must lead somewhere else."""
+
+    asks: str
+    missing: Missing
+    if_one: str
+    if_other: str
+
+    def leads_somewhere(self) -> bool:
+        """False when no answer would change what the mentor does next."""
+        one, other = self.if_one.strip().lower(), self.if_other.strip().lower()
+        return bool(one and other) and one != other
+
+
+class Direction(BaseModel):
+    """One direction laid out in an "open" reply."""
+
+    name: str
+    kind: Literal["usual", "own", "rare"] = "usual"
 
 
 class MentorInput(BaseModel):
@@ -76,13 +102,23 @@ class MentorDraft(BaseModel):
         default=False, description="They asked again for ideas after we held off."
     )
     search: list[str] = Field(default_factory=list)
+    question: Question | None = None
+    directions: list[Direction] = Field(default_factory=list)
     reply: str = ""
 
     @field_validator("kind", mode="before")
     @classmethod
     def _known_kind(cls, value: object) -> object:
         """A made-up label must not cost the person the reply."""
-        return value if value in ("talk", "open", "deep") else "talk"
+        return value if value in ("talk", "open", "deep", "plan") else "talk"
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def _incomplete_is_none(cls, value: Any) -> Any:
+        """A half-filled question counts as one without a reason, not a crash."""
+        full = isinstance(value, dict) and value.keys() >= Question.model_fields.keys()
+        known = full and value["missing"] in get_args(Missing)
+        return value if known or isinstance(value, Question) else None
 
     @field_validator("reply", mode="before")
     @classmethod
@@ -96,7 +132,9 @@ class MentorOutput(BaseModel):
     response_text: str
     kind: ReplyKind
     portrait: Portrait = Field(default_factory=Portrait)
+    question: Question | None = None
     search: list[str] = Field(default_factory=list)
+    removed: list[str] = Field(default_factory=list, description="Unsupported sentences cut.")
     citations: list[Citation] = Field(default_factory=list)
     failures: list[str] = Field(default_factory=list)
     tokens_in: int = 0
