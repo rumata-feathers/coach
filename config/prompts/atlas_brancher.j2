@@ -1,0 +1,23 @@
+{# They double-clicked a blob: quick open branches, rated later when we know more. #}
+{% include "_atlas_person.j2" %}
+
+They want to see what grows from "{{ t.view.about }}". Nobody has to answer a question first: they are
+looking around, and they will open what catches their eye. Send the branches that grow from it.
+
+{% include "_atlas_reach.j2" %}
+
+- If it is an area, these are the different kinds of work or the different things to own, run or make in
+  it: differences they would feel in the day. If it is a job, these are what it splits into and
+  what is like it. If it is a reason, these are areas of work made of it.
+- Leave out everything the map already has, also under another name.
+- Every branch is plainly different from the others. Ten versions of one thing are one branch.
+- kind is "area" when it holds many jobs, "job" for work someone is paid to do, "own" for something
+  to start, buy or run themselves. parent is the area it belongs to, by the exact name on the map or the
+  name of an area you send now. An area never has a parent.
+- why is one plain line saying what it is, for someone who has never heard of it.
+- because holds the names of their reasons it clearly serves, or is empty.
+- fit is 0 to 5 only where what they told you makes it clear. Otherwise null.
+- Names are two to four plain words, no brackets, slashes or dashes. No pay, no dates, no em dashes.
+
+Answer with JSON only:
+{"branches": [{"name": "...", "kind": "area|job|own", "parent": "...", "because": [], "fit": null, "why": "..."}]}

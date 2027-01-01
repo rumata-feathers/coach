@@ -19,14 +19,20 @@ THE MAP
 Situation: {{ m.facts | join(" / ") or "nothing yet" }}
 Reasons:
 {% for r in m.reasons.values() %}
-- {{ r.name }} ({{ r.standing }}, {{ "pulls them" if r.pulls else "puts them off" }}): {{ r.reading }}{% if r.weight %} Weight: {{ r.weight }}{% endif %}{% if r.quotes %} They said: "{{ r.quotes | join('"; "') }}"{% endif %}
+- {{ r.name }} ({{ r.standing }}, {{ "pulls them" if r.pulls else "puts them off" }}): {{ r.reading }}{% if r.weight %} Weight: {{ r.weight }}{% endif %}{% if r.picked %} They confirmed it with a tap.{% endif %}{% if r.quotes %} They said: "{{ r.quotes | join('"; "') }}"{% endif %}
 
 {% else %}
 none yet
 {% endfor %}
+{% for o in m.offers.values() if o.refused %}
+{% if loop.first %}
+We asked whether these are true, and they said no:
+{% endif %}
+- {{ o.reading or o.name }}
+{% endfor %}
 Branches:
 {% for b in m.branches.values() %}
-- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ b.fit }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
+- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
 
 {% else %}
 none yet
@@ -40,7 +46,15 @@ Mentor, before they wrote anything: {% include "atlas_opening.j2" %}
 Person: {{ e.student }}
 Mentor: {{ e.mentor }}
 {% endfor %}
+{% if t.tapped %}
+They have just opened "{{ t.view.about }}" on the map, without writing anything.
+{% else %}
+{% if t.view.about %}
+They have "{{ t.view.about }}" selected on the map, so "this", "here" and "it" mean that, and
+what they write is about it unless it plainly is not.
+{% endif %}
 Person, just now: {{ t.view.message }}
+{% endif %}
 {% if t.findings is not none %}
 
 WHAT THE WEB SEARCH FOUND
@@ -78,7 +92,7 @@ A NOTE THE DEVIL'S ADVOCATE LEFT AFTER YOUR LAST REPLY
 
 PROPOSED FOR THE MAP
 {% for b in t.proposals %}
-- {{ b.name }} ({{ b.kind }}, they say {{ b.fit }}; for: {{ b.because | join(", ") }}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}
+- {{ b.name }} ({{ b.kind }}, they say {{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}; for: {{ b.because | join(", ") }}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}
 
 {% endfor %}
 {% endif %}

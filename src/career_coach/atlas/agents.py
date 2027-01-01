@@ -11,10 +11,12 @@ from career_coach.atlas.models import (
     AgentCall,
     Charted,
     Heard,
+    Offered,
     Overview,
     Proposed,
     Review,
     Sifted,
+    Sprouted,
     Task,
     Written,
 )
@@ -155,3 +157,21 @@ class Lookout(AtlasAgent):
     async def run(self, task: Task) -> Overview:
         """See the conversation from above."""
         return await self._ask(task, Overview)
+
+
+class Brancher(AtlasAgent):
+    """Grows open branches from one blob, when they double-click it."""
+
+    uses_kb = True
+
+    async def run(self, task: Task) -> Sprouted:
+        """What lies next to the blob, as near or as far as they asked."""
+        return await self._ask(task, Sprouted)
+
+
+class Asker(AtlasAgent):
+    """Offers things that could be true of them, so they can tell more without typing."""
+
+    async def run(self, task: Task) -> Offered:
+        """What we would like to know next, as statements they can say yes or no to."""
+        return await self._ask(task, Offered)

@@ -267,6 +267,8 @@ atlas_mapper: &atlas_explores
   extra_body:
     reasoning_effort: none
 atlas_scout: *atlas_explores
+atlas_brancher: *atlas_explores
+atlas_asker: *atlas_explores
 atlas_cartographer: *atlas_explores
 atlas_listener: &atlas_weighs
   provider: huggingface

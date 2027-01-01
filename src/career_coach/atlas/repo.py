@@ -7,6 +7,7 @@ still be adding branches when the next message arrives.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 from uuid import UUID
 
@@ -16,6 +17,7 @@ from career_coach.atlas.models import CareerMap, MapEdits
 from career_coach.db import get_pool
 
 FLOW = "atlas"
+_ORDERED = ("reasons", "branches", "offers")
 
 _LATEST = """
     SELECT turn_id, session_id, intent_packet FROM turns
@@ -51,23 +53,33 @@ class AtlasRepo:
     async def grow(
         self, user_id: UUID, edits: list[MapEdits], said: str, *, whisper: str = ""
     ) -> CareerMap:
-        """Merge ``edits`` into the newest map and keep it with the newest turn.
+        """Merge ``edits`` into the newest map, and leave ``whisper`` for the next reply."""
+        return await self.change(user_id, lambda m: m.apply_all(edits, said), whisper=whisper)
 
-        A turn is saved without a map, so the map it gets here includes whatever was
+    async def change(
+        self,
+        user_id: UUID,
+        change: Callable[[CareerMap], CareerMap],
+        *,
+        whisper: str | None = None,
+    ) -> CareerMap:
+        """Change the newest map and keep it with the newest turn.
+
+        ``whisper=None`` leaves the advocate's note as it is. A turn is saved without a map, so the map it gets here includes whatever was
         found for the turn before while the person was typing.
         """
         pool = await get_pool()
         async with pool.acquire() as conn, conn.transaction():
             await conn.execute(_LOCK, str(user_id))
-            drawn = _saved(await conn.fetchrow(_LATEST, user_id, FLOW)).map
-            drawn = drawn.apply_all(edits, said)
+            saved = _saved(await conn.fetchrow(_LATEST, user_id, FLOW))
+            drawn = change(saved.map)
             await conn.execute(
                 """
                 UPDATE turns SET intent_packet = COALESCE(intent_packet, '{}'::jsonb) || $2::jsonb
                 WHERE turn_id = $1
                 """,
                 await conn.fetchval(_NEWEST, user_id, FLOW),
-                {"map": _packed(drawn), "whisper": whisper},
+                {"map": _packed(drawn), "whisper": saved.whisper if whisper is None else whisper},
             )
         return drawn
 
@@ -98,7 +110,7 @@ class AtlasRepo:
 def _packed(drawn: CareerMap) -> dict[str, Any]:
     """Pairs instead of objects: jsonb forgets the order of keys, and ours is oldest first."""
     data = drawn.model_dump()
-    return {**data, **{k: list(data[k].items()) for k in ("reasons", "branches")}}
+    return {**data, **{k: list(data[k].items()) for k in _ORDERED}}
 
 
 def _saved(row: Any) -> SavedAtlas:
@@ -107,9 +119,7 @@ def _saved(row: Any) -> SavedAtlas:
     packet = row["intent_packet"] or {}
     data = packet.get("map") or {}
     return SavedAtlas(
-        map=CareerMap.model_validate(
-            {**data, **{k: dict(data.get(k) or []) for k in ("reasons", "branches")}}
-        ),
+        map=CareerMap.model_validate({**data, **{k: dict(data.get(k) or []) for k in _ORDERED}}),
         added=packet.get("added") or [],
         whisper=packet.get("whisper") or "",
         session_id=row["session_id"],

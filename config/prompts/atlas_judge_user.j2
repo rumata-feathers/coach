@@ -17,7 +17,7 @@ Its map at the end. Reasons:
 {% endfor %}
 Branches:
 {% for b in s.map.branches.values() %}
-- {{ b.name }}{% if b.parent %} [{{ b.parent }}]{% endif %} ({{ b.fit }}): {{ b.why }}
+- {{ b.name }}{% if b.parent %} [{{ b.parent }}]{% endif %} ({{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}): {{ b.why }}
 {% endfor %}
 {% endfor %}
 
