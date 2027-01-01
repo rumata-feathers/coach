@@ -35,6 +35,19 @@ _PASS = json.dumps({"action": "pass"})
 _CRITIC_PASS = json.dumps({"verdict": "pass", "failure_modes": [], "specific_complaints": []})
 
 
+@pytest.fixture(autouse=True)
+def links(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    """No page is missing unless a test says so, and nothing touches the network."""
+    check = AsyncMock(return_value=set())
+    monkeypatch.setattr("career_coach.pipeline.mentor.gone", check)
+    return check
+
+
+async def test_a_missing_page_is_never_a_source(pipeline: MentorPipeline, links: AsyncMock) -> None:
+    links.return_value = {"https://example.com/a"}
+    assert await pipeline._look_up(["editor pay"]) == []
+
+
 @pytest.fixture
 def web() -> AsyncMock:
     client = AsyncMock()

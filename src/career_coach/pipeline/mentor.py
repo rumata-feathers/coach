@@ -34,6 +34,7 @@ from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_s
 from career_coach.pipeline.turn import TurnResult
 from career_coach.web.client import WebSearchClient
 from career_coach.web.factory import get_client
+from career_coach.web.links import gone
 from career_coach.web.sources import trust_rank
 
 logger = logging.getLogger("career_coach.pipeline.mentor")
@@ -182,7 +183,9 @@ class MentorPipeline:
                         citations=[Citation(url=page.url, title=page.title)],
                     ),
                 )
-        ranked = sorted(findings.values(), key=lambda f: trust_rank(f.citations[0].url or ""))
+        dead = await gone(list(findings))
+        alive = [f for url, f in findings.items() if url not in dead]
+        ranked = sorted(alive, key=lambda f: trust_rank(f.citations[0].url or ""))
         return ranked[:_MAX_FINDINGS]
 
     async def _criticise(

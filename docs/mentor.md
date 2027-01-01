@@ -24,7 +24,8 @@ coach until the owner decides.
   questions about them once we know enough; going deep needs a search.
 - **Facts** (`production/facts.py`): every figure and date must be on the page its
   sentence cites. What still is not after the redraft is cut and the page is given
-  to check. Official pages come first (`web/sources.py`). It compares numbers, not
+  to check. Official pages come first (`web/sources.py`) and pages that no
+  longer exist are dropped (`web/links.py`). It compares numbers, not
   meaning: the Critic judges meaning, and entry rules without digits rest on it.
 - **Critic** reads only replies that used search. **Supervisor** reads every one.
 
