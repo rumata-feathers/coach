@@ -7,7 +7,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from career_coach.atlas.models import Branch, CareerMap, MapEdits, Reason, TurnView
+from career_coach.atlas.models import Branch, CareerMap, Exchange, MapEdits, Reason, TurnView
 from career_coach.atlas.systems import (
     LENSES,
     BackstageSystem,
@@ -193,3 +193,26 @@ async def test_backstage_answers_first_and_only_the_settled_map_counts(
     later = TurnView(message="ok", map=result.map, whisper=result.whisper)
     assert len((await system.turn(later)).calls) == 1
     assert "They hate Mondays." in client.calls[4].messages[1].content
+
+
+async def test_the_lookout_widens_the_map_when_the_mentor_did_not_ask(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    seen = {
+        "clues": [{"said": "an old ferry", "kind": "Running old machines", "others": ["Mills"]}],
+        "corner": "beehive sensors",
+        "elsewhere": "being the one who notices first",
+    }
+    client.queue(
+        json.dumps({"reply": "Nice."}),
+        json.dumps(seen),
+        json.dumps({"edits": {"branches": [_branch("Running old machines", kind="area")]}}),
+        json.dumps({"objections": []}),
+    )
+    view = TurnView(message="an old ferry", history=[Exchange(student="hives", mentor="ok")])
+    result = await BackstageSystem(factory).turn(view)
+    assert [c.agent for c in result.calls] == ["host", "lookout", "cartographer", "skeptic"]
+    told = client.calls[2].messages[1].content
+    assert '"an old ferry" stands for: Running old machines. Others of that kind: Mills' in told
+    assert "being the one who notices first" in result.whisper

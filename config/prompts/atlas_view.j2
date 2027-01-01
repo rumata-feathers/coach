@@ -55,6 +55,20 @@ Nothing useful.
 NOTES FROM YOUR COLLEAGUES
 {{ t.notes }}
 {% endif %}
+{% if t.overview %}
+{% if t.overview.clues %}
+
+WHAT THEY NAMED, AND WHAT IT IS AN EXAMPLE OF
+{% for c in t.overview.clues %}
+- "{{ c.said }}" stands for: {{ c.kind }}. Others of that kind: {{ c.others | join(", ") }}
+{% endfor %}
+{% endif %}
+{% if t.overview.elsewhere %}
+
+SEEN FROM ABOVE
+{% if t.overview.corner %}The talk has stayed in: {{ t.overview.corner }}. {% endif %}Not looked at yet: {{ t.overview.elsewhere }}
+{% endif %}
+{% endif %}
 {% if t.view.whisper %}
 
 A NOTE THE DEVIL'S ADVOCATE LEFT AFTER YOUR LAST REPLY

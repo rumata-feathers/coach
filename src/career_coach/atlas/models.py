@@ -193,11 +193,37 @@ class TurnView(BaseModel):
         return "\n".join([*(e.student for e in self.history), self.message])
 
 
+class Clue(BaseModel):
+    """One thing they named, and the kind of thing it stands for."""
+
+    said: str = ""
+    kind: str = ""
+    others: list[str] = Field(default_factory=list)
+
+
+class Overview(BaseModel):
+    """What can be seen from above and not from inside the newest message."""
+
+    clues: list[Clue] = Field(default_factory=list)
+    corner: str = Field(default="", description="Where the talk has been stuck, if it has.")
+    elsewhere: str = Field(default="", description="A reason of theirs nobody has followed yet.")
+
+    @field_validator("corner", "elsewhere", mode="before")
+    @classmethod
+    def _null_is_empty(cls, value: Any) -> Any:
+        return "" if value is None else value
+
+    def worth_exploring(self) -> bool:
+        """Whether the map should grow even if the mentor did not ask for it."""
+        return bool(self.elsewhere.strip()) or any(c.kind and c.others for c in self.clues)
+
+
 class Task(BaseModel):
     """A view plus what one agent is asked to work on."""
 
     view: TurnView
     notes: str = Field(default="", description="From a colleague, for this turn.")
+    overview: Overview | None = Field(default=None, description="From the lookout.")
     objections: list[str] = Field(default_factory=list, description="From the advocate.")
     draft: str = Field(default="", description="The reply under review or being rewritten.")
     lens: str = Field(default="", description="Where a scout should look.")
@@ -293,6 +319,7 @@ class Step(BaseModel):
     notes: list[str] = Field(default_factory=list, description="Objections and cuts.")
     findings: list[Finding] = Field(default_factory=list, description="Pages the reply used.")
     explore: str = Field(default="", description="What to look for while the person reads.")
+    overview: Overview | None = Field(default=None, description="From the lookout.")
     whisper: str = Field(default="", description="For the mentor, before the next reply.")
 
 

@@ -155,7 +155,7 @@ class AtlasPipeline(MentorPipeline):
         """Grow the map after the reply. The reply is out, so a failure only costs branches."""
         try:
             seen = view.model_copy(update={"map": drawn})
-            more = await self._system.grow(seen, before, step.explore, [])
+            more = await self._system.grow(seen, before, step, [])
             if not more.edits and not more.whisper:
                 return drawn
             return await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)

@@ -278,6 +278,7 @@ atlas_listener: &atlas_weighs
 atlas_advocate: *atlas_weighs
 atlas_sifter: *atlas_weighs
 atlas_skeptic: *atlas_weighs
+atlas_lookout: *atlas_weighs
 atlas_judge:
   provider: huggingface
   model: zai-org/GLM-5.4

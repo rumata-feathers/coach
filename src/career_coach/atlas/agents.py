@@ -11,6 +11,7 @@ from career_coach.atlas.models import (
     AgentCall,
     Charted,
     Heard,
+    Overview,
     Proposed,
     Review,
     Sifted,
@@ -146,3 +147,11 @@ class Skeptic(AtlasAgent):
     async def run(self, task: Task) -> Review:
         """Object to what does not hold, and leave the mentor a note."""
         return await self._ask(task, Review)
+
+
+class Lookout(AtlasAgent):
+    """Beside the mentor: what their example stands for, and whether to look up from it."""
+
+    async def run(self, task: Task) -> Overview:
+        """See the conversation from above."""
+        return await self._ask(task, Overview)
