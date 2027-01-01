@@ -28,6 +28,7 @@ from career_coach.evals.runner import (
     run_persona,
     summarise,
 )
+from career_coach.evals.spend import cap_spending
 from career_coach.llm.factory import LLMFactory
 from career_coach.web.factory import get_client, use_client
 from career_coach.web.saved import SavedSearchClient
@@ -76,6 +77,7 @@ async def _main(args: argparse.Namespace) -> None:
 
 
 if __name__ == "__main__":
+    cap_spending()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", default="latest")
     parser.add_argument("--persona", action="append", help="persona id; repeatable")

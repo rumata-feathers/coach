@@ -83,3 +83,11 @@ one researched reply uses up to four.
 testing cannot use up the live coach's allowance. `--live-search` spends real searches
 and saves what they find. The file holds other people's page text: it stays out of the
 repository, with a copy in the project files under `simulation/`.
+
+## Spending cap
+
+Testing may spend $1 a day (UTC), model calls and searches together. Every eval script and
+the live test batteries call `cap_spending()`, which counts each real call and stops the
+program at the cap. `uv run python scripts/spend.py` shows the last days and how much
+search allowance is left. Hugging Face offers no way to read the credit balance with the
+coach's token, so that one has to be watched through this estimate.

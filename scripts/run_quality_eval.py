@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from career_coach.agents.coach import Coach
 from career_coach.agents.critic import Critic
 from career_coach.config import get_settings
+from career_coach.evals.spend import cap_spending
 from career_coach.llm.factory import LLMFactory
 from career_coach.models.agent_io import CoachInput, CoachOutput, CriticInput
 from career_coach.models.intent import IntentPacket
@@ -577,6 +578,7 @@ async def _main(output_path: Path | None) -> int:
 
 
 if __name__ == "__main__":
+    cap_spending()
     parser = argparse.ArgumentParser(description="Run quality evaluation harness.")
     parser.add_argument("--output", type=Path, help="Path to write Markdown report.")
     args = parser.parse_args()
