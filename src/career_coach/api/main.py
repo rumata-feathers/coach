@@ -26,7 +26,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 
@@ -139,12 +139,24 @@ def create_app() -> FastAPI:
 
     app.include_router(router)
 
-    # Static frontend — mounted LAST so API routes always take precedence.
-    # html=True makes FastAPI serve index.html for / and any unknown path,
-    # which is the standard SPA behaviour.
+    # Static frontend, mounted LAST so API routes always take precedence.
+    # html=True serves /map/ from frontend/map/index.html.
     # CORS is wide-open for the friend-test phase (no auth, no cookies).
     # Tighten to explicit origins before v2 / any auth is added.
     if _FRONTEND_DIR.is_dir():
+
+        @app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+        async def home(request: Request) -> Response:
+            """The map is the main page; the mentor (v3) keeps its old link, ``/?mentor``."""
+            if "mentor" in request.query_params:
+                return FileResponse(_FRONTEND_DIR / "index.html")
+            return RedirectResponse("/map/")
+
+        @app.api_route("/v2", methods=["GET", "HEAD"], include_in_schema=False)
+        async def version_two() -> Response:
+            """The coach with career lists, which was the main page until v4."""
+            return FileResponse(_FRONTEND_DIR / "index.html")
+
         app.mount("/", StaticFiles(directory=_FRONTEND_DIR, html=True), name="frontend")
 
     return app
