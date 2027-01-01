@@ -1,0 +1,123 @@
+"""The agents the systems are built from. All read the same view and share one map."""
+
+from __future__ import annotations
+
+from typing import TypeVar
+
+from pydantic import BaseModel
+
+from career_coach.agents.base import Agent
+from career_coach.atlas.models import (
+    AgentCall,
+    Heard,
+    Proposed,
+    Review,
+    Sifted,
+    Task,
+    Written,
+)
+from career_coach.kb.career_map import sample_career_map
+from career_coach.llm.factory import LLMFactory
+
+OutT = TypeVar("OutT", bound=BaseModel)
+
+
+class AtlasAgent(Agent):
+    """Renders ``atlas_<name>.j2`` with the shared view and records each call."""
+
+    uses_kb = False
+
+    def __init__(self, factory: LLMFactory, calls: list[AgentCall]) -> None:
+        """Bind to the ``atlas_<role>`` model config and the turn's call list."""
+        super().__init__(f"atlas_{type(self).__name__.lower()}", factory)
+        self._calls = calls
+
+    async def _ask(self, task: Task, output: type[OutT]) -> OutT:
+        started = self.now_ms()
+        result = await self.run_structured(
+            system_template=f"{self.name}.j2",
+            user_template="atlas_view.j2",
+            context={"t": task, "routes": sample_career_map() if self.uses_kb else {}},
+            output_model=output,
+            fallback=output,
+        )
+        self._calls.append(
+            AgentCall(
+                agent=self.name.removeprefix("atlas_"),
+                tokens_in=result.tokens_in,
+                tokens_out=result.tokens_out,
+                seconds=(self.now_ms() - started) / 1000,
+                failed=result.fallback_reason is not None,
+            )
+        )
+        return result.value
+
+
+class Listener(AtlasAgent):
+    """Works out what in a message matters, and the reason behind it."""
+
+    async def run(self, task: Task) -> Heard:
+        """Read the newest message against everything before it."""
+        return await self._ask(task, Heard)
+
+
+class Mapper(AtlasAgent):
+    """Looks over the whole map and predicts the next branches."""
+
+    uses_kb = True
+
+    async def run(self, task: Task) -> Proposed:
+        """Propose branches, and correct ones that no longer hold."""
+        return await self._ask(task, Proposed)
+
+
+class Voice(AtlasAgent):
+    """The only one the person hears, in the team."""
+
+    async def run(self, task: Task) -> Written:
+        """Write the reply."""
+        return await self._ask(task, Written)
+
+
+class Advocate(AtlasAgent):
+    """Argues against the reading, the branches and the reply."""
+
+    async def run(self, task: Task) -> Review:
+        """Object to what does not hold up."""
+        return await self._ask(task, Review)
+
+
+class Solo(AtlasAgent):
+    """One mind that listens, maps and talks."""
+
+    uses_kb = True
+
+    async def run(self, task: Task) -> Written:
+        """Do the whole turn in one call."""
+        return await self._ask(task, Written)
+
+
+class Companion(AtlasAgent):
+    """Listens and talks, and leaves exploring to the scouts."""
+
+    async def run(self, task: Task) -> Written:
+        """Reply now, and note what was heard."""
+        return await self._ask(task, Written)
+
+
+class Scout(AtlasAgent):
+    """Explores one corner of the world of work, widely."""
+
+    uses_kb = True
+
+    async def run(self, task: Task) -> Proposed:
+        """Bring back whatever is worth a look through this lens."""
+        return await self._ask(task, Proposed)
+
+
+class Sifter(AtlasAgent):
+    """Cuts what the scouts should not have brought, and places the rest."""
+
+    async def run(self, task: Task) -> Sifted:
+        """Decide what goes on the map."""
+        return await self._ask(task, Sifted)

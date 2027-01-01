@@ -1,0 +1,67 @@
+{# What every atlas agent sees. #}
+{% set m = t.view.map %}
+{% if routes %}
+Some of the work that exists, to loosen your thinking. It is a random part of a longer list;
+most good answers are not on it.
+{% for field, items in routes.items() %}
+{{ field }}: {{ items | map(attribute="name") | join("; ") }}
+{% endfor %}
+
+{% endif %}
+{% if t.view.added %}
+Notes from a CV they added (what they did, not what they like):
+{% for note in t.view.added %}
+- {{ note }}
+{% endfor %}
+
+{% endif %}
+THE MAP
+Situation: {{ m.facts | join(" / ") or "nothing yet" }}
+Reasons:
+{% for r in m.reasons.values() %}
+- {{ r.name }} ({{ r.standing }}, {{ "pulls them" if r.pulls else "puts them off" }}): {{ r.reading }}{% if r.weight %} Weight: {{ r.weight }}{% endif %}{% if r.quotes %} They said: "{{ r.quotes | join('"; "') }}"{% endif %}
+
+{% else %}
+none yet
+{% endfor %}
+Branches:
+{% for b in m.branches.values() %}
+- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ b.fit }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
+
+{% else %}
+none yet
+{% endfor %}
+
+THE CONVERSATION
+{% for e in t.view.history %}
+Person: {{ e.student }}
+Mentor: {{ e.mentor }}
+{% endfor %}
+Person, just now: {{ t.view.message }}
+{% if t.notes %}
+
+NOTES FROM YOUR COLLEAGUES
+{{ t.notes }}
+{% endif %}
+{% if t.proposals %}
+
+WHAT THE SCOUTS BROUGHT
+{% for b in t.proposals %}
+- {{ b.name }} ({{ b.kind }}, they say {{ b.fit }}; for: {{ b.because | join(", ") }}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}
+
+{% endfor %}
+{% endif %}
+{% if t.draft %}
+
+{{ "YOUR EARLIER DRAFT" if t.objections else "THE REPLY ABOUT TO BE SENT" }}
+{{ t.draft }}
+{% endif %}
+{% if t.objections %}
+
+THE DEVIL'S ADVOCATE OBJECTS. Fix what is right, and keep your ground where it is wrong.
+{% for o in t.objections %}
+- {{ o }}
+{% endfor %}
+{% endif %}
+
+JSON only.

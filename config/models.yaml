@@ -236,3 +236,33 @@ added_reader:
   max_tokens: 1200
   extra_body:
     reasoning_effort: none
+
+# ── Career atlas (docs/atlas.md), not live yet. One model for all, so that a test
+# compares the systems and not the models. ──────────────────────────────────────
+atlas_solo: &atlas
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.8
+  max_tokens: 8000
+  extra_body:
+    reasoning_effort: low
+atlas_companion: *atlas
+atlas_voice: *atlas
+atlas_mapper: *atlas
+atlas_scout: *atlas
+atlas_listener: &atlas_strict
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.3
+  max_tokens: 8000
+  extra_body:
+    reasoning_effort: low
+atlas_advocate: *atlas_strict
+atlas_sifter: *atlas_strict
+atlas_judge:
+  provider: huggingface
+  model: zai-org/GLM-5.4
+  temperature: 0.0
+  max_tokens: 8000
+  extra_body:
+    reasoning_effort: low

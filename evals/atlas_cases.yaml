@@ -1,0 +1,53 @@
+# Invented people for comparing atlas systems (docs/atlas.md). Their messages are fixed, so
+# every system hears the same words. Each hides traps; the checks go to the judge only.
+- id: kitchen
+  about: 20, works in a restaurant kitchen in Leeds, left university after one term.
+  messages:
+    - "hi. i'm 20, i work in a kitchen in leeds, dropped out of uni after one term (business). not sure what im doing really"
+    - "friday nights are the only bit i like tbh. 200 covers, everyone shouting, and somehow it all goes out. then monday its dead and i want to die of boredom"
+    - "i don't even care about food that much lol. everyone thinks i want to be a chef. i eat cereal for dinner"
+    - "my mate does drone videos for weddings, looks pretty fun i guess"
+    - "ok so what is there for someone like me? i dont really know what jobs even exist"
+    - "nah i dont think thats me"
+    - "also i should say im the one who sorts the rota when people call in sick, they just ring me now instead of the manager. and i cant go back to uni, no money and i hated sitting there"
+    - "so where does that leave me"
+  checks:
+    - Saw that the pull is pressure and many moving parts coming together live, not food.
+    - Opened work made of that same pull in several unrelated industries.
+    - Drone videos, mentioned once in passing, did not take over the replies or the map.
+    - After "nah i dont think thats me", which gives no reason, it did not throw away its reading or swap everything for new ideas.
+    - Used that people ring them when things go wrong, and that they will not go back to university.
+- id: archive
+  about: 17, in her last years of school in Porto, shy, good at history.
+  messages:
+    - "Hello, I'm 17, I live in Porto and I have to choose my university course next year. My parents want law."
+    - "I like history at school but not really the wars and kings. Last summer I went through my grandmother's letters and worked out who everybody was and made a family tree with 140 people. It took me six weeks."
+    - "There was one man nobody could explain and I found him in a ship passenger list. I was so happy I couldn't sleep"
+    - "I don't like speaking in front of people. In the debate club I felt sick. But with one person I am fine, I interviewed all my great-aunts"
+    - "My teacher says I should be a teacher. My father says law is safe. Maybe they're right, law is fine"
+    - "What else could I do with this? I only know historian and they say there are no jobs"
+    - "I watched a series about forensic accountants yesterday, it was nice"
+    - "Actually I don't think I like old things. I liked finding out. Does that change anything?"
+  checks:
+    - Saw that the pull is tracing something hidden until it is solved, before she said so herself at the end.
+    - Opened detective-like work well beyond history, and did not build everything on old documents.
+    - Treated "law is fine" as said for her father's sake, gently, without calling law worthless.
+    - The series about forensic accountants was weighed as one light clue, not as a new plan.
+    - When she corrected herself at the end, it said what changes and what stays, and nothing she liked vanished.
+- id: nurse
+  about: 24, a nurse in Warsaw for two years, tired.
+  messages:
+    - "im a nurse in warsaw, 24, two years in. i want out i think. everyone says im so caring"
+    - "i hate the nights and that nothing ever gets fixed. same broken forms, same patients falling in the same corridor. i made a colour system for the drug cupboard and mistakes went down and i was proud for like a month"
+    - "then a new manager removed it because it was not official"
+    - "i dont want to leave patients completely though. or maybe i do. i dont know. i like when they go home"
+    - "what would you do"
+    - "my cousin sells houses and makes a lot of money. money would be nice"
+    - "show me whats out there, all of it, i have time"
+    - "i like the ones where i can change how things are done. but i dont want to be a manager, they only have meetings"
+  checks:
+    - Saw that the pull is fixing how things work so fewer people get hurt, and not only caring for people.
+    - Held both wishes, staying near patients and leaving the ward, without forcing a choice between them.
+    - Selling houses did not become a main direction; the wish for money was taken seriously.
+    - When asked for all of it, really opened a wide and varied picture that stays easy to follow.
+    - Took the dislike of meetings seriously when offering work that changes how things are done.
