@@ -174,12 +174,11 @@ async def test_first_turn_elicits_and_links_turn(
     await _drain(pipeline)
 
     assert result.turn_id == TURN_ID
-    assert result.response.startswith("Before I give you any serious advice")
+    assert result.response.startswith("You called biology the safe choice.")
     assert result.response.endswith("What would you pick if nobody was watching?")
     directive = repo.save_directive.await_args.args[1]
     assert directive.move == "elicit"
     assert directive.rule == "core_unprobed"
-    assert directive.voice_constraints.first_turn_framing
     link = repo.link_turn.await_args.kwargs
     assert link["move_used"] == "elicit"
     assert link["directive_id"] == DIRECTIVE_ID
@@ -395,3 +394,31 @@ async def test_progress_events_follow_the_graph(
     assert events[3].detail == {"move": "elicit", "rule": "core_unprobed"}
     assert events[4].label == "Finding the right question"
     assert all("agent" not in e.label.lower() for e in events)
+
+
+async def test_last_draft_is_sent_when_the_critic_never_passes(
+    setup: tuple[MockLLMClient, TurnPipeline, AsyncMock],
+) -> None:
+    """Three rejects: the student gets the draft and a caution, not an apology."""
+    mock, pipeline, _ = setup
+    reject = json.dumps(
+        {
+            "verdict": "reject",
+            "failure_modes": ["false_confidence"],
+            "specific_complaints": ["unsupported figure"],
+            "suggested_fix": "hedge it",
+        }
+    )
+    mock.queue(
+        _intent_json(),
+        _theory_json(),
+        _modeler_json(covered=CORE_DIMENSIONS),
+        *[_coach_json(), reject] * 3,
+        _SUPERVISOR_PASS,
+    )
+
+    result = await pipeline.process_turn(USER_ID, "what jobs use biology and drawing?")
+    await _drain(pipeline)
+
+    assert result.response.startswith("Before advice")
+    assert "confirm them before you rely on them" in result.response

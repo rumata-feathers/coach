@@ -105,6 +105,7 @@ class DevilsAdvocate(Agent):
             coach_response_text=input_data.coach_output.response_text,
             coach_referenced_facts=input_data.coach_output.referenced_facts,
             user_facts=input_data.user_facts,
+            student_said=input_data.student_said,
             active_hypotheses=[
                 {
                     "id": str(h.hypothesis_id),

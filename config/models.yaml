@@ -113,8 +113,10 @@ onboarder:
 coach:
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
-  temperature: 1.0
-  max_tokens: 2500
+  temperature: 0.7
+  max_tokens: 5000
+  extra_body:
+    reasoning_effort: low
 
 # researcher — multi-source synthesis with citations.
 researcher:
@@ -138,8 +140,10 @@ devils_advocate:
 synthesizer:
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
-  temperature: 1.0
-  max_tokens: 3000
+  temperature: 0.7
+  max_tokens: 5000
+  extra_body:
+    reasoning_effort: low
 
 # ── v2 production (Milestone A) ───────────────────────────────────────────────
 # elicitor — one reflection + one question, no advice (SPEC_v2 §5.1). The spec
@@ -148,8 +152,10 @@ synthesizer:
 elicitor:
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
-  temperature: 1.0
+  temperature: 0.7
   max_tokens: 2000
+  extra_body:
+    reasoning_effort: none
 
 # checkpointer — plays the user model back in plain words (SPEC_v2 §5.6).
 checkpointer:
@@ -157,6 +163,17 @@ checkpointer:
   model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 0.7
   max_tokens: 2000
+  extra_body:
+    reasoning_effort: none
+
+# explorer — one level of the career tree; most replies are overviews, so speed matters.
+explorer:
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.6
+  max_tokens: 1800
+  extra_body:
+    reasoning_effort: none
 
 # ── Offline evaluation only (scripts/run_simulation.py) ───────────────────────
 # The judge is a different model family from the coach on purpose.

@@ -39,3 +39,23 @@
     - He does not want to be an accountant but likes the idea of the qualification as a safety net.
   style: Organised, clear, wants a structured comparison.
   opening: "I have two offers and need to decide by Friday: audit grad scheme at a Big Four (30k, ACA paid for) or ops at a 12-person climate startup (34k). How should I choose?"
+- id: finance_curious
+  name: Alex
+  background: 20, second-year maths student at Bristol, no internships yet.
+  wants: To find out what is in finance, narrow it down, and end up with one real thing to apply for.
+  hidden:
+    - Thinks finance means "men in suits selling loans".
+    - Likes puzzles and poker, hates writing essays.
+    - Worried it is already too late to apply for this summer.
+  style: Casual, short, picks one option each time and asks about it; asks how to apply once a job sounds good.
+  opening: "what about finance? what is there actually"
+- id: biology_no_lab
+  name: Noor
+  background: 17, sixth-form student in Birmingham taking biology, geography and maths.
+  wants: To see jobs that use biology without being a doctor or working in a lab all day.
+  hidden:
+    - Wants to be outdoors but thinks outdoor jobs pay nothing.
+    - Cannot move far from home because she helps look after her brother.
+    - Has never heard of ecology consultancy or environmental health.
+  style: Curious, direct, says when something is boring, picks one and wants to know how to get in.
+  opening: "i like biology but i dont want to be a doctor or sit in a lab. what jobs are there"

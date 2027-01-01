@@ -149,3 +149,15 @@ async def test_critic_retries_on_empty_response() -> None:
     assert len(mock.calls) == 2, "Expected exactly 2 LLM calls (original + retry)"
     assert isinstance(verdict, CriticVerdict)
     assert verdict.verdict == "pass"
+
+
+async def test_critic_sees_what_the_student_said() -> None:
+    """A detail the Profiler has not stored yet must not look invented."""
+    mock = MockLLMClient(
+        default_response='{"verdict": "pass", "failure_modes": [], "specific_complaints": []}'
+    )
+    critic = Critic(_make_factory(mock))
+    base = _critic_input()
+    await critic.run(base.model_copy(update={"student_said": ["I have mixed GCSEs"]}))
+
+    assert "I have mixed GCSEs" in mock.calls[0].messages[0].content

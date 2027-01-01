@@ -57,6 +57,13 @@ heard the strongest reasonable objection before making a decision.
 Facts the Coach directly cited: {{ coach_referenced_facts | join(", ") or "none" }}
 {% endif %}
 
+{% if student_said %}
+## What the student said (latest last)
+{% for message in student_said %}
+- "{{ message }}"
+{% endfor %}
+{% endif %}
+
 {% if active_hypotheses %}
 ## Active hypotheses about this user
 {% for hyp in active_hypotheses %}
@@ -107,7 +114,8 @@ categories. "The quant role could be eliminated by AI in 5 years" is a risk.
 
 ## Output
 
-Return ONLY a valid JSON object. No prose, no markdown fences, no think-blocks.
+Return ONLY a valid JSON object with exactly these keys. No prose, no markdown fences.
+{"counter_points": [{"point": "string", "reasoning": "string", "severity": "low|med|high", "source_type": "user_profile|research|general"}], "blind_spots": ["string"], "risks": [{"scenario": "string", "likelihood": "low|med|high", "impact": "low|med|high"}], "agrees_with_coach": false}
 
 Requirements:
 - If `agrees_with_coach` is `false`: include ≥ 2 counter_points.

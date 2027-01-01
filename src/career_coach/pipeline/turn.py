@@ -24,6 +24,9 @@ Flow routing:
   C  : researcher ∥ coach (fan-out) → devils_advocate → synthesizer
        ⇆ critic (loop, max 2) → supervisor → persist
   onboarding: onboarding → supervisor → persist
+  explore: explore → [explorer_research →] explorer [⇆ explorer_critic] → supervisor
+       → persist. Reached straight from the understander when the message asks
+       what exists in the job market, so overviews need three model calls.
   clarification: clarification_reply → END (skips full pipeline)
 """
 
@@ -47,6 +50,7 @@ from career_coach.agents.coach import Coach
 from career_coach.agents.critic import Critic
 from career_coach.agents.devils_advocate import DevilsAdvocate
 from career_coach.agents.elicitor import Elicitor
+from career_coach.agents.explorer import Explorer
 from career_coach.agents.orchestrator import Orchestrator
 from career_coach.agents.profiler import Profiler
 from career_coach.agents.researcher import Researcher
@@ -56,7 +60,12 @@ from career_coach.agents.synthesizer import Synthesizer
 from career_coach.agents.understander import Understander
 from career_coach.agents.user_modeler import UserModeler, UserModelerAudit
 from career_coach.cognition.context_slicing import Consumer, context_slice_for
-from career_coach.cognition.navigator import Navigator, NavigatorInput, fallback_directive
+from career_coach.cognition.navigator import (
+    MAX_QUESTION_TURNS,
+    Navigator,
+    NavigatorInput,
+    fallback_directive,
+)
 from career_coach.cognition.repo import CognitionRepo
 from career_coach.config import get_settings
 from career_coach.db import get_pool
@@ -92,6 +101,7 @@ from career_coach.models.cognition_io import (
     UserModelerInput,
 )
 from career_coach.models.directive import Directive, Mode
+from career_coach.models.explorer import LEVEL_RULES, ExplorerInput, ExplorerOutput
 from career_coach.models.intent import IntentPacket
 from career_coach.models.user_model import TurnSummary
 from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolicy
@@ -101,14 +111,29 @@ from career_coach.production.prechecks import run_prechecks
 logger = logging.getLogger("career_coach.pipeline.turn")
 
 _MAX_COACH_RETRIES = 3  # Flow B: 1 attempt + 2 retries
+_UNCHECKED_NOTE = (
+    "I couldn't check every figure and date here, so confirm them before you rely on them."
+)
 _MAX_SYNTH_RETRIES = 2  # Flow C Synthesizer loop: 1 attempt + 1 retry
 _ASKED_LOOKBACK = 40  # turns searched for questions already asked
 _FLOW_C_BUDGET_S = 25.0  # §7.2 latency budget
 
 # v2 move → flow. calibrated_partial and answer_grounded use the Coach (Flow B)
-# until A6 makes the Coach Directive-aware; landscape_map arrives in Milestone B.
-_FLOW_FOR_MOVE = {"deliberate": "C", "elicit": "elicit", "checkpoint": "checkpoint"}
-_PRODUCER_FOR_FLOW = {"C": "synthesizer", "elicit": "elicitor", "checkpoint": "checkpointer"}
+# until A6 makes the Coach Directive-aware.
+_FLOW_FOR_MOVE = {
+    "deliberate": "C",
+    "elicit": "elicit",
+    "checkpoint": "checkpoint",
+    "landscape_map": "explore",
+}
+_PRODUCER_FOR_FLOW = {
+    "C": "synthesizer",
+    "elicit": "elicitor",
+    "checkpoint": "checkpointer",
+    "explore": "explorer",
+}
+_MAX_EXPLORER_ATTEMPTS = 2  # researched levels: 1 attempt + 1 after a Critic reject
+_QUESTION_FLOWS = {"elicit", "clarification"}
 
 # Appended to response when Supervisor action is "warn".
 _SUPERVISOR_CAVEAT = (
@@ -161,6 +186,8 @@ class TurnState(TypedDict, total=False):
     user_view_id: UUID | None
     session_theory_id: UUID | None
     producer_out: ProducerOutput | None
+    explorer_attempt: int
+    critic_feedback_explorer: str | None
 
     # ---- orchestrator ----
     flow: str
@@ -210,11 +237,19 @@ class TurnResult:
     clarification_only: bool = False
     chart_specs: list[dict[str, Any]] = field(default_factory=list)
     citations: list[dict[str, Any]] = field(default_factory=list)
+    options: list[dict[str, Any]] = field(default_factory=list)
+    path: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
 # Pipeline
 # ---------------------------------------------------------------------------
+
+
+def _student_said(state: TurnState) -> list[str]:
+    """The student's own messages from the recent turns, latest last."""
+    earlier = [t.user_message for t in state.get("recent_turns", []) if t.user_message]
+    return [*earlier, state["user_message"]]
 
 
 class TurnPipeline:
@@ -243,6 +278,7 @@ class TurnPipeline:
         self._navigator = Navigator()
         self._elicitor = Elicitor(factory)
         self._checkpointer = Checkpointer(factory)
+        self._explorer = Explorer(factory)
         self._structured = StructuredFactsRepo()
         self._episodic = EpisodicRepo()
         self._semantic = SemanticRepo()
@@ -320,6 +356,8 @@ class TurnPipeline:
             "cognition_tokens": (0, 0),
             "new_contradictions": [],
             "producer_out": None,
+            "explorer_attempt": 0,
+            "critic_feedback_explorer": None,
         }
 
         token = set_sink(on_progress)
@@ -330,13 +368,26 @@ class TurnPipeline:
 
         session: Session = result_state["session"]
         synth_dict: dict[str, Any] = result_state.get("synth_output_dict") or {}
+        explored = result_state.get("producer_out")
+        is_map = isinstance(explored, ExplorerOutput)
+        directive: Directive | None = result_state.get("directive")
         return TurnResult(
             response=result_state.get("final_response", ""),
             turn_id=result_state.get("turn_id"),
             session_id=session.session_id,
             clarification_only=result_state.get("clarification_only", False),
             chart_specs=result_state.get("chart_specs_list") or [],
-            citations=synth_dict.get("citations") or [],
+            citations=(
+                [c.model_dump(mode="json") for c in explored.citations]
+                if isinstance(explored, ExplorerOutput)
+                else synth_dict.get("citations") or []
+            ),
+            options=(
+                [o.model_dump() for o in explored.options]
+                if isinstance(explored, ExplorerOutput)
+                else []
+            ),
+            path=directive.scope.topic_path if is_map and directive is not None else [],
         )
 
     # -------------------------------------------------------------------------
@@ -356,6 +407,10 @@ class TurnPipeline:
         g.add_node("navigator", tracked("navigator", self._node_navigator))
         g.add_node("elicitor", tracked("elicitor", self._node_elicitor))
         g.add_node("checkpointer", tracked("checkpointer", self._node_checkpointer))
+        g.add_node("explore", tracked("explore", self._node_explore))
+        g.add_node("explorer_research", tracked("researcher", self._node_explorer_research))
+        g.add_node("explorer", tracked("explorer", self._node_explorer))
+        g.add_node("explorer_critic", tracked("critic", self._node_explorer_critic))
         g.add_node("onboarding", tracked("onboarding", self._node_onboarding))
         g.add_node("researcher", tracked("researcher", self._node_researcher))
         g.add_node("coach", tracked("coach", self._node_coach))
@@ -394,6 +449,13 @@ class TurnPipeline:
         g.add_edge("onboarding", "supervisor")
         g.add_edge("elicitor", "supervisor")
         g.add_edge("checkpointer", "supervisor")
+
+        # Career-tree turns: overviews go straight to the Explorer; concrete jobs
+        # are researched first and pass the Critic afterwards.
+        g.add_edge("explore", "orchestrator_route")
+        g.add_edge("explorer_research", "explorer")
+        g.add_conditional_edges("explorer", self._route_explorer)
+        g.add_conditional_edges("explorer_critic", self._route_explorer_critic)
 
         # Researcher (Flow C only) always feeds into devils_advocate fan-in
         g.add_edge("researcher", "devils_advocate")
@@ -439,6 +501,9 @@ class TurnPipeline:
     async def _node_understander(self, state: TurnState) -> dict[str, Any]:
         """Step 3: Understander → IntentPacket."""
         session: Session = state["session"]
+        path: list[str] = next(
+            (t.topic_path for t in reversed(state.get("recent_turns", [])) if t.topic_path), []
+        )
         intent_packet = await self._understander.run(
             UnderstanderInput(
                 user_message=state["user_message"],
@@ -446,10 +511,18 @@ class TurnPipeline:
                 session_theory=session.session_theory,
                 recent_turns=state.get("recent_turns", []),
                 user_facts=state.get("user_facts", {}),
+                current_path=path,
             ),
             user_id=state["user_id"],
         )
-        return {"intent_packet": intent_packet}
+        # Cues in this message ("a 2:1 from Leeds") count now, before the Profiler
+        # stores them; stored facts win.
+        facts = dict(state.get("user_facts", {}))
+        if intent_packet.country and not {"country", "location"} & facts.keys():
+            facts["country"] = intent_packet.country
+        if intent_packet.life_stage:
+            facts["stage_now"] = intent_packet.life_stage
+        return {"intent_packet": intent_packet, "user_facts": facts}
 
     async def _node_clarification_reply(self, state: TurnState) -> dict[str, Any]:
         """Step 4 (short-circuit): Save clarification question, skip full pipeline."""
@@ -585,7 +658,6 @@ class TurnPipeline:
                 specific_ask=intent.specific_ask,
                 view=view,
                 mode=mode,
-                turn_index=turn_index,
             )
         else:
             directive = self._navigator.decide(
@@ -597,6 +669,7 @@ class TurnPipeline:
                     turn_index=turn_index,
                     turns_since_checkpoint=state.get("turns_since_checkpoint", 0),
                     session_mode=mode,
+                    question_turns=self._question_turns(state),
                 )
             )
         logger.info("Navigator: move=%s rule=%s", directive.move, directive.rule)
@@ -623,6 +696,125 @@ class TurnPipeline:
             "flow": flow,
             "is_flow_c": flow == "C",
         }
+
+    @staticmethod
+    def _question_turns(state: TurnState) -> int:
+        """How many of the recent replies were only a question."""
+        return sum(t.flow in _QUESTION_FLOWS for t in state.get("recent_turns", []))
+
+    async def _node_explore(self, state: TurnState) -> dict[str, Any]:
+        """Open one level of the career tree without running the cognition agents."""
+        intent: IntentPacket = state["intent_packet"]
+        session: Session = state["session"]
+        user_id = state["user_id"]
+        recent = state.get("recent_turns", [])
+        repo = self._cognition_repo
+        mode: Mode = "coach"
+        since = 0
+        try:
+            since, has_checkpoint = await repo.turns_since_checkpoint(session.session_id)
+            if has_checkpoint and since == 0:
+                await repo.record_checkpoint_response(user_id, state["user_message"])
+            mode = await repo.get_session_mode(session.session_id)
+        except Exception:
+            logger.exception("Could not load session state; exploring without it.")
+        directive = self._navigator.explore(
+            intent.topic_level,
+            intent.topic_path,
+            intent.specific_ask,
+            needs_facts=intent.needs_facts,
+            mode=mode,
+        )
+        logger.info("Navigator: move=%s rule=%s", directive.move, directive.rule)
+        emit("navigator", {"move": directive.move, "rule": directive.rule})
+        directive_id: UUID | None = None
+        try:
+            directive_id = await repo.save_directive(user_id, directive)
+            directive = directive.model_copy(update={"directive_id": directive_id})
+        except Exception:
+            logger.exception("Failed to persist the directive; continuing.")
+        return {
+            "turn_index": recent[-1].turn_index + 1 if recent else 0,
+            "session_mode": mode,
+            "turns_since_checkpoint": since,
+            "directive": directive,
+            "directive_id": directive_id,
+            "flow": "explore",
+        }
+
+    async def _node_explorer_research(self, state: TurnState) -> dict[str, Any]:
+        """Look up one concrete job or application before writing about it."""
+        directive = self._directive(state)
+        where = " > ".join(directive.scope.topic_path)
+        brief = await self._get_researcher().run(
+            ResearcherInput(
+                question=f"{where}: {directive.scope.primary_question}",
+                user_facts=state.get("user_facts", {}),
+                student_said=_student_said(state),
+                depth="focused",
+            ),
+            user_id=state["user_id"],
+        )
+        return {"research_brief": brief, "research_brief_id": brief.brief_id}
+
+    async def _node_explorer(self, state: TurnState) -> dict[str, Any]:
+        """``landscape_map``: write one level of the career tree."""
+        directive = self._directive(state)
+        level = directive.scope.topic_level
+        if level == "none":  # the Navigator never emits this; keep mypy and readers honest
+            raise RuntimeError("explorer reached without a topic level")
+        view = UserView(
+            facts=state.get("user_facts", {}), hypotheses=state.get("active_hypotheses", [])
+        )
+        known = context_slice_for(Consumer.EXPLORER, view)
+        out = await self._explorer.run(
+            ExplorerInput(
+                level=level,
+                path=directive.scope.topic_path,
+                user_message=state["user_message"],
+                specific_ask=directive.scope.primary_question,
+                user_facts=known.facts or {},
+                interests=[h.statement for h in known.hypotheses or []],
+                recent_turns=state.get("recent_turns", []),
+                research=state.get("research_brief"),
+                critic_feedback=state.get("critic_feedback_explorer"),
+            ),
+            user_id=state["user_id"],
+        )
+        return {
+            "final_response": out.response_text,
+            "producer_out": out,
+            "explorer_attempt": state.get("explorer_attempt", 0) + 1,
+        }
+
+    async def _node_explorer_critic(self, state: TurnState) -> dict[str, Any]:
+        """Check a researched reply against what was actually found."""
+        brief = state.get("research_brief")
+        verdict = await self._critic.run(
+            CriticInput(
+                coach_output=CoachOutput(response_text=state["final_response"]),
+                user_facts=state.get("user_facts", {}),
+                student_said=_student_said(state),
+                intent_packet=state["intent_packet"],
+                move="landscape_map",
+                has_research=bool(brief and brief.findings),
+                findings=brief.findings if brief else [],
+            ),
+            user_id=state["user_id"],
+        )
+        result: dict[str, Any] = {"critic_verdicts": [verdict.model_dump()]}
+        if verdict.verdict != "pass":
+            result["critic_feedback_explorer"] = "; ".join(
+                [*verdict.specific_complaints, verdict.suggested_fix or ""]
+            ).strip("; ")
+        return result
+
+    @staticmethod
+    def _directive(state: TurnState) -> Directive:
+        directive = state.get("directive")
+        if directive is None:
+            raise RuntimeError("producer reached without a Directive")
+        return directive
 
     async def _session_turns(self, session: Session) -> list[TurnSummary]:
         """This session's turns, further back than the prompts see; [] on failure."""
@@ -674,9 +866,7 @@ class TurnPipeline:
         return {"final_response": out.response_text, "producer_out": out}
 
     def _producer_input(self, state: TurnState, consumer: Consumer) -> ProducerInput:
-        directive: Directive | None = state.get("directive")
-        if directive is None:  # routing guarantees one; keep mypy and readers honest
-            raise RuntimeError("producer reached without a Directive")
+        directive = self._directive(state)
         view = state.get("user_view") or UserView(
             facts=state.get("user_facts", {}), hypotheses=state.get("active_hypotheses", [])
         )
@@ -710,6 +900,7 @@ class TurnPipeline:
         researcher_input = ResearcherInput(
             question=state["intent_packet"].specific_ask,
             user_facts=state.get("user_facts", {}),
+            student_said=_student_said(state),
             depth="deep",
         )
         research_brief = await self._get_researcher().run(
@@ -743,20 +934,25 @@ class TurnPipeline:
         return {"coach_out": coach_out, "coach_attempt": attempt + 1}
 
     async def _node_coach_escalation(self, state: TurnState) -> dict[str, Any]:
-        """Flow B: Coach retry limit reached — use escalation response."""
-        logger.warning("Coach retry limit reached; using escalation response.")
-        coach_out = await self._coach.run_escalation(
-            CoachInput(
-                intent_packet=state["intent_packet"],
-                user_facts=state.get("user_facts", {}),
-                active_hypotheses=state.get("active_hypotheses", []),
-                recent_turns=state.get("recent_turns", []),
-                critic_feedback=state.get("critic_feedback_ab"),
-                **self._coach_v2_fields(state),
-            ),
-            user_id=state["user_id"],
-        )
-        return {"coach_out": coach_out}
+        """Flow B retries exhausted: send the last draft, marked as unresolved.
+
+        Asking the student to start over helps nobody. If the open complaint is
+        an unsupported claim, the reply tells them to check it.
+        """
+        logger.warning("Coach retry limit reached; sending the last draft.")
+        draft: CoachOutput = state["coach_out"]
+        text = draft.response_text
+        modes = (state.get("critic_verdicts") or [{}])[-1].get("failure_modes", [])
+        if "false_confidence" in modes:
+            text = f"{text}\n\n{_UNCHECKED_NOTE}"
+        return {
+            "coach_out": draft.model_copy(
+                update={
+                    "response_text": text,
+                    "uncertainty_flags": [*draft.uncertainty_flags, "critic_unresolved"],
+                }
+            )
+        }
 
     def _coach_v2_fields(self, state: TurnState) -> dict[str, Any]:
         """Directive and Coach context slice for v2 turns; empty for v1 routing."""
@@ -768,6 +964,7 @@ class TurnPipeline:
         )
         return {
             "directive": directive,
+            "user_message": state["user_message"],
             "context": context_slice_for(Consumer.COACH, view, state.get("session_theory_v2")),
         }
 
@@ -780,6 +977,7 @@ class TurnPipeline:
         da_input = DevilsAdvocateInput(
             coach_output=state["coach_out"],
             user_facts=state.get("user_facts", {}),
+            student_said=_student_said(state),
             active_hypotheses=state.get("active_hypotheses", []),
             intent_packet=state["intent_packet"],
             research_brief=state.get("research_brief"),
@@ -804,6 +1002,7 @@ class TurnPipeline:
             da_output=state["da_out"],
             research_brief=state.get("research_brief"),
             user_facts=state.get("user_facts", {}),
+            student_said=_student_said(state),
             active_hypotheses=state.get("active_hypotheses", []),
             intent_packet=state["intent_packet"],
             critic_feedback=critic_feedback,
@@ -853,16 +1052,19 @@ class TurnPipeline:
                 synthesizer_output=state.get("synth_out"),
                 da_output=state.get("da_out"),
                 user_facts=state.get("user_facts", {}),
+                student_said=_student_said(state),
                 active_hypotheses=state.get("active_hypotheses", []),
                 intent_packet=state["intent_packet"],
                 is_flow_c=True,
                 has_research=has_research,
+                findings=research_brief.findings if research_brief else [],
                 move=directive.move if directive else None,
             )
         else:
             critic_input = CriticInput(
                 coach_output=state["coach_out"],
                 user_facts=state.get("user_facts", {}),
+                student_said=_student_said(state),
                 active_hypotheses=state.get("active_hypotheses", []),
                 intent_packet=state["intent_packet"],
                 move=directive.move if directive else None,
@@ -1093,7 +1295,15 @@ class TurnPipeline:
 
     def _route_understander(self, state: TurnState) -> str:
         intent: IntentPacket | None = state.get("intent_packet")
-        if intent and intent.needs_clarification and intent.clarification_question:
+        if self._cognition_enabled and intent and intent.topic_level != "none":
+            return "explore"
+        asked_enough = self._question_turns(state) >= MAX_QUESTION_TURNS
+        if (
+            intent
+            and intent.needs_clarification
+            and intent.clarification_question
+            and not asked_enough
+        ):
             logger.debug("Understander requested clarification.")
             return "clarification_reply"
         return "cognition" if self._cognition_enabled else "orchestrator"
@@ -1107,11 +1317,29 @@ class TurnPipeline:
             return "elicitor"
         if flow == "checkpoint":
             return "checkpointer"
+        if flow == "explore":
+            return "explorer_research" if self._is_researched(state) else "explorer"
         if flow == "C":
             # Parallel fan-out: researcher and coach run simultaneously.
             # Fan-in at devils_advocate (waits for both edges).
             return ["researcher", "coach"]
         return "coach"  # Flow A or B
+
+    def _is_researched(self, state: TurnState) -> bool:
+        scope = self._directive(state).scope
+        return scope.topic_level != "none" and (
+            scope.needs_facts or LEVEL_RULES[scope.topic_level].researched
+        )
+
+    def _route_explorer(self, state: TurnState) -> str:
+        return "explorer_critic" if self._is_researched(state) else "supervisor"
+
+    def _route_explorer_critic(self, state: TurnState) -> str:
+        verdicts = state.get("critic_verdicts", [])
+        passed = not verdicts or verdicts[-1].get("verdict") == "pass"
+        if passed or state.get("explorer_attempt", 0) >= _MAX_EXPLORER_ATTEMPTS:
+            return "supervisor"
+        return "explorer"
 
     def _route_coach(self, state: TurnState) -> str:
         flow = state.get("flow", "B")

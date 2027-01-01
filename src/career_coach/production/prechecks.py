@@ -11,7 +11,14 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 PrecheckName = Literal[
-    "multiple_questions", "premature_advice", "committee_voice", "process_narration"
+    "multiple_questions",
+    "premature_advice",
+    "committee_voice",
+    "process_narration",
+    "too_long",
+    "too_few_options",
+    "uncited_fact",
+    "repeated_question",
 ]
 
 _ADVICE = re.compile(
@@ -46,6 +53,7 @@ _COMMITTEE = re.compile(
 _PROCESS = re.compile(
     r"(?:\bI(?:\s+(?:did|have|also|just)|['\u2019]ve)?\s+(?:stress|pressure)[\s-]?test(?:ed)?\b"
     r"|\byour\s+(?:user\s+)?profile\s+(?:flags|says|shows|suggests|indicates)\b"
+    r"|\b(?:not|nothing)\s+in\s+my\s+(?:sources|findings|notes)\b"
     r"|\bno\s+(?:live\s+)?research\s+(?:came\s+back|was\s+(?:returned|available|retrieved))\b)",
     re.IGNORECASE,
 )

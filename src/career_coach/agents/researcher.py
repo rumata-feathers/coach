@@ -56,6 +56,7 @@ _RETRY_PROMPT = (
 # for Qwen3-235B, leaving a small margin.
 _DEPTH_CONFIG: dict[str, tuple[int, int, int, float]] = {
     "shallow": (3, 2, 1, 8.0),
+    "focused": (4, 4, 1, 24.0),
     "deep": (8, 5, 999, 28.0),
 }
 
@@ -179,6 +180,7 @@ class Researcher(Agent):
             "researcher_planner.j2",
             question=input_data.question,
             user_facts=input_data.user_facts,
+            student_said=input_data.student_said,
             depth=input_data.depth,
             available_tags=all_tags,
             current_date=str(date.today()),
@@ -256,6 +258,7 @@ class Researcher(Agent):
             "researcher.j2",
             question=input_data.question,
             user_facts=input_data.user_facts,
+            student_said=input_data.student_said,
             depth=input_data.depth,
             web_results=web_results,
             kb_careers=kb_careers,
@@ -395,6 +398,10 @@ def _parse_brief(raw: str, question: str) -> ResearchBrief:
     # would invalidate the entire response.  Log the loss so it's visible.
     findings = data.get("findings")
     if isinstance(findings, list):
+        for f in findings:
+            # The model sometimes renames the sentence; the content is fine.
+            if isinstance(f, dict) and "claim" not in f:
+                f["claim"] = f.get("text") or f.get("finding") or ""
         good = [f for f in findings if isinstance(f, dict) and f.get("citations")]
         dropped = len(findings) - len(good)
         if dropped:

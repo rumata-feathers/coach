@@ -190,6 +190,9 @@ def summarise(
         "retries": sum(u.retries for u in coach),
         "latency_p50_s": round(percentile(latencies, 0.5), 1),
         "latency_max_s": round(max(latencies, default=0.0), 1),
+        "words_p50": percentile(
+            [float(len(e.coach.split())) for e in exchanges if e.error is None], 0.5
+        ),
     }
     for name in SCORE_NAMES:
         # Average within a conversation first so each persona weighs the same.

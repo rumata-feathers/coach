@@ -1,0 +1,6 @@
+{# Explorer fallback when the model fails twice. User-facing, deterministic. #}
+{% if place %}
+I couldn't put together a good overview of {{ place }} just now. Ask me again, or name the part of it you're most curious about.
+{% else %}
+I couldn't put together a good overview just now. Ask me again, or name one area you're curious about, like design, health, law or tech.
+{% endif %}

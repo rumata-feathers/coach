@@ -1,0 +1,43 @@
+{% from "_turns.j2" import render_turns %}
+Today's date: {{ current_date }}
+Place on the tree: {{ path | join(" > ") if path else "the whole job market" }}
+They want: {{ specific_ask }}
+{% if facts %}
+
+Known about the student:
+{{ facts | tojson(indent=2) }}
+{% endif %}
+{% if interests %}
+
+Our guesses about the student (use to order options; never state them as fact):
+{% for i in interests %}
+- {{ i }}
+{% endfor %}
+{% endif %}
+
+Recent conversation (oldest to newest):
+{{ render_turns(recent_turns) }}
+
+Latest student message:
+{{ user_message }}
+{% if researched %}
+
+Findings:
+{% if findings %}
+{% for f in findings %}
+- {{ f.claim }} {% for n in f.sources %}[{{ n }}]{% endfor %}{% if f.confidence < 0.5 %} (weak evidence){% endif %}
+
+{% endfor %}
+{% else %}
+None. Give only what is stable and general, with no figures or dates, and say
+in one short sentence that they should check current dates on the employer's or
+course's own page.
+{% endif %}
+{% endif %}
+{% if feedback %}
+
+Your previous draft failed these checks. Fix them:
+{{ feedback }}
+{% endif %}
+
+JSON only.

@@ -53,6 +53,8 @@ class TurnSummary(BaseModel):
     user_message: str | None = None
     assistant_message: str | None = None
     intent: str | None = None
+    topic_path: list[str] = Field(default_factory=list)
+    flow: str | None = None
     created_at: datetime | None = None
 
 

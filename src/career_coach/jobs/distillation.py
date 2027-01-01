@@ -282,7 +282,9 @@ def _parse_response(raw: str) -> dict[str, Any]:
     if text.startswith("```"):
         lines = text.splitlines()
         text = "\n".join(line for line in lines if not line.startswith("```"))
-    return json.loads(text)  # type: ignore[no-any-return]
+    # Keep the first object; the model sometimes adds a second one or a comment.
+    result: dict[str, Any] = json.JSONDecoder().raw_decode(text[max(text.find("{"), 0) :])[0]
+    return result
 
 
 # ---- CLI entry point -------------------------------------------------------

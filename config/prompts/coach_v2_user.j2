@@ -54,7 +54,10 @@ Times the student corrected us (do not repeat these mistakes):
 Recent conversation (oldest → newest):
 {{ render_turns(recent_turns) }}
 
-Latest message, as understood:
+Latest student message:
+{{ user_message }}
+
+Our reading of it:
 - intent: {{ intent.turn_intent }}
 - specific ask: {{ intent.specific_ask }}
 - emotional tenor: {{ intent.emotional_tenor }}

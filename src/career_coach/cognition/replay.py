@@ -156,7 +156,6 @@ class CognitionReplayer:
                     specific_ask=intent.specific_ask,
                     view=view,
                     mode=mode,
-                    turn_index=turn.turn_index,
                 )
             else:
                 directive = self._navigator.decide(

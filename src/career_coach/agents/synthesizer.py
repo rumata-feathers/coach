@@ -140,6 +140,7 @@ class Synthesizer(Agent):
             research_findings=research_findings,
             research_caveats=research_caveats,
             user_facts=input_data.user_facts,
+            student_said=input_data.student_said,
             active_hypotheses=[
                 {"id": str(h.hypothesis_id), "statement": h.statement, "confidence": h.confidence}
                 for h in input_data.active_hypotheses

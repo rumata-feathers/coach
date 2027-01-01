@@ -194,7 +194,7 @@ class EpisodicRepo:
             rows = await conn.fetch(
                 """
                 SELECT turn_id, turn_index, user_message, assistant_message,
-                       intent_packet, created_at
+                       intent_packet, flow_used, created_at
                 FROM turns
                 WHERE session_id = $1
                 ORDER BY turn_index DESC
@@ -212,6 +212,8 @@ class EpisodicRepo:
                 intent=(row["intent_packet"] or {}).get("turn_intent")
                 if row["intent_packet"]
                 else None,
+                topic_path=(row["intent_packet"] or {}).get("topic_path") or [],
+                flow=row["flow_used"],
                 created_at=row["created_at"],
             )
             for row in rows

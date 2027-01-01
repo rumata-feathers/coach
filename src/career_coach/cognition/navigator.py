@@ -24,6 +24,14 @@ priority order:
    spec's ``landscape_map`` branch waits for Milestone B.
 7. ``answer_grounded`` for everything else, breadth-first.
 
+Two rules added with the career-tree Explorer (docs/explorer.md):
+
+* A message that asks what exists in the job market skips 1-7 and becomes
+  ``landscape_map`` (:meth:`Navigator.explore`), at the level the
+  Understander read.
+* Rules 3 and 4 stop once two of the last five replies were questions. An
+  ``explore`` turn then gets the map instead, and other turns get an answer.
+
 When cognition itself fails, :func:`fallback_directive` returns an
 ``elicit`` Directive: asking is the safe move, a confident answer is not.
 """
@@ -47,12 +55,13 @@ from career_coach.models.directive import (
     Mode,
     VoiceConstraints,
 )
-from career_coach.models.intent import IntentPacket
+from career_coach.models.intent import IntentPacket, TopicLevel
 
 CHECKPOINT_EVERY_TURNS = 10
 CHECKPOINT_MIN_GAP = 5
 CONFUSION_MIN_TURN = 3
 DELIBERATE_MIN_FACTS = 5
+MAX_QUESTION_TURNS = 2
 
 TargetLength = Literal["short", "medium", "long"]
 
@@ -67,6 +76,9 @@ class NavigatorInput(BaseModel):
     turn_index: int = Field(default=0, ge=0)
     turns_since_checkpoint: int = Field(default=0, ge=0)
     session_mode: Mode = "coach"
+    question_turns: int = Field(
+        default=0, ge=0, description="Recent replies that were only a question."
+    )
 
 
 class Navigator:
@@ -78,7 +90,6 @@ class Navigator:
         view = data.user_view
         mode = data.session_mode
         ask = data.intent.specific_ask
-        first_turn = data.turn_index == 0
 
         # Rule 1: checkpoint.
         gap_ok = data.turns_since_checkpoint >= CHECKPOINT_MIN_GAP
@@ -129,9 +140,13 @@ class Navigator:
                 rule="explicit_research" if research else "explicit_request",
             )
 
+        asked_enough = data.question_turns >= MAX_QUESTION_TURNS
+        if asked_enough and data.intent.turn_intent == "explore":
+            return self.explore("market", [], ask, mode=mode, rule="asked_enough")
+
         # Rule 3: a reactive re-examination card.
         cards = view.reactive_cards()
-        if cards:
+        if cards and not asked_enough:
             card = cards[0]
             return Directive(
                 mode=mode,
@@ -141,7 +156,7 @@ class Navigator:
                     dimension_to_probe=card.dimension,
                     card_id=card.card_id,
                 ),
-                voice_constraints=self._elicit_voice(first_turn),
+                voice_constraints=self._elicit_voice(),
                 open_questions_to_carry=[card.question],
                 rationale="A contradiction in the user model needs resolving first.",
                 confidence=0.85,
@@ -151,14 +166,14 @@ class Navigator:
         # Rule 4: too much of the core is unprobed.
         unprobed_core = view.completeness.not_probed(CORE_DIMENSIONS)
         threshold = 3 if mode == "researcher" else 2
-        if len(unprobed_core) >= threshold:
+        if len(unprobed_core) >= threshold and not asked_enough:
             dim = unprobed_core[0]
             question = self._question_for(view, dim)
             return Directive(
                 mode=mode,
                 move="elicit",
                 scope=DirectiveScope(primary_question=ask, dimension_to_probe=dim),
-                voice_constraints=self._elicit_voice(first_turn),
+                voice_constraints=self._elicit_voice(),
                 open_questions_to_carry=[question] if question else [],
                 rationale=(f"{len(unprobed_core)} core dimensions unprobed; probing {dim} first."),
                 confidence=0.8,
@@ -187,8 +202,10 @@ class Navigator:
                 rationale="Decision asked before we understand enough; answer partially.",
             )
 
-        # Rule 7: default grounded answer, carrying one open question in Coach mode.
-        carry = [q.question for q in view.top_questions(1)] if mode == "coach" else []
+        # Rule 7: default grounded answer, carrying one open question in Coach
+        # mode until we have asked enough.
+        may_ask = mode == "coach" and not asked_enough
+        carry = [q.question for q in view.top_questions(1)] if may_ask else []
         quick = data.intent.budget_hint == "quick"
         return Directive(
             mode=mode,
@@ -206,12 +223,43 @@ class Navigator:
             rule="quick_answer" if quick else "default_answer",
         )
 
+    def explore(
+        self,
+        level: TopicLevel,
+        path: list[str],
+        ask: str,
+        *,
+        needs_facts: bool = False,
+        mode: Mode = "coach",
+        rule: str | None = None,
+    ) -> Directive:
+        """Open one level of the career tree. Needs no cognition state."""
+        deep = level in ("role", "apply")
+        return Directive(
+            mode=mode,
+            move="landscape_map",
+            scope=DirectiveScope(
+                primary_question=ask,
+                landscape_required=True,
+                topic_level=level,
+                topic_path=path,
+                needs_facts=needs_facts,
+            ),
+            voice_constraints=VoiceConstraints(
+                target_length="medium" if deep else "short", breadth_first=not deep
+            ),
+            rationale=f"The student asked what exists at {level} level; show that level only.",
+            confidence=0.85,
+            rule=rule or f"explore_{level}",
+        )
+
     # ------------------------------------------------------------------ helpers
 
     def _partial(self, data: NavigatorInput, *, rule: str, rationale: str) -> Directive:
         view = data.user_view
         gaps = view.completeness.not_probed()
-        carry = [q.question for q in view.top_questions(1)]
+        asked_enough = data.question_turns >= MAX_QUESTION_TURNS
+        carry = [] if asked_enough else [q.question for q in view.top_questions(1)]
         return Directive(
             mode=data.session_mode,
             move="calibrated_partial",
@@ -231,13 +279,12 @@ class Navigator:
         )
 
     @staticmethod
-    def _elicit_voice(first_turn: bool) -> VoiceConstraints:
+    def _elicit_voice() -> VoiceConstraints:
         return VoiceConstraints(
             target_length="short",
             breadth_first=False,
             ban_advice_verbs=True,
             must_carry_questions=1,
-            first_turn_framing=first_turn,
         )
 
     @staticmethod
@@ -260,7 +307,6 @@ def fallback_directive(
     specific_ask: str,
     view: UserView | None = None,
     mode: Mode = "coach",
-    turn_index: int = 0,
 ) -> Directive:
     """The safe Directive used when any cognition step fails: ``elicit``."""
     gaps = view.completeness.not_probed() if view is not None else list(DIMENSION_PRIORITY)
@@ -271,7 +317,7 @@ def fallback_directive(
             primary_question=specific_ask,
             dimension_to_probe=gaps[0] if gaps else None,
         ),
-        voice_constraints=Navigator._elicit_voice(turn_index == 0),
+        voice_constraints=Navigator._elicit_voice(),
         rationale="Cognition failed; asking is the safe move.",
         confidence=0.3,
         rule="fallback",

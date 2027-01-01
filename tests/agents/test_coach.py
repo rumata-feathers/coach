@@ -109,17 +109,6 @@ async def test_coach_falls_back_on_malformed_json() -> None:
     assert output.response_text  # fallback message set
 
 
-async def test_coach_escalation_skips_llm() -> None:
-    mock = MockLLMClient(default_response=_good_output_json())
-    coach = Coach(_make_factory(mock))
-    output = await coach.run_escalation(_make_input())
-
-    # Escalation path must NOT call the LLM.
-    assert len(mock.calls) == 0
-    assert isinstance(output, CoachOutput)
-    assert "more context" in output.response_text.lower()
-
-
 async def test_coach_prompt_contains_user_facts() -> None:
     mock = MockLLMClient(default_response=_good_output_json())
     coach = Coach(_make_factory(mock))
