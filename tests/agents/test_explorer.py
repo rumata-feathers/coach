@@ -43,8 +43,9 @@ def _input(level: ExploreLevel = "field", **kw: Any) -> ExplorerInput:
     )
 
 
-def _draft(n: int = 4, line: str = "What you do.", **kw: Any) -> str:
-    options = [{"name": f"Branch {i}", "line": line} for i in range(n)]
+def _draft(n: int = 5, line: str = "What you do.", **kw: Any) -> str:
+    kinds = ["own", "rare", *["usual"] * n]
+    options = [{"name": f"Branch {i}", "line": line, "kind": kinds[i]} for i in range(n)]
     return json.dumps({"lead": "Finance is wide.", "options": options, "question": "", **kw})
 
 
@@ -53,7 +54,14 @@ def test_no_draft_can_exceed_its_level(level: ExploreLevel) -> None:
     wordy = ExplorerDraft(
         lead="One short sentence. " * 60,
         points=[{"label": f"P{i}", "text": "word " * 30} for i in range(9)],  # type: ignore[misc]
-        options=[ExploreOption(name=f"O{i}", line="Short. " + "long " * 40) for i in range(12)],
+        options=[
+            ExploreOption(
+                name=f"O{i}",
+                line="Short. " + "long " * 40,
+                kind="own" if i == 10 else "rare" if i == 11 else "usual",
+            )
+            for i in range(12)
+        ],
     )
     data = _input(level)
     fitted = fit_to_level(wordy, data)
@@ -65,7 +73,7 @@ async def test_short_draft_passes_first_time(mock_llm: MockLLMClient, factory: L
     mock_llm.queue(_draft())
     out = await Explorer(factory).run(_input())
     assert out.retry_count == 0
-    assert len(out.options) == 4
+    assert len(out.options) == 5
 
 
 async def test_too_few_options_is_sent_back(mock_llm: MockLLMClient, factory: LLMFactory) -> None:
@@ -74,6 +82,23 @@ async def test_too_few_options_is_sent_back(mock_llm: MockLLMClient, factory: LL
     assert out.retry_count == 1
     assert "too_few_options" in mock_llm.calls[1].messages[1].content
     assert len(out.options) == 5
+
+
+async def test_a_list_without_own_or_rare_work_is_sent_back(
+    mock_llm: MockLLMClient, factory: LLMFactory
+) -> None:
+    plain = json.dumps(
+        {"lead": "Wide.", "options": [{"name": f"B{i}", "line": "x"} for i in range(5)]}
+    )
+    mock_llm.queue(plain, _draft())
+    out = await Explorer(factory).run(_input())
+    sent = mock_llm.calls[1].messages[1].content
+    assert "missing_own" in sent and "missing_rare" in sent
+    assert {"own", "rare"} <= {o.kind for o in out.options}
+
+
+def test_an_unknown_kind_does_not_fail_the_reply() -> None:
+    assert ExploreOption.model_validate({"name": "A", "kind": "startup"}).kind == "usual"
 
 
 async def test_repeated_question_is_dropped(mock_llm: MockLLMClient, factory: LLMFactory) -> None:

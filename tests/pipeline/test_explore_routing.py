@@ -31,12 +31,29 @@ _FIELD = json.dumps(
     {
         "lead": "Finance is about moving and pricing money.",
         "options": [
-            {"name": n, "line": "What you do there."}
-            for n in ("Trading", "Banking", "Insurance", "Audit")
+            {"name": n, "line": "What you do there.", "kind": k}
+            for n, k in (
+                ("Trading", "usual"),
+                ("Banking", "usual"),
+                ("Insurance", "usual"),
+                ("Your own bookkeeping firm", "own"),
+                ("Loss adjusting", "rare"),
+            )
         ],
         "question": "Which sounds closest?",
     }
 )
+_MEET = json.dumps(
+    {
+        "lead": "Finance is wide, and what fits depends on where you are.",
+        "options": [
+            {"name": n, "line": "Right now."}
+            for n in ("At school", "At university", "Working", "Between things")
+        ],
+        "question": "Where are you now?",
+    }
+)
+_STAGE = {"life_stage": "second year at university"}
 _APPLY = json.dumps(
     {
         "lead": "It is open until 1 February 2027 [1].",
@@ -74,13 +91,18 @@ def _researcher(pipeline: TurnPipeline) -> AsyncMock:
 async def test_overview_skips_cognition_and_research(setup: Setup) -> None:
     mock, pipeline, repo = setup
     researcher = _researcher(pipeline)
-    mock.queue(_intent_json(topic_level="field", topic_path=["Finance"]), _FIELD, _SUPERVISOR_PASS)
+    mock.queue(
+        _intent_json(topic_level="field", topic_path=["Finance"], **_STAGE),
+        _FIELD,
+        _SUPERVISOR_PASS,
+    )
     events: list[ProgressEvent] = []
     result = await pipeline.process_turn(USER_ID, "what about finance?", on_progress=events.append)
     await _drain(pipeline)
 
     assert result.path == ["Finance"]
-    assert [o["name"] for o in result.options] == ["Trading", "Banking", "Insurance", "Audit"]
+    assert [o["name"] for o in result.options][:2] == ["Trading", "Banking"]
+    assert result.more
     assert "- **Trading:** What you do there." in result.response
     assert result.citations == []
     researcher.run.assert_not_awaited()
@@ -89,6 +111,36 @@ async def test_overview_skips_cognition_and_research(setup: Setup) -> None:
     directive = repo.save_directive.await_args.args[1]
     assert (directive.move, directive.rule) == ("landscape_map", "explore_field")
     assert repo.link_turn.await_args.kwargs["producer_used"] == "explorer"
+
+
+async def test_a_stranger_is_asked_who_they_are_before_any_list(setup: Setup) -> None:
+    mock, pipeline, _ = setup
+    mock.queue(
+        _intent_json(topic_level="field", topic_path=["Finance"], country="Israel"),
+        _MEET,
+        _SUPERVISOR_PASS,
+    )
+    result = await pipeline.process_turn(USER_ID, "What is there in finance?")
+    await _drain(pipeline)
+    assert next(o["name"] for o in result.options) == "At school"
+    assert result.path == ["Finance"]
+    assert not result.more
+    saved = pipeline._episodic.save_turn.await_args.kwargs  # type: ignore[attr-defined]
+    assert saved["flow_used"] == "meet"
+
+
+async def test_the_answer_to_who_they_are_leads_back_to_the_list(setup: Setup) -> None:
+    mock, pipeline, _ = setup
+    pipeline._episodic.get_recent.return_value = [  # type: ignore[attr-defined]
+        TurnSummary(
+            turn_id=uuid4(), turn_index=0, user_message="x", topic_path=["Finance"], flow="meet"
+        )
+    ]
+    mock.queue(_intent_json(topic_level="field", topic_path=["Finance"]), _FIELD, _SUPERVISOR_PASS)
+    result = await pipeline.process_turn(USER_ID, "At school")
+    await _drain(pipeline)
+    assert "go back to what they had asked for" in mock.calls[0].messages[0].content
+    assert result.options[0]["name"] == "Trading"
 
 
 async def test_asking_for_pay_looks_it_up_even_in_an_overview(setup: Setup) -> None:

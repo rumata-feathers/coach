@@ -20,12 +20,12 @@ from career_coach.models.agent_io import Citation, ResearchBrief
 from career_coach.models.cognition import OpenQuestion, UserView
 from career_coach.models.explorer import (
     LEVEL_RULES,
-    ExploreOption,
     ExplorerDraft,
     ExplorerInput,
     ExplorerOutput,
+    OptionKind,
 )
-from career_coach.production.prechecks import PrecheckResult, run_prechecks
+from career_coach.production.prechecks import PrecheckName, PrecheckResult, run_prechecks
 
 logger = logging.getLogger("career_coach.agents.explorer")
 
@@ -37,6 +37,10 @@ _HARD_FACT = re.compile(
     r"September|October|November|December)\b",
     re.IGNORECASE,
 )
+_WIDE_KINDS: dict[OptionKind, tuple[PrecheckName, str]] = {
+    "own": ("missing_own", "working for yourself"),
+    "rare": ("missing_rare", "a job few people hear about"),
+}
 _FACTS_EXTRA_WORDS = 50  # an overview that also answers "what does it pay?"
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
@@ -66,7 +70,7 @@ class Explorer(Agent):
         out.response_text = text
         out.citations = citations
         out.options = [
-            ExploreOption(name=o.name, line=_MARKER.sub("", o.line)) for o in fitted.options
+            o.model_copy(update={"line": _MARKER.sub("", o.line)}) for o in fitted.options
         ]
         out.precheck_failures = list(check.failures)
         return out
@@ -133,6 +137,14 @@ class Explorer(Agent):
                 f"too_few_options: {len(draft.options)} given; give {rule.min_options} "
                 f"to {rule.max_options}."
             )
+        kinds = {o.kind for o in draft.options}
+        for kind, (failure, name) in _WIDE_KINDS.items() if rule.wide else ():
+            if kind not in kinds:
+                result.failures.append(failure)
+                result.details.append(
+                    f'{failure}: no option has kind "{kind}" ({name}). Add a concrete '
+                    "one that fits this place and this student, unless they ruled it out."
+                )
         if draft.question and was_asked(draft.question, data):
             result.failures.append("repeated_question")
             result.details.append(
@@ -179,9 +191,13 @@ def render(draft: ExplorerDraft, data: ExplorerInput) -> str:
 def fit_to_level(draft: ExplorerDraft, data: ExplorerInput) -> ExplorerDraft:
     """Force a draft inside its level's limits without cutting a sentence in half."""
     rule = LEVEL_RULES[data.level]
+    kept = [o for o in draft.options if o.kind != "usual"][: rule.max_options]
+    spare = rule.max_options - len(kept)
+    kept += [o for o in draft.options if o.kind == "usual"][:spare]
+    kept.sort(key=draft.options.index)
     fitted = draft.model_copy(
         update={
-            "options": list(draft.options[: rule.max_options]),
+            "options": kept,
             "points": list(draft.points[: rule.max_points]),
         }
     )
@@ -201,7 +217,9 @@ def fit_to_level(draft: ExplorerDraft, data: ExplorerInput) -> ExplorerDraft:
     while too_long() and len(fitted.points) > 1:
         fitted.points.pop()
     while too_long() and not rule.researched and len(fitted.options) > rule.min_options:
-        fitted.options.pop()
+        # Keep the two kinds students rarely hear about; drop the last usual one.
+        usual = [i for i, o in enumerate(fitted.options) if o.kind == "usual"]
+        fitted.options.pop(usual[-1] if usual else -1)
     return fitted
 
 

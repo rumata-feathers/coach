@@ -19,6 +19,8 @@ PrecheckName = Literal[
     "too_few_options",
     "uncited_fact",
     "repeated_question",
+    "missing_own",
+    "missing_rare",
 ]
 
 _ADVICE = re.compile(

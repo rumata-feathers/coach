@@ -282,7 +282,7 @@ async function send(raw, { again = false } = {}) {
       sessionId = data.session_id;
       store.set('sessionStorage', 'cc_session', sessionId);
     }
-    const reply = { role: 'coach', text: data.response, path: data.path || [], options: data.options || [],
+    const reply = { role: 'coach', text: data.response, path: data.path || [], options: data.options || [], more: !!data.more,
       citations: data.citations || [], charts: data.chart_specs || [] };
     log.push(reply);
     store.set('sessionStorage', 'cc_log', JSON.stringify(log));
@@ -381,7 +381,7 @@ function inline(text, citations) {
   });
 }
 
-function show(role, text, { options = [], citations = [], charts = [] } = {}) {
+function show(role, text, { options = [], citations = [], charts = [], more = false } = {}) {
   const wrap = el('div', { className: 'msg ' + role });
   messagesEl.append(wrap);
   if (role === 'user') { wrap.textContent = text; return wrap; }
@@ -413,6 +413,11 @@ function show(role, text, { options = [], citations = [], charts = [] } = {}) {
       b.addEventListener('click', () => send(o.name));
       return b;
     })));
+  }
+  if (more) {
+    const b = el('button', { textContent: 'Show me different ones' });
+    b.addEventListener('click', () => send('Show me different ones'));
+    wrap.append(el('div', { className: 'next' }, b));
   }
   charts.forEach(spec => { const c = renderChart(spec, citations); if (c) wrap.append(c); });
   if (citations.length) {

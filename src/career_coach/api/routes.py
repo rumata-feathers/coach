@@ -94,6 +94,7 @@ class ChatResponse(BaseModel):
     path: list[str] = Field(
         default_factory=list, description="Where this reply sits on the career tree."
     )
+    more: bool = Field(default=False, description="The student can ask for different options.")
 
 
 class DistillRequest(BaseModel):
@@ -230,6 +231,7 @@ async def turn_event_stream(
         citations=result.citations,
         options=result.options,
         path=result.path,
+        more=result.more,
     )
     yield f"data: {resp.model_dump_json()}\n\n"
     if after is not None:

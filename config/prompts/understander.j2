@@ -87,6 +87,7 @@ Definitions:
   back up. "Where do I start?" about a job is apply. Telling you about
   themselves in reply to a list, without asking to open something, is none. If unsure between none and another level, ask: would a list of what
   exists answer this message? If not, use none.
+  "Show me different ones" keeps the level and the path exactly as they are.
 - needs_facts: true when they ask about pay, dates, deadlines, openings,
   requirements or numbers, or complain that you have not given them. Stays true
   for the next lists once they have asked what jobs pay or said pay matters.
@@ -115,6 +116,13 @@ No facts known about this user yet.
 
 {% if current_path %}
 Place on the career tree so far: {{ current_path | join(" > ") }}
+{% endif %}
+
+{% if recent_turns and recent_turns[-1].flow == "meet" %}
+They asked what exists and the coach first asked where they are right now. If
+the new message answers that, go back to what they had asked for: use the level
+and topic_path of their earlier message (market with [] when it named no area),
+not none, and put the answer in life_stage.
 {% endif %}
 
 {% if recent_turns %}
