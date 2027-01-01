@@ -67,7 +67,7 @@ class AtlasRepo:
                 WHERE turn_id = $1
                 """,
                 await conn.fetchval(_NEWEST, user_id, FLOW),
-                {"map": drawn.model_dump(), "whisper": whisper},
+                {"map": _packed(drawn), "whisper": whisper},
             )
         return drawn
 
@@ -95,12 +95,21 @@ class AtlasRepo:
         ]
 
 
+def _packed(drawn: CareerMap) -> dict[str, Any]:
+    """Pairs instead of objects: jsonb forgets the order of keys, and ours is oldest first."""
+    data = drawn.model_dump()
+    return {**data, **{k: list(data[k].items()) for k in ("reasons", "branches")}}
+
+
 def _saved(row: Any) -> SavedAtlas:
     if row is None:
         return SavedAtlas()
     packet = row["intent_packet"] or {}
+    data = packet.get("map") or {}
     return SavedAtlas(
-        map=CareerMap.model_validate(packet.get("map") or {}),
+        map=CareerMap.model_validate(
+            {**data, **{k: dict(data.get(k) or []) for k in ("reasons", "branches")}}
+        ),
         added=packet.get("added") or [],
         whisper=packet.get("whisper") or "",
         session_id=row["session_id"],
