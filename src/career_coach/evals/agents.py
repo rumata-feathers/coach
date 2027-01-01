@@ -11,7 +11,14 @@ from __future__ import annotations
 from uuid import UUID
 
 from career_coach.agents.base import Agent
-from career_coach.evals.models import JudgeInput, Judgement, StudentInput, StudentMessage
+from career_coach.evals.models import (
+    JudgeInput,
+    Judgement,
+    PairInput,
+    PairVerdict,
+    StudentInput,
+    StudentMessage,
+)
 from career_coach.llm.factory import LLMFactory
 
 
@@ -69,4 +76,28 @@ class ConversationJudge(Agent):
         )
         if result.fallback_reason is not None:
             raise EvalAgentError("judge produced no scores")
+        return result.value
+
+
+class PairJudge(Agent):
+    """Reads two conversations blind and says which one served the student better."""
+
+    def __init__(self, factory: LLMFactory) -> None:
+        """Bind to the ``pair_judge`` model config."""
+        super().__init__("pair_judge", factory)
+
+    async def run(self, data: PairInput, *, user_id: UUID | None = None) -> PairVerdict:
+        """Return the verdict. Raises rather than inventing a tie."""
+        result = await self.run_structured(
+            system_template="pair_judge_system.j2",
+            user_template="pair_judge_user.j2",
+            context={"p": data.persona, "first": data.first, "second": data.second},
+            output_model=PairVerdict,
+            fallback=lambda: PairVerdict.model_validate(
+                {**dict.fromkeys(PairVerdict.model_fields, "tie"), "why": ""}
+            ),
+            user_id=user_id,
+        )
+        if result.fallback_reason is not None:
+            raise EvalAgentError("pair judge produced no verdict")
         return result.value

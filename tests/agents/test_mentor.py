@@ -1,0 +1,103 @@
+"""Mentor: nothing is recommended before we know the person; code enforces it."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+from career_coach.agents.mentor import Mentor, check
+from career_coach.kb.career_map import load_career_map, sample_career_map
+from career_coach.llm.factory import LLMFactory
+from career_coach.llm.mock import MockLLMClient
+from career_coach.models.agent_io import Citation, Finding
+from career_coach.models.mentor import MentorDraft, MentorInput, Portrait
+from career_coach.models.user_model import TurnSummary
+
+_KNOWN = Portrait(
+    situation=["19, waiting tables"],
+    absorbs=["built a tips app"],
+    good_at=["calming new waiters"],
+    matters=["being useful"],
+)
+_OPENED = "There is **UX research**, then **teaching**, then **your own app studio**."
+_FINDING = Finding(
+    claim="Editors start on about 200,000 a month.",
+    confidence=0.6,
+    citations=[Citation(url="https://example.com/pay", title="Pay")],
+)
+
+
+def _input(**kw: Any) -> MentorInput:
+    return MentorInput(**{"user_message": "what should I do?", **kw})
+
+
+def _draft(reply: str = "What did you build?", **kw: Any) -> str:
+    return json.dumps({"portrait": {}, "kind": "talk", "reply": reply, **kw})
+
+
+def _turns(n: int) -> list[TurnSummary]:
+    return [TurnSummary(turn_id=uuid4(), turn_index=i, user_message="hm") for i in range(n)]
+
+
+def test_knowing_enough_needs_them_not_our_hunches() -> None:
+    assert _KNOWN.knows_enough()
+    assert not _KNOWN.model_copy(update={"absorbs": []}).knows_enough()
+    guesses = Portrait(situation=["19"], absorbs=["apps"], hunches=["likes order", "is shy"])
+    assert not guesses.knows_enough()
+
+
+def test_directions_are_refused_until_we_know_the_person() -> None:
+    early = MentorDraft(kind="open", reply=_OPENED)
+    assert "too_early" in check(early, _input())
+    sneaky = early.model_copy(update={"kind": "talk"})
+    assert "too_early" in check(sneaky, _input())
+    assert check(early.model_copy(update={"portrait": _KNOWN}), _input()) == {}
+
+
+def test_nobody_is_questioned_forever() -> None:
+    opened = MentorDraft(kind="open", reply=_OPENED)
+    assert check(opened.model_copy(update={"insisted": True}), _input()) == {}
+    assert check(opened, _input(recent_turns=_turns(5))) == {}
+
+
+def test_figures_need_a_source_unless_they_are_theirs() -> None:
+    draft = MentorDraft(kind="talk", reply="The startup pays £34,000.")
+    assert "uncited_figure" in check(draft, _input())
+    assert check(draft, _input(user_message="audit 30k or startup 34k?")) == {}
+
+
+async def test_an_early_list_is_sent_back(mock_llm: MockLLMClient, factory: LLMFactory) -> None:
+    mock_llm.queue(_draft(_OPENED, kind="open"), _draft())
+    out = await Mentor(factory).run(_input())
+    assert out.response_text == "What did you build?"
+    assert "before knowing them" in mock_llm.calls[1].messages[1].content
+
+
+async def test_portrait_survives_a_broken_reply(
+    mock_llm: MockLLMClient, factory: LLMFactory
+) -> None:
+    mock_llm.queue("nonsense", "still nonsense")
+    out = await Mentor(factory).run(_input(portrait=_KNOWN))
+    assert out.portrait == _KNOWN
+    assert out.response_text
+
+
+async def test_sources_are_attached(mock_llm: MockLLMClient, factory: LLMFactory) -> None:
+    mock_llm.queue(_draft("Editors start near ₦200,000 [1].", search=["again"]))
+    out = await Mentor(factory).run(_input(findings=[_FINDING]))
+    assert [c.url for c in out.citations] == ["https://example.com/pay"]
+    assert out.search == []
+
+
+def test_the_map_is_wide_and_every_reply_sees_a_different_part() -> None:
+    fields = load_career_map()
+    for name, routes in fields.items():
+        assert {"own", "solo"} & {r.kind for r in routes}, name
+    assert sample_career_map() != sample_career_map()
+
+
+def test_the_page_opens_with_the_line_the_model_thinks_it_said(factory: LLMFactory) -> None:
+    page = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+    assert Mentor(factory).opening() in page.read_text()

@@ -240,6 +240,7 @@ class TurnResult:
     options: list[dict[str, Any]] = field(default_factory=list)
     path: list[str] = field(default_factory=list)
     more: bool = False  # a list the student can ask to see other options for
+    portrait: dict[str, list[str]] = field(default_factory=dict)  # mentor only
 
 
 # ---------------------------------------------------------------------------

@@ -9,6 +9,9 @@ The conversation:
 {% for e in exchanges %}
 [{{ loop.index }}] Student: {{ e.student }}
 [{{ loop.index }}] Coach: {{ e.coach }}
+{% if e.sources %}
+(pages it linked: {{ e.sources | join(", ") }})
+{% endif %}
 {% endfor %}
 
 Score it. JSON only.

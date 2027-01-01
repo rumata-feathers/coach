@@ -130,6 +130,8 @@ dialog { margin: auto; max-width: 480px; width: calc(100% - 40px); padding: 28px
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog h2 { font-size: 20px; }
 dialog p { margin-top: 12px; }
+dialog h3 { margin-top: 16px; font-size: 15px; }
+dialog li { margin-left: 18px; }
 dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radius: 22px;
   background: var(--leaf); color: var(--on-leaf); font-weight: 650; }
 </style>
@@ -139,7 +141,8 @@ dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radi
   <header><div class="col">
     <div class="brand">Career Coach</div>
     <button class="link" id="new-btn" hidden>Start over</button>
-    <button class="link" id="info-open-btn">About</button>
+    <button class="link" id="portrait-btn" hidden>About you</button>
+    <button class="link" id="info-open-btn">Info</button>
   </div></header>
 
   <nav id="trail" aria-label="Where you are" hidden><div class="col"><ol></ol></div></nav>
@@ -169,8 +172,23 @@ dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radi
   <form method="dialog"><button>Got it</button></form>
 </dialog>
 
+<dialog id="portrait">
+  <h2>What I see in you so far</h2>
+  <div id="portrait-parts"></div>
+  <p>Something off? Just tell me in the chat and I'll fix it.</p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
 <script>
 'use strict';
+
+// The mentor (docs/mentor.md) lives at /?mentor while it is being compared with
+// the coach. It opens by talking, so the start screen is skipped.
+const MENTOR = new URLSearchParams(location.search).has('mentor');
+// Keep in step with config/prompts/mentor_opening.j2, which the model reads.
+const MENTOR_OPENING = "Hey. Before we get anywhere near jobs, I'd like to know who I'm talking to. What's something you've spent time on lately that nobody made you do? It can be small or a bit embarrassing.";
+const PORTRAIT_PARTS = [['situation', 'Where you are'], ['absorbs', 'What pulls you in'], ['good_at', "What you're good at"],
+  ['drains', 'What drains you'], ['matters', 'What matters to you'], ['limits', 'What limits you'], ['hunches', 'My hunches, tell me if they are wrong']];
 
 const STARTERS = [
   { name: "I don't know yet", line: 'Start with one easy question.', text: "I don't know what I want to do yet" },
@@ -188,11 +206,12 @@ const store = {
   set(area, key, value) { try { window[area].setItem(key, value); } catch { /* not saved */ } },
   drop(area, key) { try { window[area].removeItem(key); } catch { /* nothing to drop */ } },
 };
+const KEY = MENTOR ? 'cc_mentor_' : 'cc_';
 let userId    = store.get('localStorage', 'cc_user_id');
-let sessionId = store.get('sessionStorage', 'cc_session');
+let sessionId = store.get('sessionStorage', KEY + 'session');
 let inFlight  = false;
 let log = [];
-try { log = JSON.parse(store.get('sessionStorage', 'cc_log')) || []; } catch { log = []; }
+try { log = JSON.parse(store.get('sessionStorage', KEY + 'log')) || []; } catch { log = []; }
 
 const $ = id => document.getElementById(id);
 const messagesEl = $('messages'), scrollEl = $('scroll'), startEl = $('start');
@@ -209,10 +228,32 @@ function el(tag, props = {}, ...kids) {
 $('starters').append(...STARTERS.map(s => branch(s, s.text)));
 if (userId) { document.querySelector('label[for=name-input]').remove(); $('name-input').remove(); }
 if (log.length && sessionId) {
+  if (MENTOR) show('coach', MENTOR_OPENING);
   log.forEach(m => show(m.role, m.text, m));
   setTrail(log.findLast(m => m.role === 'coach')?.path || []);
   showChat();
   scrollEl.scrollTop = scrollEl.scrollHeight;
+}
+
+if (MENTOR && !(log.length && sessionId)) {
+  log = [];
+  show('coach', MENTOR_OPENING);
+  showChat();
+  newBtn.hidden = true;
+}
+if (MENTOR) {
+  msgInput.placeholder = 'Say anything';
+  setPortrait(log.findLast(m => m.portrait)?.portrait || {});
+  $('portrait-btn').addEventListener('click', () => $('portrait').showModal());
+}
+
+function setPortrait(portrait) {
+  const parts = PORTRAIT_PARTS.filter(([key]) => portrait[key]?.length);
+  $('portrait-btn').hidden = parts.length === 0;
+  $('portrait-parts').replaceChildren(...parts.flatMap(([key, title]) => [
+    el('h3', { textContent: title }),
+    el('ul', {}, ...portrait[key].map(note => el('li', { textContent: note }))),
+  ]));
 }
 
 function showChat() {
@@ -242,8 +283,8 @@ msgInput.addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(msgInput.value); }
 });
 newBtn.addEventListener('click', () => {
-  store.drop('sessionStorage', 'cc_session');
-  store.drop('sessionStorage', 'cc_log');
+  store.drop('sessionStorage', KEY + 'session');
+  store.drop('sessionStorage', KEY + 'log');
   location.reload();
 });
 function resize() {
@@ -280,13 +321,14 @@ async function send(raw, { again = false } = {}) {
     thinking.remove();
     if (data.session_id) {
       sessionId = data.session_id;
-      store.set('sessionStorage', 'cc_session', sessionId);
+      store.set('sessionStorage', KEY + 'session', sessionId);
     }
-    const reply = { role: 'coach', text: data.response, path: data.path || [], options: data.options || [], more: !!data.more,
+    const reply = { role: 'coach', text: data.response, path: data.path || [], options: data.options || [], more: !!data.more, portrait: data.portrait || {},
       citations: data.citations || [], charts: data.chart_specs || [] };
     log.push(reply);
-    store.set('sessionStorage', 'cc_log', JSON.stringify(log));
+    store.set('sessionStorage', KEY + 'log', JSON.stringify(log));
     if (reply.path.length) setTrail(reply.path);
+    if (MENTOR) setPortrait(reply.portrait);
     const node = show('coach', reply.text, reply);
     // Long replies start at their first line, not their last.
     scrollEl.scrollTop += node.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top - 72;
@@ -315,7 +357,7 @@ async function ask(text, onStep) {
   const res = await fetch('/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ user_id: userId, message: text, ...(sessionId && { session_id: sessionId }) }),
+    body: JSON.stringify({ user_id: userId, message: text, mentor: MENTOR, ...(sessionId && { session_id: sessionId }) }),
   });
   if (!res.ok) throw Object.assign(new Error('chat ' + res.status), { status: res.status });
   const reader = res.body.getReader();

@@ -1,0 +1,2094 @@
+# Career map for the mentor (docs/mentor.md): ideas that widen what the
+# model thinks of. Drafted by a model on 2027-01-01, then weeded by hand; edit freely.
+# kind: job | own (your own business) | solo (work for yourself) | purpose | odd (rarely heard of)
+Media and content:
+- name: Local radio producer
+  line: Booking guests, cutting audio and timing live shows for broadcast.
+  kind: job
+  start: Volunteer at community or student radio
+  needs: portfolio
+- name: Newsroom trainee reporter
+  line: Chasing tips, interviewing people and filing accurate stories daily.
+  kind: job
+  start: Join apprenticeship or trainee newsroom scheme
+  needs: portfolio
+- name: Publishing editorial assistant
+  line: Checking manuscripts, coordinating authors and preparing books for publication.
+  kind: job
+  start: Apply for junior publishing roles
+  needs: degree
+- name: Social video editor
+  line: Turning raw footage into short captioned platform-specific videos.
+  kind: job
+  start: Edit sample clips for local organisations
+  needs: portfolio
+- name: Podcast production assistant
+  line: Recording guests, editing episodes and organising releases and transcripts.
+  kind: job
+  start: Make a short independent podcast
+  needs: portfolio
+- name: Museum interpretation writer
+  line: Researching objects and writing labels visitors can understand.
+  kind: job
+  start: Volunteer then study museum interpretation
+  needs: degree
+- name: Media effects researcher
+  line: Designing studies on how content shapes beliefs and behaviour.
+  kind: job
+  start: Study psychology then doctoral research
+  needs: postgrad
+- name: Computational journalism engineer
+  line: Building tools that investigate datasets and automate public-interest reporting.
+  kind: job
+  start: Learn coding and publish investigations
+  needs: degree
+- name: Children's content safeguarding reviewer
+  line: Assessing scripts and platforms for age-appropriate, safe material.
+  kind: job
+  start: Train in child development or safeguarding
+  needs: degree
+- name: Archival digitisation technician
+  line: Scanning fragile recordings and cataloguing them for future access.
+  kind: job
+  start: Seek archive trainee or technician posts
+  needs: course
+- name: Accessibility caption specialist
+  line: Creating accurate captions and audio descriptions for screen content.
+  kind: job
+  start: Train in captioning and accessibility standards
+  needs: course
+- name: Audience development analyst
+  line: Using audience data to improve reach without misleading readers.
+  kind: job
+  start: Learn analytics through student publications
+  needs: portfolio
+- name: Neighbourhood newsletter business
+  line: Publishing useful local updates funded by subscriptions and sponsors.
+  kind: own
+  start: Interview residents and distribute free pilot
+  needs: none
+- name: Niche research briefing
+  line: Selling clear weekly intelligence for one overlooked professional community.
+  kind: own
+  start: Choose niche and recruit pilot subscribers
+  needs: portfolio
+- name: Audio walking tour studio
+  line: Producing location-based stories sold to travellers and cultural venues.
+  kind: own
+  start: Record one route with local voices
+  needs: portfolio
+- name: Oral history service
+  line: Recording families and organisations, then delivering edited audio keepsakes.
+  kind: own
+  start: Offer pilot interviews to community groups
+  needs: portfolio
+- name: Independent documentary label
+  line: Financing, producing and licensing original films to distributors.
+  kind: own
+  start: Make short films and seek grants
+  needs: portfolio
+- name: Local language streaming channel
+  line: Commissioning entertainment for audiences poorly served by major platforms.
+  kind: own
+  start: License small catalogue and test demand
+  needs: portfolio
+- name: Educational comic imprint
+  line: Creating curriculum-linked comics with teachers, artists and subject experts.
+  kind: own
+  start: Prototype one issue with educators
+  needs: portfolio
+- name: Freelance fact checker
+  line: Verifying names, quotations, images and claims before publication.
+  kind: solo
+  start: Fact-check student or nonprofit publications
+  needs: portfolio
+- name: Commissioned portrait photographer
+  line: Planning shoots and delivering licensed portraits for people and organisations.
+  kind: solo
+  start: Build a small paid client portfolio
+  needs: portfolio
+- name: Creator-led science channel
+  line: Researching and presenting rigorous videos supported by diverse revenue.
+  kind: solo
+  start: Publish consistently and document sources
+  needs: portfolio
+- name: Community media charity worker
+  line: Teaching excluded residents to report, record and distribute stories.
+  kind: purpose
+  start: Volunteer with a community media charity
+  needs: none
+- name: Public service media officer
+  line: Producing accessible emergency, health and civic information for residents.
+  kind: purpose
+  start: Apply for council communications traineeships
+  needs: portfolio
+- name: Forensic open-source investigator
+  line: Verifying conflict footage using geolocation, archives and satellite imagery.
+  kind: odd
+  start: Practise public verification challenges ethically
+  needs: course
+Business and sales:
+- name: Retail Sales Assistant
+  line: Serving customers, restocking shelves, and hitting store sales targets
+  kind: job
+  start: Apply locally with a friendly CV
+  needs: none
+- name: Sales Development Representative
+  line: Cold-emailing prospects and booking meetings for account executives
+  kind: job
+  start: Join a graduate or trainee scheme
+  needs: none
+- name: Field Sales Representative
+  line: Driving a territory, visiting shops, and pitching products face-to-face
+  kind: job
+  start: Start with a distributor or wholesaler
+  needs: none
+- name: Estate Agency Negotiator
+  line: Showing properties, valuing homes, and negotiating offers between parties
+  kind: job
+  start: Apply as a trainee negotiator
+  needs: none
+- name: Recruitment Consultant
+  line: Finding candidates and winning hiring contracts from local employers
+  kind: job
+  start: Join an agency as a resourcer
+  needs: none
+- name: Customer Success Manager
+  line: Onboarding clients, preventing churn, and growing their software usage
+  kind: job
+  start: Move up from support or sales
+  needs: none
+- name: Procurement Assistant
+  line: Comparing supplier quotes and helping negotiate purchasing contracts
+  kind: job
+  start: Take an entry buying or admin role
+  needs: course
+- name: Market Research Analyst
+  line: Designing surveys and turning consumer data into sales insights
+  kind: job
+  start: Study statistics, psychology, or marketing
+  needs: degree
+- name: Revenue Operations Analyst
+  line: Cleaning CRM data and forecasting the company's sales pipeline
+  kind: job
+  start: Learn spreadsheets and CRM tools
+  needs: degree
+- name: Management Consultant
+  line: Analysing clients' sales problems and presenting recommendations to executives
+  kind: job
+  start: Apply through graduate consulting schemes
+  needs: degree
+- name: Sales Engineer
+  line: Demoing technical products and tailoring solutions to industrial buyers
+  kind: job
+  start: Study engineering then join vendor training
+  needs: degree
+- name: Quantitative Trading Researcher
+  line: Building statistical models that drive trading and pricing decisions
+  kind: job
+  start: Complete a maths PhD and publish research
+  needs: postgrad
+- name: Market Stall Trader
+  line: Sourcing goods cheaply and selling them at local markets
+  kind: own
+  start: Buy small stock and rent a pitch
+  needs: none
+- name: Reselling Flipped Products
+  line: Buying undervalued items and reselling them for profit online
+  kind: own
+  start: Start with items you already own
+  needs: none
+- name: Social Media Marketing Agency
+  line: Running content and ad campaigns for several small businesses
+  kind: own
+  start: Win one local client with samples
+  needs: portfolio
+- name: Print-on-Demand Brand
+  line: Designing niche merchandise sold through automated fulfilment platforms
+  kind: own
+  start: Test designs on a marketplace storefront
+  needs: portfolio
+- name: Vending Machine Route
+  line: Placing stocked machines in venues and collecting sales revenue
+  kind: own
+  start: Lease one machine and one location
+  needs: none
+- name: B2B Lead Generation Service
+  line: Building prospect lists and booking appointments for business clients
+  kind: own
+  start: Offer a pay-per-meeting pilot
+  needs: portfolio
+- name: Micro-SaaS Product
+  line: Building and selling a small subscription tool for businesses
+  kind: own
+  start: Solve one painful niche workflow
+  needs: portfolio
+- name: Import Distribution Business
+  line: Finding overseas manufacturers and supplying products to domestic retailers
+  kind: own
+  start: Validate demand with preorders first
+  needs: none
+- name: Freelance Copywriter
+  line: Writing landing pages and emails that persuade customers to buy
+  kind: solo
+  start: Publish three strong sample campaigns
+  needs: portfolio
+- name: Commission Sales Closer
+  line: Closing inbound calls for coaches and earning commission only
+  kind: solo
+  start: Record mock calls and pitch businesses
+  needs: portfolio
+- name: Faceless Sales Creator
+  line: Making short product-comparison videos that earn affiliate commissions
+  kind: solo
+  start: Pick one niche and publish daily
+  needs: none
+- name: Charity Fundraiser
+  line: Asking donors and businesses to support a charitable cause
+  kind: purpose
+  start: Volunteer then apply for fundraising roles
+  needs: none
+- name: Fairtrade Campaign Organiser
+  line: Persuading institutions to stock ethically sourced products and suppliers
+  kind: purpose
+  start: Join a local campaign group
+  needs: none
+- name: Mystery Shopper
+  line: Posing as a customer and scoring real sales experiences
+  kind: odd
+  start: Register with reputable research agencies
+  needs: none
+Finance:
+- name: Bank Branch Advisor
+  line: Helping customers open accounts, solve problems and understand basic products.
+  kind: job
+  start: Apply for bank apprenticeships or trainee roles
+  needs: none
+- name: Accounts Payable Clerk
+  line: Checking supplier invoices, matching payments and keeping company records tidy.
+  kind: job
+  start: Apply for junior finance administrator vacancies
+  needs: none
+- name: Insurance Claims Handler
+  line: Investigating claims, checking policies and arranging fair customer payouts.
+  kind: job
+  start: Join an insurer's entry-level training scheme
+  needs: none
+- name: Payroll Technician
+  line: Calculating wages, tax deductions and pensions for employees accurately.
+  kind: job
+  start: Take an entry payroll job or apprenticeship
+  needs: none
+- name: Stockbroker Operations Assistant
+  line: Settling trades, reconciling holdings and fixing problems behind investment transactions.
+  kind: job
+  start: Apply to brokerage operations trainee programmes
+  needs: course
+- name: Financial Crime Investigator
+  line: Reviewing suspicious transactions and tracing possible fraud or money laundering.
+  kind: job
+  start: Start in banking compliance or investigations
+  needs: course
+- name: Actuarial Analyst
+  line: Using statistics to price insurance and estimate future financial risks.
+  kind: job
+  start: Study mathematics then join actuarial graduate schemes
+  needs: degree
+- name: Credit Risk Analyst
+  line: Assessing whether people or businesses can safely repay borrowed money.
+  kind: job
+  start: Complete finance degree and analyst internships
+  needs: degree
+- name: Corporate Finance Associate
+  line: Building valuation models and preparing materials for company deals.
+  kind: job
+  start: Study finance and secure investment banking internships
+  needs: degree
+- name: Central Bank Economist
+  line: Researching inflation, employment and banking stability to inform public decisions.
+  kind: job
+  start: Study economics and apply for graduate programmes
+  needs: postgrad
+- name: Quantitative Researcher
+  line: Designing mathematical trading models and testing them against market data.
+  kind: job
+  start: Study advanced mathematics, statistics or computer science
+  needs: postgrad
+- name: Financial Regulation Lawyer
+  line: Advising financial firms on complex rules, investigations and market disputes.
+  kind: job
+  start: Complete legal training and financial services placements
+  needs: postgrad
+- name: Mobile Money Agent
+  line: Running a local kiosk for deposits, withdrawals and digital payments.
+  kind: own
+  start: Register with a licensed mobile money provider
+  needs: course
+- name: Bookkeeping Microbusiness
+  line: Keeping accounts and tax records organised for several small businesses.
+  kind: own
+  start: Learn bookkeeping and recruit local business clients
+  needs: course
+- name: Invoice Finance Broker
+  line: Connecting cash-strapped small firms with lenders buying their invoices.
+  kind: own
+  start: Learn local lending rules and build partnerships
+  needs: course
+- name: Budgeting App Studio
+  line: Building and selling a simple app for specific budgeting problems.
+  kind: own
+  start: Prototype with no-code tools and test users
+  needs: portfolio
+- name: Community Lending Cooperative
+  line: Pooling members' savings to provide affordable loans under agreed rules.
+  kind: own
+  start: Organise trusted members and meet cooperative regulations
+  needs: course
+- name: Independent Insurance Agency
+  line: Comparing policies and selling suitable cover to households and businesses.
+  kind: own
+  start: Obtain local insurance licensing and insurer appointments
+  needs: course
+- name: Financial Translation Freelancer
+  line: Translating annual reports, prospectuses and banking documents between languages.
+  kind: solo
+  start: Build bilingual samples and approach specialist agencies
+  needs: portfolio
+- name: Personal Finance Animator
+  line: Making short videos explaining money concepts through original visual stories.
+  kind: solo
+  start: Publish consistently and develop a recognisable style
+  needs: portfolio
+- name: Spreadsheet Model Builder
+  line: Creating commissioned cash-flow forecasts and pricing tools for small firms.
+  kind: solo
+  start: Publish sample models on freelance marketplaces
+  needs: portfolio
+- name: Debt Advice Volunteer
+  line: Helping people prioritise bills, negotiate creditors and access emergency support.
+  kind: purpose
+  start: Train with a nonprofit debt advice service
+  needs: course
+- name: Financial Inclusion Campaigner
+  line: Researching unfair banking barriers and pressing institutions for practical changes.
+  kind: purpose
+  start: Volunteer with consumer rights or inclusion groups
+  needs: none
+- name: Ship Finance Broker
+  line: Arranging loans and leases for vessels while assessing shipping markets.
+  kind: odd
+  start: Learn shipping through brokerage or maritime operations
+  needs: course
+- name: Art Investment Researcher
+  line: Tracking auction prices and authenticity risks for collectors and lenders.
+  kind: odd
+  start: Combine art history study with auction internships
+  needs: degree
+- name: Carbon Market Verifier
+  line: Checking whether emissions projects genuinely support the credits they sell.
+  kind: odd
+  start: Study environmental science and learn verification standards
+  needs: degree
+Technology and software:
+- name: IT support technician
+  line: Keep computers, accounts, printers and networks working for colleagues.
+  kind: job
+  start: Practise fixing devices, then apply for junior roles.
+  needs: none
+- name: Software quality tester
+  line: Run repeatable tests, reproduce faults and explain them clearly.
+  kind: job
+  start: Test open projects and publish clear bug reports.
+  needs: portfolio
+- name: Web application developer
+  line: Build and maintain websites, APIs and customer-facing features.
+  kind: job
+  start: Build small sites and publish your code.
+  needs: portfolio
+- name: Business systems administrator
+  line: Configure customer databases, train staff and improve everyday workflows.
+  kind: job
+  start: Learn one major platform through free projects.
+  needs: course
+- name: User experience designer
+  line: Research user needs, sketch interfaces and test prototypes.
+  kind: job
+  start: Redesign familiar apps and document your decisions.
+  needs: portfolio
+- name: Data analyst
+  line: Clean messy information, find patterns and present decisions.
+  kind: job
+  start: Analyse public datasets and study statistics.
+  needs: degree
+- name: Security operations analyst
+  line: Watch alerts, investigate intrusions and help contain incidents.
+  kind: job
+  start: Practise in home labs and earn entry certification.
+  needs: course
+- name: Cloud infrastructure engineer
+  line: Automate servers, deployments and recovery across online platforms.
+  kind: job
+  start: Deploy personal projects and learn Linux fundamentals.
+  needs: course
+- name: Embedded firmware engineer
+  line: Program low-power code directly into devices and machinery.
+  kind: job
+  start: Study electronics and program microcontroller projects.
+  needs: degree
+- name: Chip verification engineer
+  line: Test processor designs before expensive manufacturing begins.
+  kind: job
+  start: Study electrical engineering and practise hardware description languages.
+  needs: degree
+- name: Machine learning researcher
+  line: Invent and evaluate new learning algorithms for research teams.
+  kind: job
+  start: Complete a research masters or doctorate in computing.
+  needs: postgrad
+- name: Technical writer
+  line: Turn complex products into clear guides and reference material.
+  kind: job
+  start: Write guides for tools you already use.
+  needs: portfolio
+- name: Niche subscription software
+  line: Build a small paid tool for one overlooked profession.
+  kind: own
+  start: Interview one profession, then build a tiny prototype.
+  needs: portfolio
+- name: Local IT services
+  line: Maintain computers, backups and security for nearby small firms.
+  kind: own
+  start: Support neighbours first, then register and insure locally.
+  needs: course
+- name: Device refurbishment business
+  line: Buy, repair and resell phones, laptops or consoles.
+  kind: own
+  start: Start with broken devices and local resale marketplaces.
+  needs: none
+- name: Indie game studio
+  line: Design, release and market original games with a tiny team.
+  kind: own
+  start: Release small games and reinvest the proceeds.
+  needs: portfolio
+- name: Open source support company
+  line: Sell setup, hosting and maintenance around free software.
+  kind: own
+  start: Contribute publicly, then offer paid implementation contracts.
+  needs: portfolio
+- name: Farm sensor startup
+  line: Develop affordable field sensors and software for growers.
+  kind: own
+  start: Prototype with farmers and validate savings before scaling.
+  needs: portfolio
+- name: Freelance automation builder
+  line: Connect clients' apps and remove repetitive office work.
+  kind: solo
+  start: Automate your own tasks, then approach small businesses.
+  needs: portfolio
+- name: Website template seller
+  line: Design reusable site themes and sell licences worldwide.
+  kind: solo
+  start: Sell through marketplaces while building a direct audience.
+  needs: portfolio
+- name: Programming video creator
+  line: Publish tutorials, build an audience and earn sponsorship income.
+  kind: solo
+  start: Choose a narrow topic and publish consistently.
+  needs: none
+- name: Public interest technologist
+  line: Build accessible digital services for charities or local government.
+  kind: purpose
+  start: Volunteer on real projects, then join public-interest teams.
+  needs: portfolio
+- name: Digital rights campaigner
+  line: Research surveillance harms, lobby policymakers and mobilise public support.
+  kind: purpose
+  start: Volunteer with civil-society groups and learn policy basics.
+  needs: none
+- name: Legal evidence technologist
+  line: Preserve, search and authenticate electronic evidence for legal cases.
+  kind: odd
+  start: Learn evidence handling and assist a legal technology team.
+  needs: course
+- name: Bioinformatics pipeline developer
+  line: Write software that turns biological measurements into discoveries.
+  kind: odd
+  start: Study biology alongside programming and statistics.
+  needs: degree
+- name: Geospatial software developer
+  line: Build mapping tools for transport, conservation or disaster response.
+  kind: odd
+  start: Learn mapping software and analyse public satellite data.
+  needs: degree
+Data, maths and research:
+- name: Data annotation quality checker
+  line: Label images, text and audio, then audit other annotators' accuracy.
+  kind: job
+  start: Apply to annotation firms and pass tests
+  needs: none
+- name: Market research interviewer
+  line: Recruit participants, run surveys and interviews, then code responses.
+  kind: job
+  start: Join a fieldwork agency as interviewer
+  needs: none
+- name: Sports performance analyst
+  line: Tag match footage and build statistics coaches use.
+  kind: job
+  start: Analyse a local club's matches
+  needs: portfolio
+- name: Clinical trials coordinator
+  line: Track patient data, check forms and keep studies compliant.
+  kind: job
+  start: Take a hospital research assistant post
+  needs: course
+- name: Actuarial trainee
+  line: Model insurance risks and prices while studying professional exams.
+  kind: job
+  start: Enter an insurer's exam-supported trainee scheme
+  needs: degree
+- name: Operations research analyst
+  line: Optimise delivery routes, staffing rotas and warehouse decisions.
+  kind: job
+  start: Build scheduling models and target logistics
+  needs: degree
+- name: Bioinformatics research technician
+  line: Clean genomic datasets and run analysis pipelines for scientists.
+  kind: job
+  start: Learn sequencing tools and join laboratory
+  needs: degree
+- name: Quantitative trader
+  line: Research pricing signals, test strategies and monitor automated trades.
+  kind: job
+  start: Compete in modelling contests and apply
+  needs: degree
+- name: Cryptography research scientist
+  line: Design and assess mathematical protocols protecting digital communication.
+  kind: job
+  start: Complete doctoral research in cryptographic mathematics
+  needs: postgrad
+- name: Official statistics officer
+  line: Produce labour, health or trade statistics for government.
+  kind: job
+  start: Apply through public-service analytical schemes
+  needs: degree
+- name: Election data specialist
+  line: Maintain electoral datasets, forecast turnout and investigate anomalies.
+  kind: job
+  start: Work election cycles with civic organisations
+  needs: portfolio
+- name: Patent search analyst
+  line: Search technical literature and map whether inventions are novel.
+  kind: job
+  start: Train with an intellectual-property search firm
+  needs: degree
+- name: Local business dashboard studio
+  line: Build affordable sales and stock dashboards for neighbourhood firms.
+  kind: own
+  start: Create one dashboard for a shop
+  needs: portfolio
+- name: Survey translation venture
+  line: Adapt questionnaires across languages and check responses stay comparable.
+  kind: own
+  start: Pilot bilingual surveys with community researchers
+  needs: portfolio
+- name: Maths puzzle subscription
+  line: Sell original puzzle packs to schools, clubs and families.
+  kind: own
+  start: Test monthly packs with local teachers
+  needs: none
+- name: Research participant agency
+  line: Recruit hard-to-reach participants and manage consent for studies.
+  kind: own
+  start: Build a consented local participant panel
+  needs: none
+- name: Open dataset products
+  line: Turn neglected public records into searchable paid datasets.
+  kind: own
+  start: Publish one useful cleaned dataset
+  needs: portfolio
+- name: Climate risk modelling startup
+  line: Model flood or heat exposure for farms, lenders and towns.
+  kind: own
+  start: Prototype with public hazard and satellite
+  needs: postgrad
+- name: Statistical quality consultancy
+  line: Help small factories reduce defects using sampling and experiments.
+  kind: own
+  start: Run a pilot with one manufacturer
+  needs: course
+- name: Freelance data visualiser
+  line: Turn clients' messy findings into clear interactive visual stories.
+  kind: solo
+  start: Publish three visualisations from public data
+  needs: portfolio
+- name: Commissioned mathematical artist
+  line: Create geometry-based murals, sculptures and generative prints.
+  kind: solo
+  start: Sell small works and pitch venues
+  needs: portfolio
+- name: Independent methods reviewer
+  line: Check researchers' analyses, reproduce results and explain weaknesses.
+  kind: solo
+  start: Publish reproductions of open research papers
+  needs: postgrad
+- name: Humanitarian data volunteer lead
+  line: Coordinate mapping and survey data during emergencies for charities.
+  kind: purpose
+  start: Volunteer on humanitarian mapping projects
+  needs: portfolio
+- name: Public budget campaign researcher
+  line: Analyse spending records and turn findings into advocacy evidence.
+  kind: purpose
+  start: Investigate one local budget with campaigners
+  needs: portfolio
+- name: Museum provenance researcher
+  line: Trace objects' ownership histories through archives and numerical records.
+  kind: odd
+  start: Assist a museum collection documentation project
+  needs: degree
+Health and care:
+- name: Care home assistant
+  line: Helping older residents with meals, washing, activities and daily routines
+  kind: job
+  start: Apply directly to local care homes
+  needs: none
+- name: Pharmacy counter assistant
+  line: Serving customers, stocking shelves and supporting the dispensing team
+  kind: job
+  start: Apply at community pharmacies, train on job
+  needs: none
+- name: Hospital porter
+  line: Moving patients, equipment and supplies around a busy hospital
+  kind: job
+  start: Apply through hospital vacancies, no qualifications needed
+  needs: none
+- name: Dental nurse trainee
+  line: Assisting dentists chairside, sterilising instruments and reassuring nervous patients
+  kind: job
+  start: Find trainee post, study alongside work
+  needs: course
+- name: Paramedic
+  line: Responding to emergencies, treating patients and transporting them safely
+  kind: job
+  start: Take approved paramedic science degree or apprenticeship
+  needs: degree
+- name: Prosthetist
+  line: Designing and fitting artificial limbs so people can move again
+  kind: job
+  start: Study prosthetics and orthotics at university
+  needs: degree
+- name: Clinical psychologist
+  line: Assessing and treating mental health difficulties through structured therapy
+  kind: job
+  start: Psychology degree then competitive doctoral training
+  needs: postgrad
+- name: Health data analyst
+  line: Turning patient and service data into decisions for hospitals
+  kind: job
+  start: Learn spreadsheets and statistics, join analyst schemes
+  needs: degree
+- name: Biomedical research scientist
+  line: Running laboratory experiments on diseases, treatments and diagnostics
+  kind: job
+  start: Life science degree then research assistant roles
+  needs: degree
+- name: Medical physicist
+  line: Calibrating imaging and radiotherapy equipment to keep treatment safe
+  kind: job
+  start: Physics degree then accredited clinical training
+  needs: postgrad
+- name: Genetic counsellor
+  line: Helping families understand inherited conditions and testing choices
+  kind: job
+  start: Relevant degree then specialist masters training
+  needs: postgrad
+- name: Speech and language therapist
+  line: Helping children and adults with communication and swallowing difficulties
+  kind: job
+  start: Complete an approved therapy degree
+  needs: degree
+- name: Mobile ear cleaning service
+  line: Visiting clients at home to provide safe earwax removal
+  kind: own
+  start: Get accredited training, insurance and basic equipment
+  needs: course
+- name: Accessible fitness studio
+  line: Running small classes designed for disabled and older clients
+  kind: own
+  start: Qualify as instructor, rent space by hour
+  needs: course
+- name: Caregiver matching agency
+  line: Vetting local carers and matching them with families needing help
+  kind: own
+  start: Learn local regulations, recruit first carers carefully
+  needs: none
+- name: Healthy school lunch delivery
+  line: Cooking and delivering affordable nutritious lunches to nearby schools
+  kind: own
+  start: Test menu, meet food safety rules
+  needs: course
+- name: Clinic appointment reminder software
+  line: Building simple messaging tools that cut missed patient appointments
+  kind: own
+  start: Interview clinics, prototype with no-code tools
+  needs: portfolio
+- name: Medical equipment refurbishment
+  line: Buying, repairing and reselling safe used devices to clinics
+  kind: own
+  start: Learn regulations, partner with a technician
+  needs: course
+- name: Medical illustration commissions
+  line: Drawing accurate anatomy and procedure images for publishers and clinics
+  kind: solo
+  start: Build portfolio, approach medical publishers directly
+  needs: portfolio
+- name: Freelance clinical trial recruiter
+  line: Finding and screening eligible volunteers for research studies
+  kind: solo
+  start: Learn research ethics, pitch small research teams
+  needs: course
+- name: Health newsletter writer
+  line: Translating new health research into a clear paid newsletter
+  kind: solo
+  start: Publish weekly, grow audience through social media
+  needs: portfolio
+- name: Patient transport cooperative
+  line: Running community-owned rides to appointments for rural patients
+  kind: purpose
+  start: Gather local members, seek grants and volunteers
+  needs: none
+- name: Health rights campaigner
+  line: Researching barriers to care and pressing governments for change
+  kind: purpose
+  start: Volunteer with advocacy groups, learn policy basics
+  needs: none
+- name: Forensic mortuary technician
+  line: Preparing bodies and assisting pathologists during post-mortem examinations
+  kind: odd
+  start: Apply for trainee mortuary vacancies
+  needs: course
+- name: Hospital play specialist
+  line: Using play to prepare children for procedures and reduce fear
+  kind: odd
+  start: Gain childcare experience then specialist hospital training
+  needs: course
+Biology and environment:
+- name: Wildlife Ranger
+  line: Patrol reserves, monitor animals, guide visitors, deter poaching
+  kind: job
+  start: Volunteer locally then apply to ranger schemes
+  needs: course
+- name: Environmental Lab Technician
+  line: Test water, soil and samples using standard procedures
+  kind: job
+  start: Apply for trainee technician roles after school
+  needs: none
+- name: Ecological Survey Assistant
+  line: Record species and habitats for development surveys
+  kind: job
+  start: Learn local species through conservation volunteering
+  needs: course
+- name: Aquaculture Technician
+  line: Feed stock, check water quality, maintain fish systems
+  kind: job
+  start: Start as a hatchery or farm assistant
+  needs: none
+- name: Seed Bank Technician
+  line: Clean, dry, store and germinate conservation seeds
+  kind: job
+  start: Volunteer with botanic gardens or seed banks
+  needs: course
+- name: Environmental Health Officer
+  line: Inspect pollution, food safety, housing and health risks
+  kind: job
+  start: Study accredited environmental health then train
+  needs: degree
+- name: Conservation Geneticist
+  line: Analyse DNA to guide breeding and species recovery
+  kind: job
+  start: Study genetics then pursue conservation research
+  needs: postgrad
+- name: Epidemiologist
+  line: Investigate disease patterns linked to environments and communities
+  kind: job
+  start: Study biology or statistics then specialise
+  needs: postgrad
+- name: Environmental Permitting Officer
+  line: Assess licences for waste, water and industrial emissions
+  kind: job
+  start: Join a regulator or council graduate scheme
+  needs: degree
+- name: Marine Mammal Observer
+  line: Watch for protected animals during offshore industrial work
+  kind: job
+  start: Take accredited observer training and sea-survival courses
+  needs: course
+- name: Bioinformatics Analyst
+  line: Turn genomic and ecological data into usable findings
+  kind: job
+  start: Learn programming alongside a biology degree
+  needs: degree
+- name: Science Museum Educator
+  line: Run workshops and demonstrations about living systems
+  kind: job
+  start: Volunteer in museums and build teaching experience
+  needs: none
+- name: Native Plant Nursery
+  line: Propagate local plants for gardens and restoration projects
+  kind: own
+  start: Grow species locally and sell initial batches
+  needs: none
+- name: Insect Protein Farm
+  line: Raise insects for animal feed and organic fertiliser
+  kind: own
+  start: Pilot one species with local feed customers
+  needs: course
+- name: Water Testing Microbusiness
+  line: Collect samples and coordinate certified testing for clients
+  kind: own
+  start: Partner with a laboratory and find clients
+  needs: course
+- name: Wildlife Camera Rental
+  line: Rent and maintain camera traps for researchers and landowners
+  kind: own
+  start: Buy a small fleet and pilot rentals
+  needs: none
+- name: Eco Accommodation Venture
+  line: Run low-impact stays funding habitat restoration
+  kind: own
+  start: Test guided stays on accessible land
+  needs: none
+- name: Biomaterials Product Startup
+  line: Develop packaging or materials from fungi or algae
+  kind: own
+  start: Prototype in a community lab or university
+  needs: degree
+- name: Nature Illustration Commissions
+  line: Draw species accurately for books, parks and researchers
+  kind: solo
+  start: Publish a portfolio and contact potential clients
+  needs: portfolio
+- name: Environmental Data Freelancer
+  line: Clean field data and build maps or dashboards
+  kind: solo
+  start: Create sample projects using public datasets
+  needs: portfolio
+- name: Field Sound Recordist
+  line: Capture habitats and species for media and archives
+  kind: solo
+  start: Record locally and build an online library
+  needs: portfolio
+- name: Community Conservation Organiser
+  line: Mobilise residents around restoration, monitoring and local decisions
+  kind: purpose
+  start: Volunteer with a charity or community group
+  needs: none
+- name: Public Environmental Prosecutor
+  line: Build legal cases against serious pollution and wildlife crimes
+  kind: purpose
+  start: Study law then join public enforcement
+  needs: postgrad
+- name: Environmental DNA Sampler
+  line: Collect water traces revealing species without seeing them
+  kind: odd
+  start: Train with a laboratory or monitoring project
+  needs: course
+Art and design:
+- name: Gallery technician
+  line: Install exhibitions, handle artworks, build mounts, maintain lighting
+  kind: job
+  start: Volunteer locally then apply technician assistant posts
+  needs: portfolio
+- name: Print production assistant
+  line: Prepare files, operate presses, check colour, pack jobs
+  kind: job
+  start: Join commercial printer as trainee operator
+  needs: none
+- name: Signwriter and gilder
+  line: Paint shopfront lettering, gold-leaf glass, heritage signs
+  kind: job
+  start: Apprentice with traditional signwriting workshop
+  needs: course
+- name: Museum conservation scientist
+  line: Analyse pigments and materials guiding conservation treatment decisions
+  kind: job
+  start: Chemistry degree then heritage science doctorate
+  needs: postgrad
+- name: Medical illustrator
+  line: Draw anatomy and surgical procedures for clinical teaching
+  kind: job
+  start: Science degree plus accredited medical illustration masters
+  needs: postgrad
+- name: Textile colourist
+  line: Develop dye recipes matching shades across factory batches
+  kind: job
+  start: Enter dyehouse laboratory through colour course
+  needs: course
+- name: Game lighting artist
+  line: Place virtual lights shaping mood readability and performance
+  kind: job
+  start: Build real-time lighting scenes for portfolio
+  needs: portfolio
+- name: Exhibition access designer
+  line: Design tactile labels, audio descriptions, inclusive visitor routes
+  kind: job
+  start: Study design then specialise inclusive interpretation
+  needs: degree
+- name: Art insurance claims inspector
+  line: Assess damaged artworks and coordinate specialist repair estimates
+  kind: job
+  start: Start collections handling then insurer training
+  needs: degree
+- name: Packaging structural designer
+  line: Prototype cartons balancing protection, materials, machinery, cost
+  kind: job
+  start: Learn CAD and packaging through technical course
+  needs: course
+- name: Film armoury graphic designer
+  line: Create convincing documents, screens, labels used onscreen
+  kind: job
+  start: Assist art department graphics on productions
+  needs: portfolio
+- name: Design researcher
+  line: Observe users, synthesise evidence, guide product design decisions
+  kind: job
+  start: Research degree then industry design research
+  needs: postgrad
+- name: Mobile repair café studio
+  line: Host neighbourhood sessions repairing objects while teaching decoration
+  kind: own
+  start: Borrow venue, insure sessions, invite volunteers
+  needs: none
+- name: Cultural translation studio
+  line: Adapt visuals and language for brands entering regions
+  kind: own
+  start: Sell three pilot audits to exporters
+  needs: portfolio
+- name: Mural maintenance business
+  line: Survey, clean, recoat public murals under contracts
+  kind: own
+  start: Document one restoration then pitch councils
+  needs: course
+- name: Risograph publishing micropress
+  line: Print and distribute artists books, zines, posters
+  kind: own
+  start: Lease printer and pre-sell first anthology
+  needs: portfolio
+- name: Sensory toy design company
+  line: Develop tested tactile products with disabled children
+  kind: own
+  start: Co-design prototypes and certify product safety
+  needs: degree
+- name: Virtual exhibition studio
+  line: Build online galleries for archives without physical venues
+  kind: own
+  start: Create free pilot for local archive
+  needs: portfolio
+- name: Regional pattern licensing library
+  line: Commission local motifs and license them to manufacturers
+  kind: own
+  start: Sign ten artists and approach textile mills
+  needs: portfolio
+- name: Courtroom sketch artist
+  line: Draw proceedings quickly where cameras are prohibited
+  kind: solo
+  start: Practice live drawing then contact newsrooms
+  needs: portfolio
+- name: Live event scribe
+  line: Illustrate conference conversations on large visible boards
+  kind: solo
+  start: Offer discounted session to community organisers
+  needs: portfolio
+- name: Historical colour consultant
+  line: Research period paint schemes for homeowners and filmmakers
+  kind: solo
+  start: Publish analysed local buildings and sample boards
+  needs: course
+- name: Protest printmaking coordinator
+  line: Run accessible poster workshops supporting grassroots campaign demands
+  kind: purpose
+  start: Partner with campaign and borrow print equipment
+  needs: none
+- name: Prison arts programme worker
+  line: Teach creative workshops and coordinate secure exhibitions
+  kind: purpose
+  start: Complete safeguarding checks and charity training
+  needs: course
+- name: Forensic facial reconstruction artist
+  line: Model likely faces from skull evidence for investigators
+  kind: odd
+  start: Train anatomy then specialist reconstruction programme
+  needs: postgrad
+Music, film and performance:
+- name: Film set runner
+  line: Moves equipment, relays messages and solves practical problems across a working film set.
+  kind: job
+  start: Apply to local shoots with a reliable, flexible profile.
+  needs: none
+- name: Lighting technician
+  line: Rigs, focuses and programs lights for concerts, theatres and touring productions.
+  kind: job
+  start: Learn rigging safety, then crew local venue shows.
+  needs: course
+- name: Foley artist
+  line: Performs footsteps, rustles and impacts in sync with picture.
+  kind: job
+  start: Record everyday props and build a synchronised demo reel.
+  needs: portfolio
+- name: Music therapist
+  line: Uses musical activities to support communication, movement, memory and emotional wellbeing.
+  kind: job
+  start: Complete an accredited music therapy qualification after musical training.
+  needs: postgrad
+- name: Orchestra librarian
+  line: Sources scores, prepares parts and keeps every musician's music rehearsal-ready.
+  kind: job
+  start: Volunteer with ensembles and learn score preparation software.
+  needs: course
+- name: Location scout
+  line: Finds, photographs and assesses places that could work on screen.
+  kind: job
+  start: Photograph local sites and assist an established scout.
+  needs: portfolio
+- name: Intimacy coordinator
+  line: Plans consent, movement and closed-set practices for intimate scenes.
+  kind: job
+  start: Gain performance experience, then complete recognised specialist training.
+  needs: course
+- name: Subtitle editor
+  line: Times and condenses dialogue so viewers can read comfortably.
+  kind: job
+  start: Practise with subtitling tools and pass vendor tests.
+  needs: portfolio
+- name: Festival production coordinator
+  line: Schedules crews, suppliers, access and permits behind live events.
+  kind: job
+  start: Volunteer on events, then apply for production assistant roles.
+  needs: none
+- name: Piano tuner technician
+  line: Tunes, regulates and repairs pianos in homes, schools and venues.
+  kind: job
+  start: Train through an apprenticeship or specialist technical course.
+  needs: course
+- name: Music cognition researcher
+  line: Designs experiments on how people perceive, remember and respond to music.
+  kind: job
+  start: Study psychology or music, then pursue doctoral research.
+  needs: postgrad
+- name: Playback operator
+  line: Runs sound and video cues reliably during rehearsals and live shows.
+  kind: job
+  start: Learn cue software and shadow technicians at local theatres.
+  needs: portfolio
+- name: Microcinema owner
+  line: Programs screenings, hosts discussions and builds memberships around a tiny cinema.
+  kind: own
+  start: Test pop-up screenings before signing a permanent lease.
+  needs: none
+- name: Mobile recording studio
+  line: Records bands, choirs and spoken word wherever clients already gather.
+  kind: own
+  start: Record local acts cheaply, then reinvest in portable gear.
+  needs: portfolio
+- name: Rehearsal space operator
+  line: Rents equipped rooms and manages bookings, access, maintenance and neighbours.
+  kind: own
+  start: Sublet one sound-treated room before expanding your site.
+  needs: none
+- name: Independent game audio studio
+  line: Produces music and sound effects for multiple game development teams.
+  kind: own
+  start: Release a demo reel and pitch small game teams.
+  needs: portfolio
+- name: Touring puppetry company
+  line: Devises portable shows and books schools, festivals and community venues.
+  kind: own
+  start: Build one short show and tour nearby schools.
+  needs: portfolio
+- name: Virtual concert platform
+  line: Builds ticketed online performances with avatars, chat and interactive staging.
+  kind: own
+  start: Prototype a ticketed show using existing streaming tools.
+  needs: portfolio
+- name: Wedding videographer
+  line: Films celebrations, directs key moments and delivers edited films to couples.
+  kind: solo
+  start: Film friends' events, then publish packages and referrals.
+  needs: portfolio
+- name: Session vocalist
+  line: Records lead and backing parts in studios or from home.
+  kind: solo
+  start: Build a home booth and share genre-specific samples.
+  needs: portfolio
+- name: Commissioned composer
+  line: Writes original scores for dance, adverts, ceremonies and screen projects.
+  kind: solo
+  start: Score student projects and showcase short commissioned excerpts.
+  needs: portfolio
+- name: Community arts producer
+  line: Organises free performances and workshops with residents through charities or councils.
+  kind: purpose
+  start: Volunteer locally, then apply to councils and arts charities.
+  needs: none
+- name: Prison theatre facilitator
+  line: Leads drama projects that build confidence, communication and connection inside prisons.
+  kind: purpose
+  start: Train in facilitation and safeguarding with prison arts charities.
+  needs: course
+- name: Underwater performer
+  line: Acts, dances or models underwater for films, campaigns and attractions.
+  kind: odd
+  start: Get freediving training, then build a waterproof showreel.
+  needs: course
+- name: Acoustic ecology artist
+  line: Records habitats and turns environmental sound into artworks and research collaborations.
+  kind: odd
+  start: Record local habitats and publish mapped soundworks online.
+  needs: portfolio
+Engineering and making things:
+- name: Machinist apprentice
+  line: Cut and finish metal parts on lathes and mills.
+  kind: job
+  start: Join a workshop apprenticeship or vocational programme.
+  needs: course
+- name: Electronics assembly technician
+  line: Solder, wire and test circuit boards for products.
+  kind: job
+  start: Apply to local electronics manufacturers with practical evidence.
+  needs: none
+- name: Water network technician
+  line: Find leaks, maintain pumps and keep drinking water flowing.
+  kind: job
+  start: Train through a utility or municipal apprenticeship.
+  needs: course
+- name: Building energy surveyor
+  line: Measure buildings and recommend insulation, heating and ventilation upgrades.
+  kind: job
+  start: Take an energy-assessor course and shadow surveys.
+  needs: course
+- name: Medical equipment engineer
+  line: Install and repair hospital scanners, monitors and laboratory machines.
+  kind: job
+  start: Seek hospital or manufacturer biomedical technician training.
+  needs: degree
+- name: Structural design engineer
+  line: Calculate safe frames and foundations for buildings and bridges.
+  kind: job
+  start: Study civil engineering and join a consultancy.
+  needs: degree
+- name: Semiconductor process engineer
+  line: Tune microscopic chip-making steps to improve factory yields.
+  kind: job
+  start: Enter through a materials, physics or engineering degree.
+  needs: degree
+- name: Robotics field engineer
+  line: Travel to install, debug and maintain automated customer systems.
+  kind: job
+  start: Build robots and apply for integrator trainee roles.
+  needs: portfolio
+- name: Composite boatbuilder
+  line: Lay carbon fibre, fair hulls and fit sailing vessels.
+  kind: job
+  start: Start as a boatyard laminator or apprentice.
+  needs: none
+- name: Flight test engineer
+  line: Plan aircraft trials, gather data and investigate unexpected behaviour.
+  kind: job
+  start: Study aerospace engineering then join test teams.
+  needs: degree
+- name: Fusion diagnostics researcher
+  line: Design instruments that measure extreme plasmas inside experimental reactors.
+  kind: job
+  start: Complete physics doctorate and join a laboratory.
+  needs: postgrad
+- name: Failure investigation engineer
+  line: Examine broken components to explain accidents and prevent repeats.
+  kind: job
+  start: Gain materials expertise and laboratory investigation experience.
+  needs: postgrad
+- name: Repair café workshop
+  line: Run paid neighbourhood repairs for appliances, bikes and furniture.
+  kind: own
+  start: Fix items locally, then rent shared workspace.
+  needs: portfolio
+- name: Custom van conversions
+  line: Design and build insulated camper interiors with electrical systems.
+  kind: own
+  start: Convert one van and document every stage.
+  needs: portfolio
+- name: Microfactory for spare parts
+  line: Digitise and manufacture discontinued plastic or metal replacement components.
+  kind: own
+  start: Scan requested parts and fulfil small orders.
+  needs: portfolio
+- name: Farm sensor products
+  line: Sell rugged soil, water and livestock monitoring kits to farms.
+  kind: own
+  start: Prototype with nearby farmers and pilot subscriptions.
+  needs: portfolio
+- name: Accessible device studio
+  line: Create affordable switches, grips and controls for disabled users.
+  kind: own
+  start: Co-design products with users and occupational therapists.
+  needs: portfolio
+- name: Reusable packaging company
+  line: Manufacture, collect and wash transport containers for local businesses.
+  kind: own
+  start: Pilot one container loop with nearby shops.
+  needs: course
+- name: Modular housing venture
+  line: Develop factory-built room modules for rapid low-waste construction.
+  kind: own
+  start: Prototype one certified module with construction partners.
+  needs: degree
+- name: Freelance CAD drafter
+  line: Turn sketches and measurements into manufacturing drawings for clients.
+  kind: solo
+  start: Publish sample drawings and approach small workshops.
+  needs: portfolio
+- name: Product teardown creator
+  line: Film disassembly, testing and design analysis of everyday products.
+  kind: solo
+  start: Publish consistent teardowns using affordable secondhand items.
+  needs: portfolio
+- name: Kinetic sculpture artist
+  line: Build commissioned moving artworks for gardens, museums and events.
+  kind: solo
+  start: Exhibit small mechanisms and contact public-art commissioners.
+  needs: portfolio
+- name: Humanitarian shelter engineer
+  line: Adapt water, sanitation and shelters with disaster-affected communities.
+  kind: purpose
+  start: Volunteer technically, then train with humanitarian organisations.
+  needs: degree
+- name: Right-to-repair campaigner
+  line: Research repair barriers and push governments for better laws.
+  kind: purpose
+  start: Join a repair group and publish investigations.
+  needs: none
+- name: Museum conservator maker
+  line: Reproduce missing mechanisms and mounts for delicate historic objects.
+  kind: odd
+  start: Learn conservation crafts through museum volunteering and internships.
+  needs: course
+- name: Theatre automation specialist
+  line: Engineer moving scenery, lifts and illusions for live performances.
+  kind: odd
+  start: Build backstage experience with student or community productions.
+  needs: portfolio
+Law, policy and government:
+- name: Parliamentary assistant
+  line: Researching legislation, drafting briefings, answering constituent questions for a legislator
+  kind: job
+  start: Intern with a local representative's office
+  needs: degree
+- name: Court usher
+  line: Calling cases, managing files, swearing in witnesses, keeping hearings running
+  kind: job
+  start: Apply for entry-level court administration vacancies
+  needs: none
+- name: Planning enforcement officer
+  line: Investigating unauthorised buildings and negotiating compliance with local planning rules
+  kind: job
+  start: Join a council planning team as trainee
+  needs: course
+- name: Customs compliance analyst
+  line: Checking import declarations, tariff classifications, and trade rule adherence
+  kind: job
+  start: Learn customs codes through junior brokerage work
+  needs: course
+- name: Intelligence analyst
+  line: Assessing open and classified information for national security assessments
+  kind: job
+  start: Apply through graduate civil service schemes
+  needs: degree
+- name: Election administrator
+  line: Organising polling stations, voter rolls, candidate nominations, and counts
+  kind: job
+  start: Work temporary elections jobs, then apply permanently
+  needs: none
+- name: Public procurement officer
+  line: Running tenders and contracts so agencies buy goods lawfully and fairly
+  kind: job
+  start: Start as a purchasing assistant in government
+  needs: course
+- name: Diplomatic service officer
+  line: Reporting on foreign politics and negotiating your country's positions abroad
+  kind: job
+  start: Sit foreign ministry graduate entry examinations
+  needs: degree
+- name: Regulatory economist
+  line: Modelling how rules affect prices, competition, and public investment decisions
+  kind: job
+  start: Study economics, then join a regulator
+  needs: postgrad
+- name: Legislative drafter
+  line: Turning policy decisions into precise bills and statutory instruments
+  kind: job
+  start: Qualify in law, then seek drafting training
+  needs: postgrad
+- name: Public defender
+  line: Representing accused people who cannot afford private legal counsel
+  kind: job
+  start: Complete legal training and criminal advocacy placements
+  needs: postgrad
+- name: Forensic accountant for regulators
+  line: Tracing suspicious transactions to support fraud and sanctions investigations
+  kind: job
+  start: Train in accounting, then join investigations teams
+  needs: degree
+- name: Municipal service consultancy
+  line: Helping small councils digitise permits, complaints, and public records
+  kind: own
+  start: Pilot one simple workflow with a council
+  needs: portfolio
+- name: Compliance micro-firm for exporters
+  line: Preparing product rules, sanctions checks, and shipping documents for small exporters
+  kind: own
+  start: Specialise in one product and trade corridor
+  needs: course
+- name: Civic participation platform
+  line: Selling accessible consultation and deliberation software to public agencies
+  kind: own
+  start: Prototype consultations with a community organisation
+  needs: portfolio
+- name: Public interest investigations studio
+  line: Producing donor-funded document investigations for courts, journalists, and communities
+  kind: own
+  start: Publish one rigorous, sourced local investigation
+  needs: portfolio
+- name: Policy training company
+  line: Teaching officials practical skills like procurement, consultation, and regulatory drafting
+  kind: own
+  start: Run a paid workshop for one agency
+  needs: portfolio
+- name: Legal aid access venture
+  line: Building multilingual guided tools that connect people to affordable representation
+  kind: own
+  start: Partner with a clinic on one problem
+  needs: portfolio
+- name: Regional policy research institute
+  line: Running funded research programmes on water, cities, or democratic governance
+  kind: own
+  start: Begin with commissioned research and university partners
+  needs: postgrad
+- name: Freedom of information requester
+  line: Filing targeted requests and selling verified findings to newsrooms
+  kind: solo
+  start: Build a portfolio of successful disclosures
+  needs: portfolio
+- name: Hansard transcription specialist
+  line: Producing verbatim, speaker-labelled records of assemblies and public inquiries
+  kind: solo
+  start: Practise transcription and approach legislative service providers
+  needs: course
+- name: Policy visualisation designer
+  line: Turning budgets, statutes, and consultation evidence into commissioned visual explanations
+  kind: solo
+  start: Publish three redesigned public documents
+  needs: portfolio
+- name: Mutual aid legal clinic organiser
+  line: Coordinating volunteer lawyers and interpreters for free community advice sessions
+  kind: purpose
+  start: Volunteer with an established community clinic
+  needs: none
+- name: Treaty implementation campaigner
+  line: Pressing governments to ratify and enforce human rights commitments
+  kind: purpose
+  start: Join an NGO advocacy or research team
+  needs: degree
+- name: Parliamentary radio producer
+  line: Making live chamber broadcasts and explanatory audio for public access
+  kind: odd
+  start: Learn audio production and cover local meetings
+  needs: portfolio
+- name: War crimes open-source investigator
+  line: Geolocating footage and preserving digital evidence for accountability cases
+  kind: odd
+  start: Train in verification and secure evidence handling
+  needs: course
+- name: Disaster insurance policy modeller
+  line: Designing sovereign insurance triggers using climate risk and public finance
+  kind: odd
+  start: Combine actuarial study with disaster policy placements
+  needs: postgrad
+Teaching and social work:
+- name: Classroom Teaching Assistant
+  line: Support teachers, supervise pupils, and help children understand daily lessons.
+  kind: job
+  start: Apply locally with school experience or volunteering
+  needs: none
+- name: Residential Care Worker
+  line: Support young people daily in children's homes or supported accommodation.
+  kind: job
+  start: Apply for trainee roles with background checks
+  needs: none
+- name: Prison Education Officer
+  line: Teach literacy, numeracy, or vocational skills inside secure institutions.
+  kind: job
+  start: Apply through prison education contractors or colleges
+  needs: course
+- name: Outdoor Learning Instructor
+  line: Lead expeditions and activities that build confidence, teamwork, and resilience.
+  kind: job
+  start: Gain activity qualifications and seasonal centre experience
+  needs: course
+- name: School Social Worker
+  line: Help pupils facing safeguarding, attendance, family, and emotional difficulties.
+  kind: job
+  start: Complete accredited social work training and placements
+  needs: degree
+- name: Special Educational Needs Coordinator
+  line: Coordinate support plans and provision across a whole school.
+  kind: job
+  start: Train as teacher then complete required qualification
+  needs: postgrad
+- name: Educational Psychologist
+  line: Assess learning needs and advise schools, families, and authorities.
+  kind: job
+  start: Study psychology then complete professional doctoral training
+  needs: postgrad
+- name: International School Teacher
+  line: Teach your subject abroad, often using international curricula.
+  kind: job
+  start: Earn teaching qualification and apply through recruiters
+  needs: degree
+- name: University Widening Participation Officer
+  line: Run outreach programmes helping underrepresented students enter and succeed at university.
+  kind: job
+  start: Start through student ambassador work or administration
+  needs: degree
+- name: Child Protection Social Worker
+  line: Investigate risks and coordinate support for vulnerable children and families.
+  kind: job
+  start: Complete approved social work degree and registration
+  needs: degree
+- name: Education Policy Researcher
+  line: Analyse evidence and write recommendations for ministries, think tanks, or universities.
+  kind: job
+  start: Build research skills through degrees and assistantships
+  needs: postgrad
+- name: Speech and Language Therapist
+  line: Assess communication difficulties and deliver therapy in schools or clinics.
+  kind: job
+  start: Complete accredited therapy degree and professional registration
+  needs: degree
+- name: Mobile Tutoring Cooperative
+  line: Run neighbourhood tutoring with shared booking, curriculum, and fair pricing.
+  kind: own
+  start: Recruit tutors and pilot with local families
+  needs: none
+- name: Accessible Learning Materials Studio
+  line: Produce easy-read, translated, tactile, and screen-reader-friendly educational resources.
+  kind: own
+  start: Create samples and sell to disability organisations
+  needs: portfolio
+- name: Teacher Wellbeing Service
+  line: Sell schools facilitated peer support, workload workshops, and retention programmes.
+  kind: own
+  start: Pilot sessions with teachers and gather outcomes
+  needs: course
+- name: Foster Care Training Agency
+  line: Deliver accredited preparation and continuing training for foster carers.
+  kind: own
+  start: Partner with experienced practitioners and local authorities
+  needs: degree
+- name: Rural Learning Pod Network
+  line: Operate small community classrooms combining tutors, connectivity, and local mentors.
+  kind: own
+  start: Test one pod with community partners
+  needs: none
+- name: Safeguarding Software Startup
+  line: Build secure case-recording and referral tools for small social care providers.
+  kind: own
+  start: Interview practitioners and prototype with technical cofounder
+  needs: portfolio
+- name: Neurodiversity Assessment Practice
+  line: Provide coordinated assessments, reports, and workplace or school recommendations.
+  kind: own
+  start: Gain clinical credentials then establish referral partnerships
+  needs: postgrad
+- name: Freelance Curriculum Designer
+  line: Write lessons, assessments, and teacher guides for publishers and nonprofits.
+  kind: solo
+  start: Publish sample units and pitch education providers
+  needs: portfolio
+- name: Educational Documentary Maker
+  line: Produce films about schools, families, and social issues for commissioners.
+  kind: solo
+  start: Make short films and pitch relevant producers
+  needs: portfolio
+- name: Independent Advocate
+  line: Help people understand choices and speak up in care meetings.
+  kind: solo
+  start: Train in advocacy and join referral panels
+  needs: course
+- name: Community Social Work Charity
+  line: Run outreach, casework, and peer support around one unmet local need.
+  kind: purpose
+  start: Register appropriately and fund a small pilot
+  needs: none
+- name: Youth Participation Campaigner
+  line: Organise young people to influence education, care, and public services.
+  kind: purpose
+  start: Volunteer with youth organisations and facilitate campaigns
+  needs: none
+- name: Court Education Liaison
+  line: Arrange schooling and information for children involved in legal proceedings.
+  kind: odd
+  start: Move from youth justice or court support
+  needs: degree
+- name: Humanitarian Education Cluster Officer
+  line: Coordinate emergency schooling among agencies during conflicts and disasters.
+  kind: odd
+  start: Gain field experience and learn coordination systems
+  needs: degree
+- name: Museum Social Prescribing Programmer
+  line: Design museum activities referred by health services for loneliness or recovery.
+  kind: odd
+  start: Combine museum volunteering with community health partnerships
+  needs: portfolio
+Trades and hands-on work:
+- name: Electrician apprentice
+  line: Install, test and repair wiring in homes, sites and factories
+  kind: job
+  start: Join an apprenticeship through local electrical contractors
+  needs: course
+- name: Shipyard welder
+  line: Fabricate and weld hull sections, pipes and heavy steel structures
+  kind: job
+  start: Complete welding tickets then apply to yards
+  needs: course
+- name: Elevator technician
+  line: Service lifts, diagnose faults and modernise ageing control systems
+  kind: job
+  start: Apply for manufacturer or union apprenticeship schemes
+  needs: course
+- name: Surgical instrument technician
+  line: Assemble, calibrate and repair precision tools used in operating theatres
+  kind: job
+  start: Train with medical device manufacturers or hospitals
+  needs: course
+- name: Wind turbine technician
+  line: Climb turbines to maintain gearboxes, blades and electrical systems
+  kind: job
+  start: Get safety training and a technical certificate
+  needs: course
+- name: Geological driller
+  line: Operate rigs extracting rock cores for mining and research
+  kind: job
+  start: Start as a drilling assistant on rotations
+  needs: none
+- name: Robotics maintenance engineer
+  line: Keep automated production lines, sensors and industrial robots running
+  kind: job
+  start: Study mechatronics then join a graduate scheme
+  needs: degree
+- name: Prosthetics fabrication specialist
+  line: Build and fit custom sockets, limbs and supportive orthotic devices
+  kind: job
+  start: Complete accredited prosthetics and orthotics training
+  needs: degree
+- name: Heritage conservation scientist
+  line: Test materials and develop treatments preserving buildings and artefacts
+  kind: job
+  start: Take conservation science through doctoral research
+  needs: postgrad
+- name: Motor vehicle damage assessor
+  line: Inspect crashed vehicles and specify safe, costed repair methods
+  kind: job
+  start: Learn body repair then gain assessing qualifications
+  needs: course
+- name: Theatrical armourer
+  line: Maintain stage weapons and manage safe handling during productions
+  kind: job
+  start: Train in props and obtain firearms licences
+  needs: course
+- name: Dialysis equipment technician
+  line: Install and maintain water systems and life-support treatment machines
+  kind: job
+  start: Enter hospital engineering as a trainee
+  needs: course
+- name: Mobile knife sharpening
+  line: Visit restaurants and homes sharpening blades on a scheduled round
+  kind: own
+  start: Buy sharpening equipment and recruit local customers
+  needs: course
+- name: Custom bicycle workshop
+  line: Design, assemble and repair bikes for commuters and enthusiasts
+  kind: own
+  start: Learn mechanics and open a small workshop
+  needs: course
+- name: Reclaimed timber furniture
+  line: Turn salvaged beams into furniture sold through local stockists
+  kind: own
+  start: Source timber and prototype a small range
+  needs: portfolio
+- name: Drill battery repair service
+  line: Rebuild tool battery packs and test recycled replacement cells
+  kind: own
+  start: Learn battery safety and approach trades suppliers
+  needs: course
+- name: Off-grid water installations
+  line: Design and install rainwater, filtration and pumping systems remotely
+  kind: own
+  start: Train in plumbing and target rural properties
+  needs: course
+- name: Microfactory making spare parts
+  line: Scan, machine and print discontinued components for local industries
+  kind: own
+  start: Prototype parts using makerspace equipment and contacts
+  needs: portfolio
+- name: Historic lime plastering company
+  line: Restore old walls using breathable plasters and traditional craft methods
+  kind: own
+  start: Apprentice with conservators before taking small contracts
+  needs: course
+- name: Aquaponics installation business
+  line: Build combined fish and vegetable systems for schools and farms
+  kind: own
+  start: Pilot one system and document its performance
+  needs: course
+- name: Commissioned sign painter
+  line: Hand-paint shopfronts, murals, vehicles and traditional gold-leaf lettering
+  kind: solo
+  start: Practice lettering and publish a photographed portfolio
+  needs: portfolio
+- name: Freelance 3D scanning
+  line: Capture objects and sites, delivering meshes for makers and engineers
+  kind: solo
+  start: Rent a scanner and complete sample scans
+  needs: portfolio
+- name: Bespoke leatherworker
+  line: Make commissioned bags, belts, cases and repairs for individual clients
+  kind: solo
+  start: Sell small pieces while building an online portfolio
+  needs: portfolio
+- name: Charity bicycle mechanic
+  line: Refurbish donated bikes and teach repair to low-income riders
+  kind: purpose
+  start: Volunteer with a community bike recycling charity
+  needs: none
+- name: Disaster shelter responder
+  line: Build emergency shelters, sanitation and repairs after floods or earthquakes
+  kind: purpose
+  start: Train and register with a humanitarian organisation
+  needs: course
+- name: Forensic 3D reconstruction
+  line: Scan crime scenes and fabricate models helping investigators test evidence
+  kind: odd
+  start: Combine spatial capture skills with forensic training
+  needs: degree
+- name: Theatrical prosthetics maker
+  line: Sculpt, mould and apply creature effects for film and performers
+  kind: odd
+  start: Build a effects portfolio through student productions
+  needs: portfolio
+- name: Underwater hull cleaner
+  line: Dive beneath vessels removing growth and inspecting running gear
+  kind: odd
+  start: Earn commercial diving and environmental cleaning certifications
+  needs: course
+- name: Musical instrument acoustics researcher
+  line: Prototype instruments and measure how materials and geometry shape sound
+  kind: odd
+  start: Combine instrument making with advanced acoustics research
+  needs: postgrad
+Food, travel and events:
+- name: Resort kids club host
+  line: Running games, crafts and activities for children at holiday resorts.
+  kind: job
+  start: Apply to seasonal resort or holiday park recruiters
+  needs: none
+- name: Cruise ship pastry cook
+  line: Baking bread and desserts in a ship's galley team.
+  kind: job
+  start: Start with kitchen experience then maritime certificates
+  needs: course
+- name: Airline cabin crew
+  line: Keeping passengers safe, fed and calm on flights.
+  kind: job
+  start: Apply directly once you meet airline requirements
+  needs: course
+- name: Restaurant commis chef
+  line: Prepping ingredients and learning stations in a professional kitchen.
+  kind: job
+  start: Walk into local kitchens offering trial shifts
+  needs: none
+- name: Hotel revenue analyst
+  line: Adjusting room prices and forecasts using booking demand data.
+  kind: job
+  start: Study hospitality, business or data analytics
+  needs: degree
+- name: Food safety inspector
+  line: Inspecting kitchens, factories and shops for hygiene compliance.
+  kind: job
+  start: Study environmental health and join government schemes
+  needs: degree
+- name: Tour operations coordinator
+  line: Fixing suppliers, itineraries and problems for package holiday groups.
+  kind: job
+  start: Begin in travel agency or hotel administration
+  needs: none
+- name: Museum events producer
+  line: Turning exhibitions into talks, dinners, launches and public programmes.
+  kind: job
+  start: Volunteer then take junior cultural events roles
+  needs: portfolio
+- name: Flavour research scientist
+  line: Designing and testing tastes, aromas and textures for products.
+  kind: job
+  start: Study food science then sensory research
+  needs: degree
+- name: Destination climate economist
+  line: Modelling tourism's value, emissions and climate risks for governments.
+  kind: job
+  start: Study economics then specialise in tourism policy
+  needs: postgrad
+- name: Stadium catering manager
+  line: Coordinating staff, stock and service across huge matchday crowds.
+  kind: job
+  start: Work matchdays then progress through supervisor roles
+  needs: none
+- name: Supper club host
+  line: Selling tickets for small themed dinners in borrowed spaces.
+  kind: own
+  start: Test one menu with friends and neighbours
+  needs: none
+- name: Van conversion caterer
+  line: Building a mobile kitchen serving one focused street-food menu.
+  kind: own
+  start: Validate dishes at markets before buying equipment
+  needs: course
+- name: Accessible trip planner
+  line: Creating and selling verified accessible holidays for disabled travellers.
+  kind: own
+  start: Audit local venues alongside disabled travellers
+  needs: portfolio
+- name: Local food tour company
+  line: Hiring guides and selling neighbourhood tasting walks to visitors.
+  kind: own
+  start: Design one walk and recruit paying testers
+  needs: none
+- name: Retreat venue matchmaker
+  line: Finding and packaging venues for companies running offsites and retreats.
+  kind: own
+  start: Build a small database of inspected venues
+  needs: portfolio
+- name: Festival reusable cup venture
+  line: Leasing, collecting and washing reusable cups for event organisers.
+  kind: own
+  start: Pilot a deposit scheme at community events
+  needs: none
+- name: Travel journaling kit
+  line: Designing physical kits combining prompts, maps and local food challenges.
+  kind: own
+  start: Sell a handmade batch through online marketplaces
+  needs: portfolio
+- name: Banquet leftovers logistics
+  line: Collecting safe surplus event food and redistributing it quickly.
+  kind: own
+  start: Partner with one venue and charity
+  needs: course
+- name: Wedding menu illustrator
+  line: Painting bespoke menus, venue maps and food illustrations for couples.
+  kind: solo
+  start: Share sample commissions in wedding communities
+  needs: portfolio
+- name: Hotel photographer
+  line: Shooting rooms, dishes and experiences for independent hospitality brands.
+  kind: solo
+  start: Trade practice shoots for portfolio permission
+  needs: portfolio
+- name: Travel newsletter writer
+  line: Publishing a paid niche newsletter about rail journeys or dining.
+  kind: solo
+  start: Choose a narrow obsession and publish weekly
+  needs: portfolio
+- name: Freelance interpreter guide
+  line: Guiding visitors while interpreting languages at sites and food markets.
+  kind: solo
+  start: Get local guiding licence and language proof
+  needs: course
+- name: Community fridge coordinator
+  line: Organising volunteers, food donations and safety at a neighbourhood fridge.
+  kind: purpose
+  start: Join a food rescue charity locally
+  needs: none
+- name: School meals campaigner
+  line: Researching and lobbying for better, fairer school food provision.
+  kind: purpose
+  start: Volunteer with a child nutrition organisation
+  needs: none
+- name: Disaster feeding volunteer lead
+  line: Training volunteers and planning mass catering after floods or conflicts.
+  kind: purpose
+  start: Train with an emergency response charity
+  needs: course
+- name: Fermentation library custodian
+  line: Maintaining live starter cultures and teaching visitors to use them.
+  kind: odd
+  start: Learn fermentation then approach food museums
+  needs: portfolio
+- name: Hotel sleep tester
+  line: Systematically testing rooms, noise, light and beds for improvement reports.
+  kind: odd
+  start: Publish detailed independent hotel sleep audits
+  needs: portfolio
+- name: Airline meals designer
+  line: Adapting recipes for altitude, reheating, allergies and tight galleys.
+  kind: odd
+  start: Enter catering product development or food science
+  needs: degree
+Sport and fitness:
+- name: Leisure centre lifeguard
+  line: Watching pools, preventing accidents, teaching water safety and responding to emergencies
+  kind: job
+  start: Complete lifeguard certification and apply locally
+  needs: course
+- name: Community sports coach
+  line: Running training sessions for schools, clubs and neighbourhood youth programmes
+  kind: job
+  start: Gain coaching badges through national sports bodies
+  needs: course
+- name: Gym equipment technician
+  line: Installing, maintaining and repairing treadmills, weights and fitness machines
+  kind: job
+  start: Learn through apprenticeship or equipment manufacturer training
+  needs: course
+- name: Sports kit designer
+  line: Designing performance clothing and footwear for athletic brands
+  kind: job
+  start: Study fashion or industrial design with sports focus
+  needs: degree
+- name: Exercise physiologist
+  line: Testing heart, lung and muscle function for patients and athletes
+  kind: job
+  start: Complete clinical exercise science degree and accreditation
+  needs: degree
+- name: Sports biomechanics researcher
+  line: Analysing movement patterns to improve performance and prevent injuries
+  kind: job
+  start: Pursue doctorate in biomechanics or movement science
+  needs: postgrad
+- name: Professional sports scout
+  line: Watching matches worldwide to identify promising athletes for clubs
+  kind: job
+  start: Build playing experience then take scouting courses
+  needs: course
+- name: Stadium operations coordinator
+  line: Managing matchday logistics, crowd safety, vendors and facility schedules
+  kind: job
+  start: Start in venue hospitality or events assistant
+  needs: none
+- name: Adaptive sports instructor
+  line: Teaching skiing, climbing or swimming to people with disabilities
+  kind: job
+  start: Train in adaptive recreation and disability inclusion
+  needs: course
+- name: Sports data analyst
+  line: Interpreting player statistics and tracking data for team decisions
+  kind: job
+  start: Study statistics and build sports analysis projects
+  needs: degree
+- name: Anti-doping testing officer
+  line: Collecting athlete samples and maintaining strict testing chain-of-custody procedures
+  kind: job
+  start: Apply to anti-doping agencies with science background
+  needs: degree
+- name: E-sports performance coach
+  line: Improving professional gamers' physical conditioning, reaction times and mental resilience
+  kind: job
+  start: Combine fitness qualifications with competitive gaming knowledge
+  needs: course
+- name: Mobile personal training
+  line: Running sessions in clients' homes, parks and workplaces
+  kind: own
+  start: Get certified then find first local clients
+  needs: course
+- name: Sports equipment rental
+  line: Renting kayaks, bikes or ski gear to tourists and locals
+  kind: own
+  start: Buy used equipment near popular activity spots
+  needs: none
+- name: Youth sports academy
+  line: Building a training school developing young athletes in your region
+  kind: own
+  start: Start weekend clinics then expand coaching staff
+  needs: course
+- name: Fitness app development
+  line: Creating workout tracking or coaching software for specific sports
+  kind: own
+  start: Prototype with no-code tools and test users
+  needs: portfolio
+- name: Sports recovery studio
+  line: Offering massage, compression therapy and ice baths to athletes
+  kind: own
+  start: Train in sports massage and lease small space
+  needs: course
+- name: Obstacle course events
+  line: Designing and running mud runs and adventure races
+  kind: own
+  start: Organise small local race to prove concept
+  needs: none
+- name: Athletic nutrition products
+  line: Developing energy bars or supplements for specific sports communities
+  kind: own
+  start: Test recipes with local athletes and gyms
+  needs: course
+- name: Freelance sports photography
+  line: Shooting matches, races and athlete portraits for media and teams
+  kind: solo
+  start: Build portfolio shooting amateur local events
+  needs: portfolio
+- name: Sports journalism
+  line: Writing match reports, athlete profiles and investigative sports stories
+  kind: solo
+  start: Start sports blog and pitch local publications
+  needs: portfolio
+- name: Custom training programming
+  line: Writing personalised workout plans for remote online clients
+  kind: solo
+  start: Get coaching certification and market through social media
+  needs: course
+- name: Sport for development
+  line: Using football or boxing programmes to support disadvantaged communities
+  kind: purpose
+  start: Volunteer with NGOs running community sports projects
+  needs: none
+- name: Physical activity policy
+  line: Advising governments on public health campaigns and active transport infrastructure
+  kind: purpose
+  start: Study public health or sports policy
+  needs: postgrad
+- name: Sports heritage curator
+  line: Preserving and displaying sporting history in museums and club archives
+  kind: odd
+  start: Study museum studies and volunteer at sports museums
+  needs: degree
+Games and interactive:
+- name: Game quality tester
+  line: Test unfinished games, reproduce bugs, and write clear reports.
+  kind: job
+  start: Apply to studios with careful bug examples.
+  needs: portfolio
+- name: Player community moderator
+  line: Keep player spaces safe, helpful, and welcoming.
+  kind: job
+  start: Volunteer in active communities, then apply.
+  needs: none
+- name: Player support specialist
+  line: Solve player account, payment, and technical problems.
+  kind: job
+  start: Learn support tools and apply globally.
+  needs: none
+- name: Game level designer
+  line: Build and tune spaces where gameplay happens.
+  kind: job
+  start: Publish polished levels using free editors.
+  needs: portfolio
+- name: Gameplay programmer
+  line: Code movement, combat, systems, and game features.
+  kind: job
+  start: Ship small games and share source code.
+  needs: portfolio
+- name: Game technical artist
+  line: Connect art tools, shaders, rigs, and engine performance.
+  kind: job
+  start: Rebuild effects and document your process.
+  needs: portfolio
+- name: Game audio designer
+  line: Create and implement sound effects, ambience, and music.
+  kind: job
+  start: Score short games and build a reel.
+  needs: portfolio
+- name: Esports team coach
+  line: Analyse matches, train players, and plan team strategy.
+  kind: job
+  start: Coach amateur teams and publish match analysis.
+  needs: portfolio
+- name: Games user researcher
+  line: Watch people play and turn observations into design decisions.
+  kind: job
+  start: Study psychology and run small playtests.
+  needs: degree
+- name: Game accessibility specialist
+  line: Find barriers and help teams support disabled players.
+  kind: job
+  start: Learn accessibility standards and audit indie games.
+  needs: course
+- name: Game economy analyst
+  line: Model currencies, prices, rewards, and long-term player behaviour.
+  kind: job
+  start: Study economics and analyse live games.
+  needs: degree
+- name: Graphics research engineer
+  line: Invent rendering techniques for faster, richer virtual worlds.
+  kind: job
+  start: Complete graphics research training and publish results.
+  needs: postgrad
+- name: Independent game microstudio
+  line: Make and sell small original games with contractors.
+  kind: own
+  start: Release tiny games before hiring anyone.
+  needs: portfolio
+- name: Tabletop game publisher
+  line: Develop, manufacture, and distribute original board or card games.
+  kind: own
+  start: Prototype publicly and validate demand through preorders.
+  needs: portfolio
+- name: Escape room venue
+  line: Design puzzles, operate rooms, and host paying groups.
+  kind: own
+  start: Test pop-up rooms before signing leases.
+  needs: none
+- name: Game server host
+  line: Rent reliable multiplayer servers and support community administrators.
+  kind: own
+  start: Resell capacity, then automate deployments and support.
+  needs: course
+- name: Modding tools shop
+  line: Sell software that helps players modify supported games.
+  kind: own
+  start: Build one useful tool for one community.
+  needs: portfolio
+- name: Interactive theatre company
+  line: Produce live stories where audiences shape the action.
+  kind: own
+  start: Stage small shows with local performers.
+  needs: portfolio
+- name: Freelance game translator
+  line: Adapt dialogue, menus, and cultural references between languages.
+  kind: solo
+  start: Translate free indie projects and gather references.
+  needs: portfolio
+- name: Commissioned pixel artist
+  line: Draw commissioned sprites, portraits, and animations for developers.
+  kind: solo
+  start: Post consistent samples and open small commissions.
+  needs: portfolio
+- name: Gaming video creator
+  line: Make videos or streams that build a paying audience.
+  kind: solo
+  start: Publish regularly around a clear niche.
+  needs: none
+- name: Museum games officer
+  line: Create playful exhibits and public programmes for museum visitors.
+  kind: purpose
+  start: Study heritage and volunteer on visitor programmes.
+  needs: degree
+- name: Charity gaming fundraiser
+  line: Run streams and tournaments that raise money for causes.
+  kind: purpose
+  start: Organise a small licensed charity stream.
+  needs: none
+- name: Pinball machine technician
+  line: Repair electromechanical machines for arcades, collectors, and bars.
+  kind: odd
+  start: Apprentice with an operator and learn electronics.
+  needs: course
+- name: Digital games archivist
+  line: Preserve old games, hardware, source code, and development records.
+  kind: odd
+  start: Study archives and volunteer with preservation collections.
+  needs: degree

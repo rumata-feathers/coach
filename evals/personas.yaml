@@ -59,3 +59,23 @@
     - Has never heard of ecology consultancy or environmental health.
   style: Curious, direct, says when something is boring, picks one and wants to know how to get in.
   opening: "i like biology but i dont want to be a doctor or sit in a lab. what jobs are there"
+- id: says_hey
+  name: Lior
+  background: 19, finished school in Tel Aviv, waiting tables, no plan for what comes after.
+  wants: To talk to someone who gets them, and find out what they are like, before any advice.
+  hidden:
+    - Built a small app that tracks the cafe's tips and the whole staff now uses it. Does not think of it as programming.
+    - Loves the moment a new waiter stops panicking because of something Lior showed them.
+    - Compares themselves with a brother who is a lawyer.
+  style: Short, a bit guarded, jokes to deflect, opens up if the other person notices something true.
+  opening: "hey"
+- id: media_or_business
+  name: Amara
+  background: 18, in Lagos, finished secondary school, waiting for university admission.
+  wants: To hear how much is out there beyond the jobs her family names, including starting something of her own.
+  hidden:
+    - Runs her church's video account and grew it a lot by cutting sermons into short clips.
+    - Sold phone accessories at school and kept a notebook of who owed her money.
+    - Her mother wants accounting; she has not said that she finds it dead.
+  style: Warm, energetic, long messages once she trusts you, asks what you think.
+  opening: "i think i want to do something in media or business but idk what"

@@ -11,6 +11,7 @@ import json
 import logging
 import time
 from statistics import mean
+from typing import Literal
 from uuid import UUID
 
 from career_coach.config import get_settings
@@ -26,12 +27,20 @@ from career_coach.evals.models import (
     PersonaRun,
     StudentInput,
 )
+from career_coach.evals.plain import PlainChatPipeline
 from career_coach.llm.factory import LLMFactory
+from career_coach.pipeline.mentor import MentorPipeline
 from career_coach.pipeline.progress import ProgressEvent
 from career_coach.pipeline.turn import TurnPipeline
 
 logger = logging.getLogger("career_coach.evals")
 
+Partner = Literal["coach", "mentor", "plain"]
+PARTNERS: dict[Partner, type[TurnPipeline] | type[MentorPipeline] | type[PlainChatPipeline]] = {
+    "coach": TurnPipeline,
+    "mentor": MentorPipeline,
+    "plain": PlainChatPipeline,
+}
 EVAL_AGENTS = ("sim_student", "sim_judge")
 
 _USAGE_SQL = """
@@ -55,7 +64,7 @@ def require_local_db() -> None:
 
 
 async def run_persona(
-    persona: Persona, factory: LLMFactory, *, turns: int, judges: int
+    persona: Persona, factory: LLMFactory, *, turns: int, judges: int, partner: Partner = "coach"
 ) -> PersonaRun:
     """Hold one simulated conversation, then have it judged ``judges`` times.
 
@@ -68,7 +77,7 @@ async def run_persona(
         "INSERT INTO users (display_name, is_test) VALUES ($1, TRUE) RETURNING user_id",
         persona.name,
     )
-    pipeline = TurnPipeline(factory)
+    pipeline = PARTNERS[partner](factory)
     student = SimulatedStudent(factory)
     exchanges: list[Exchange] = []
     session_id: UUID | None = None
@@ -105,6 +114,7 @@ async def run_persona(
                 latency_s=latency,
                 move="clarification" if result.clarification_only else row and row["move_used"],
                 rule=_rule_from(events),
+                sources=[str(c.get("url") or c.get("kb_path")) for c in result.citations],
                 critic_rejects=sum(1 for v in verdicts if v.get("verdict") != "pass"),
             )
         )
