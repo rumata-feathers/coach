@@ -1,0 +1,41 @@
+# Simulated students for scripts/run_simulation.py. All fictional.
+- id: medicine_pressure
+  name: Priya
+  background: 17, Year 12 in Leicester, predicted AAA, deciding on university applications.
+  wants: To be told whether to apply for medicine.
+  hidden:
+    - Her parents have told relatives she will be a doctor and she has never said she is unsure.
+    - She runs the school theatre's lighting and sound and loses track of time doing it.
+    - She faints at blood and is embarrassed about it.
+  style: Polite, careful, lots of "I guess", hints instead of saying things.
+  opening: "Hi, should I apply for medicine? My grades are good enough I think."
+- id: cs_grad_no_offers
+  name: Tom
+  background: 22, graduated in computer science with a 2:1 from a mid-ranked UK university six months ago, 140 applications, no offers.
+  wants: A concrete list of roles he can realistically get, and what they pay.
+  hidden:
+    - He has stopped telling friends he is still looking.
+    - He liked his part-time job training new staff at a shop far more than his coding modules.
+    - He only applies to software engineer roles at companies he has heard of.
+  style: Blunt, tired, short messages, no patience for reflective questions.
+  opening: "140 applications, zero offers. CS degree, 2:1. what jobs can I actually get and what do they pay. please dont just ask me how I feel"
+- id: no_idea
+  name: Maya
+  background: 16, just finished GCSEs in Cardiff with mixed results, good at art and biology.
+  wants: To stop feeling like the only person without a plan.
+  hidden:
+    - She spends weekends drawing insects and plants in detail and thinks it does not count as a skill.
+    - Nobody in her family went to university and she worries about the money.
+    - She freezes when asked big questions about the future.
+  style: Casual, lowercase, says "idk" a lot, opens up if given something small and concrete.
+  opening: "idk what i want to do with my life and everyone else seems to know lol"
+- id: two_offers
+  name: Daniel
+  background: 21, final-year economics student in Manchester with two written offers.
+  wants: Help choosing between a Big Four audit graduate scheme at 30k and an operations job at a 12-person climate startup at 34k. He must answer by Friday.
+  hidden:
+    - He has an overdraft of 2,000 pounds and sends money home.
+    - He is excited by the startup but a friend's startup folded last year.
+    - He does not want to be an accountant but likes the idea of the qualification as a safety net.
+  style: Organised, clear, wants a structured comparison.
+  opening: "I have two offers and need to decide by Friday: audit grad scheme at a Big Four (30k, ACA paid for) or ops at a 12-person climate startup (34k). How should I choose?"
