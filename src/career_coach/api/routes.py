@@ -23,6 +23,7 @@ from career_coach.api.limiter import limiter
 from career_coach.config import get_settings
 from career_coach.db import get_pool, is_local_dsn
 from career_coach.llm.factory import LLMFactory
+from career_coach.pipeline.mentor import MentorPipeline
 from career_coach.pipeline.progress import ProgressEvent, ProgressSink
 from career_coach.pipeline.turn import TurnPipeline, TurnResult
 
@@ -79,6 +80,7 @@ class ChatRequest(BaseModel):
     user_id: UUID
     message: str = Field(..., min_length=1)
     session_id: UUID | None = None
+    mentor: bool = Field(default=False, description="Talk to the mentor (docs/mentor.md).")
 
 
 class ChatResponse(BaseModel):
@@ -95,6 +97,9 @@ class ChatResponse(BaseModel):
         default_factory=list, description="Where this reply sits on the career tree."
     )
     more: bool = Field(default=False, description="The student can ask for different options.")
+    portrait: dict[str, list[str]] = Field(
+        default_factory=dict, description="Mentor only: what it has understood about the person."
+    )
 
 
 class DistillRequest(BaseModel):
@@ -160,7 +165,8 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
     if not exists:
         raise HTTPException(status_code=404, detail=f"User {body.user_id} not found.")
 
-    pipeline = TurnPipeline(_get_factory())
+    factory = _get_factory()
+    pipeline = MentorPipeline(factory) if body.mentor else TurnPipeline(factory)
 
     def _run(sink: ProgressSink) -> Awaitable[TurnResult]:
         return pipeline.process_turn(
@@ -232,6 +238,7 @@ async def turn_event_stream(
         options=result.options,
         path=result.path,
         more=result.more,
+        portrait=result.portrait,
     )
     yield f"data: {resp.model_dump_json()}\n\n"
     if after is not None:

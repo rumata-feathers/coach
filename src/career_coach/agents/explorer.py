@@ -66,7 +66,7 @@ class Explorer(Agent):
             out.tokens_in += spent[0]
             out.tokens_out += spent[1]
         fitted = fit_to_level(draft, data)
-        text, citations = _cite(render(fitted, data), sources)
+        text, citations = cite(render(fitted, data), sources)
         out.response_text = text
         out.citations = citations
         out.options = [
@@ -267,7 +267,7 @@ def _findings_for_prompt(
     ]
 
 
-def _cite(text: str, sources: list[Citation]) -> tuple[str, list[Citation]]:
+def cite(text: str, sources: list[Citation]) -> tuple[str, list[Citation]]:
     """Renumber markers to the sources actually used and drop invalid ones."""
     used: list[int] = []
 

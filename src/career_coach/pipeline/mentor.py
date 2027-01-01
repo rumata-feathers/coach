@@ -1,0 +1,200 @@
+"""The mentor's turn: one writer, search only for facts, checks by risk.
+
+Runs beside :class:`~career_coach.pipeline.turn.TurnPipeline` while the owner
+compares them (docs/mentor.md). Same inputs, same :class:`TurnResult`.
+
+    load portrait -> Mentor -> [search -> Mentor] -> Supervisor + [Critic] -> save
+
+The portrait lives in ``turns.intent_packet``, so no table changes.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from uuid import UUID
+
+from career_coach.agents.critic import Critic
+from career_coach.agents.mentor import Mentor
+from career_coach.agents.supervisor import Supervisor
+from career_coach.config import get_settings
+from career_coach.llm.factory import LLMFactory
+from career_coach.memory.episodic import EpisodicRepo, Session
+from career_coach.models.agent_io import (
+    Citation,
+    CoachOutput,
+    CriticInput,
+    CriticVerdict,
+    Finding,
+    SupervisorInput,
+)
+from career_coach.models.intent import IntentPacket
+from career_coach.models.mentor import MentorInput, MentorOutput, Portrait
+from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_sink
+from career_coach.pipeline.turn import TurnResult
+from career_coach.web.client import WebSearchClient
+from career_coach.web.factory import get_client
+
+logger = logging.getLogger("career_coach.pipeline.mentor")
+
+FLOW = "mentor"
+_RESULTS_PER_QUERY = 4
+_SNIPPET_CHARS = 600
+
+
+class MentorPipeline:
+    """Stateless service that answers one message as the mentor."""
+
+    def __init__(self, factory: LLMFactory, *, web: WebSearchClient | None = None) -> None:
+        """Build the agents. ``web`` defaults to the configured search client."""
+        self._mentor = Mentor(factory)
+        self._critic = Critic(factory)
+        self._supervisor = Supervisor(factory)
+        self._episodic = EpisodicRepo()
+        self._web = web
+
+    async def process_turn(
+        self,
+        user_id: UUID,
+        user_message: str,
+        session_id: UUID | None = None,
+        on_progress: ProgressSink | None = None,
+    ) -> TurnResult:
+        """Answer one message and save the turn."""
+        token = set_sink(on_progress)
+        try:
+            return await self._process(user_id, user_message, session_id)
+        finally:
+            reset_sink(token)
+
+    async def drain_background(self) -> None:
+        """Nothing runs after the reply; present so both pipelines look the same."""
+
+    async def _process(self, user_id: UUID, message: str, session_id: UUID | None) -> TurnResult:
+        emit("understander")
+        session, saved = await asyncio.gather(
+            self._session(user_id, session_id), self._episodic.latest_portrait(user_id, FLOW)
+        )
+        data = MentorInput(
+            user_message=message,
+            portrait=Portrait.model_validate(saved or {}),
+            recent_turns=await self._episodic.get_recent(session.session_id, limit=20),
+        )
+        emit("coach")
+        out = await self._mentor.run(data, user_id=user_id)
+        drafts = [out]
+        if out.search:
+            emit("researcher", {"queries": out.search})
+            found = await self._look_up(out.search)
+            data = data.model_copy(update={"findings": found, "portrait": out.portrait})
+            emit("coach")
+            out = await self._mentor.run(data, user_id=user_id)
+            drafts.append(out)
+
+        emit("critic" if data.findings is not None else "supervisor")
+        event, verdict = await asyncio.gather(
+            self._supervisor.run(
+                SupervisorInput(
+                    user_message=message,
+                    response_text=out.response_text,
+                    specific_ask=message,
+                    flow_used=FLOW,
+                ),
+                user_id=user_id,
+            ),
+            self._criticise(data, out, user_id),
+        )
+        if verdict is not None and verdict.verdict != "pass":
+            complaints = [*verdict.specific_complaints, verdict.suggested_fix or ""]
+            feedback = "; ".join(c for c in complaints if c)
+            out = await self._mentor.run(
+                data.model_copy(update={"feedback": feedback}), user_id=user_id
+            )
+            drafts.append(out)
+
+        text = out.response_text
+        blocked = event.action == "block" and event.scripted_override
+        if blocked:
+            text = event.scripted_override or text
+        turn_id = await self._episodic.save_turn(
+            session_id=session.session_id,
+            user_id=user_id,
+            user_message=message,
+            assistant_message=text,
+            intent_packet={
+                "portrait": out.portrait.model_dump(),
+                "kind": out.kind,
+                "checks": out.failures,
+            },
+            flow_used=FLOW,
+            critic_verdicts=[verdict.model_dump()] if verdict else None,
+            tokens_used={
+                "input": sum(d.tokens_in for d in drafts),
+                "output": sum(d.tokens_out for d in drafts),
+            },
+            deployment_version=get_settings().deployment_version,
+        )
+        return TurnResult(
+            response=text,
+            turn_id=turn_id,
+            session_id=session.session_id,
+            citations=[] if blocked else [c.model_dump(mode="json") for c in out.citations],
+            portrait=out.portrait.model_dump(),
+        )
+
+    async def _session(self, user_id: UUID, session_id: UUID | None) -> Session:
+        """The person's own session, or a new one."""
+        if session_id is not None:
+            session = await self._episodic.get_session(session_id)
+            if session is not None and session.user_id == user_id:
+                return session
+        return await self._episodic.create_session(user_id)
+
+    async def _look_up(self, queries: list[str]) -> list[Finding]:
+        """Search every query at once; a failed search is an empty one."""
+        if self._web is None:
+            self._web = get_client("researcher")
+        results = await asyncio.gather(
+            *(self._web.search(q, max_results=_RESULTS_PER_QUERY) for q in queries),
+            return_exceptions=True,
+        )
+        findings: dict[str, Finding] = {}
+        for result in results:
+            if isinstance(result, BaseException):
+                logger.warning("Search failed; answering without it: %r", result)
+                continue
+            for page in result:
+                findings.setdefault(
+                    page.url,
+                    Finding(
+                        claim=f"{page.title}: {(page.content or page.snippet)[:_SNIPPET_CHARS]}",
+                        confidence=0.6,
+                        citations=[Citation(url=page.url, title=page.title)],
+                    ),
+                )
+        return list(findings.values())
+
+    async def _criticise(
+        self, data: MentorInput, out: MentorOutput, user_id: UUID
+    ) -> CriticVerdict | None:
+        """Check a reply that rests on looked-up facts; others need no Critic."""
+        if data.findings is None or out.fallback_reason:
+            return None
+        said = [t.user_message for t in data.recent_turns if t.user_message]
+        return await self._critic.run(
+            CriticInput(
+                coach_output=CoachOutput(response_text=out.response_text),
+                student_said=[*said, data.user_message],
+                intent_packet=IntentPacket(
+                    session_theory="",
+                    turn_intent="research",
+                    specific_ask=data.user_message,
+                    emotional_tenor="",
+                    clarity_score=1.0,
+                ),
+                move="landscape_map",
+                has_research=bool(data.findings),
+                findings=data.findings,
+            ),
+            user_id=user_id,
+        )

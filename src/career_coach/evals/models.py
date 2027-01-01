@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -38,6 +39,7 @@ class Exchange(BaseModel):
     move: str | None = None
     rule: str | None = None
     critic_rejects: int = 0
+    sources: list[str] = Field(default_factory=list, description="Pages cited, in [n] order.")
     error: str | None = None
 
 
@@ -78,6 +80,26 @@ class Judgement(BaseModel):
         """Unweighted mean of the six scores."""
         scores: list[int] = [getattr(self, n) for n in SCORE_NAMES]
         return sum(scores) / len(scores)
+
+
+class PairInput(BaseModel):
+    """Two conversations the same student had, with the partners' names hidden."""
+
+    persona: Persona
+    first: list[Exchange]
+    second: list[Exchange]
+
+
+class PairVerdict(BaseModel):
+    """Which conversation was better on each question; "tie" is allowed."""
+
+    knows_them: Literal["first", "second", "tie"]
+    told_them_something: Literal["first", "second", "tie"]
+    opened_the_world: Literal["first", "second", "tie"]
+    felt_like_a_person: Literal["first", "second", "tie"]
+    trustworthy: Literal["first", "second", "tie"]
+    overall: Literal["first", "second", "tie"]
+    why: str
 
 
 class AgentUsage(BaseModel):

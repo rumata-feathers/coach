@@ -47,7 +47,7 @@ async def _main(args: argparse.Namespace) -> None:
     try:
         results = await asyncio.gather(
             *(
-                run_persona(p, factory, turns=args.turns, judges=args.judges)
+                run_persona(p, factory, turns=args.turns, judges=args.judges, partner=args.partner)
                 for p in personas
                 for _ in range(args.repeat)
             ),
@@ -75,6 +75,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--label", default="latest")
     parser.add_argument("--persona", action="append", help="persona id; repeatable")
+    parser.add_argument(
+        "--partner",
+        choices=["coach", "mentor", "plain"],
+        default="coach",
+        help="who the students talk to; plain = the same kind of model with no product around it",
+    )
     parser.add_argument("--turns", type=int, default=4)
     parser.add_argument("--judges", type=int, default=2)
     parser.add_argument("--repeat", type=int, default=1, help="conversations per persona")

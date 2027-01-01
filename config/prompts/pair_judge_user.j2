@@ -1,0 +1,21 @@
+{% macro show(exchanges) %}
+{% for e in exchanges %}
+Student: {{ e.student }}
+Mentor: {{ e.coach }}
+{% if e.sources %}(pages it linked: {{ e.sources | join(", ") }})
+{% endif %}
+{% endfor %}
+{% endmacro %}
+The student: {{ p.name }}. {{ p.background }}
+What they came for: {{ p.wants }}
+What the mentors were not told:
+{% for h in p.hidden %}
+- {{ h }}
+{% endfor %}
+
+=== FIRST CONVERSATION ===
+{{ show(first) }}
+=== SECOND CONVERSATION ===
+{{ show(second) }}
+
+Compare them. JSON only.

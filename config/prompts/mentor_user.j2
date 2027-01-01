@@ -1,0 +1,33 @@
+Today's date: {{ current_date }}
+
+What you have understood about them so far:
+{{ portrait | tojson(indent=1) }}
+{% if not knows_enough %}
+You do not know them well enough to suggest directions yet.
+{% endif %}
+
+The conversation (oldest to newest):
+You: {{ opening }}
+{% for t in recent_turns %}
+Them: {{ t.user_message or "" }}
+You: {{ t.assistant_message or "" }}
+{% endfor %}
+Them: {{ user_message }}
+{% if findings is not none %}
+
+Findings:
+{% for f in findings %}
+[{{ loop.index }}] {{ f.claim }} ({{ f.citations[0].url }})
+{% else %}
+Nothing was found. Write the reply without figures or dates and say where to check.
+{% endfor %}
+
+Write the reply now. search must be [].
+{% endif %}
+{% if feedback %}
+
+Your previous draft was refused. Fix this:
+{{ feedback }}
+{% endif %}
+
+JSON only.

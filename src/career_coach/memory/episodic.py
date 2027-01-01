@@ -187,6 +187,21 @@ class EpisodicRepo:
             )
         return count
 
+    async def latest_portrait(self, user_id: UUID, flow: str) -> dict[str, Any] | None:
+        """The portrait saved with this person's last ``flow`` turn, in any session."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            packet = await conn.fetchval(
+                """
+                SELECT intent_packet FROM turns
+                WHERE user_id = $1 AND flow_used = $2
+                ORDER BY created_at DESC LIMIT 1
+                """,
+                user_id,
+                flow,
+            )
+        return (packet or {}).get("portrait")
+
     async def get_recent(self, session_id: UUID, limit: int = 5) -> list[TurnSummary]:
         """Return the most recent turns in chronological (ascending) order."""
         pool = await get_pool()

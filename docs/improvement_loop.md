@@ -46,6 +46,15 @@ personas only, so compare like with like.
 | 2027-01-01 | Explorer, before the Critic fix (6) | 3.26 | 13.9 s | $0.0042 | Critic rejected good drafts: it never saw the student's own words |
 | 2027-01-01 | Explorer (6) | 3.93 | 12.9 s | $0.0043 | slowest reply 37 s; level on quality, so it ships on speed, cost and the tree |
 | 2027-01-01 | Ask first, wider lists (6) | 3.92 | 10.3 s | $0.0039 | level on quality; every list now has own-business and lesser-known options |
+| 2027-01-01 | Coach, eight students, six messages each | 3.83 | 12.1 s | $0.0039 | new, longer test; not comparable with the rows above |
+| 2027-01-01 | Mentor, first version (8 x 6) | 4.38 | 7.5 s | $0.0020 | beats the coach 12 to 4 blind |
+| 2027-01-01 | Mentor, fewer figures, opens up sooner (8 x 6) | 4.50 | 7.8 s | $0.0021 | level with a plain Kimi K3.1 Pro chat, 8 to 8 |
+| 2027-01-01 | Plain chat, Kimi K3.1 Pro (8 x 6) | 4.31 | 7.2 s | $0.0148 | the bar; not Opus, which needs a key |
+
+Blind comparison (`scripts/compare_runs.py`, 16 judgements, order swapped):
+against the plain chat the mentor wins on knowing the person (12 to 4), telling
+them something about themselves (13 to 2) and feeling like a person (10 to 4), and loses
+badly on trustworthy facts (2 to 13). That is the next thing to fix.
 
 ### Which model writes the replies (2027-01-01)
 
@@ -65,5 +74,5 @@ there is no Anthropic key here.
 
 ## Money spent on runs
 
-2027-01-01: about $2.30 in estimated model cost. Searches use Tavily's free plan (1,000 a month);
+2027-01-01: about $4.10 in estimated model cost. Searches use Tavily's free plan (1,000 a month);
 one researched reply uses up to four.
