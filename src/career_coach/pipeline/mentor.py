@@ -34,12 +34,14 @@ from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_s
 from career_coach.pipeline.turn import TurnResult
 from career_coach.web.client import WebSearchClient
 from career_coach.web.factory import get_client
+from career_coach.web.sources import trust_rank
 
 logger = logging.getLogger("career_coach.pipeline.mentor")
 
 FLOW = "mentor"
-_RESULTS_PER_QUERY = 4
-_SNIPPET_CHARS = 600
+_RESULTS_PER_QUERY = 5
+_SNIPPET_CHARS = 1200
+_MAX_FINDINGS = 9
 
 
 class MentorPipeline:
@@ -80,16 +82,8 @@ class MentorPipeline:
             portrait=Portrait.model_validate(saved or {}),
             recent_turns=await self._episodic.get_recent(session.session_id, limit=20),
         )
-        emit("coach")
-        out = await self._mentor.run(data, user_id=user_id)
-        drafts = [out]
-        if out.search:
-            emit("researcher", {"queries": out.search})
-            found = await self._look_up(out.search)
-            data = data.model_copy(update={"findings": found, "portrait": out.portrait})
-            emit("coach")
-            out = await self._mentor.run(data, user_id=user_id)
-            drafts.append(out)
+        drafts: list[MentorOutput] = []
+        data, out = await self._answer(data, drafts, user_id)
 
         emit("critic" if data.findings is not None else "supervisor")
         event, verdict = await asyncio.gather(
@@ -107,10 +101,8 @@ class MentorPipeline:
         if verdict is not None and verdict.verdict != "pass":
             complaints = [*verdict.specific_complaints, verdict.suggested_fix or ""]
             feedback = "; ".join(c for c in complaints if c)
-            out = await self._mentor.run(
-                data.model_copy(update={"feedback": feedback}), user_id=user_id
-            )
-            drafts.append(out)
+            again = data.model_copy(update={"feedback": feedback})
+            data, out = await self._answer(again, drafts, user_id)
 
         text = out.response_text
         blocked = event.action == "block" and event.scripted_override
@@ -125,6 +117,8 @@ class MentorPipeline:
                 "portrait": out.portrait.model_dump(),
                 "kind": out.kind,
                 "checks": out.failures,
+                "question": out.question.model_dump() if out.question else None,
+                "removed": out.removed,
             },
             flow_used=FLOW,
             critic_verdicts=[verdict.model_dump()] if verdict else None,
@@ -141,6 +135,22 @@ class MentorPipeline:
             citations=[] if blocked else [c.model_dump(mode="json") for c in out.citations],
             portrait=out.portrait.model_dump(),
         )
+
+    async def _answer(
+        self, data: MentorInput, drafts: list[MentorOutput], user_id: UUID
+    ) -> tuple[MentorInput, MentorOutput]:
+        """Write a reply, looking facts up first when the mentor asks to."""
+        emit("coach")
+        out = await self._mentor.run(data, user_id=user_id)
+        drafts.append(out)
+        if out.search:
+            emit("researcher", {"queries": out.search})
+            found = await self._look_up(out.search)
+            data = data.model_copy(update={"findings": found, "portrait": out.portrait})
+            emit("coach")
+            out = await self._mentor.run(data, user_id=user_id)
+            drafts.append(out)
+        return data, out
 
     async def _session(self, user_id: UUID, session_id: UUID | None) -> Session:
         """The person's own session, or a new one."""
@@ -172,7 +182,8 @@ class MentorPipeline:
                         citations=[Citation(url=page.url, title=page.title)],
                     ),
                 )
-        return list(findings.values())
+        ranked = sorted(findings.values(), key=lambda f: trust_rank(f.citations[0].url or ""))
+        return ranked[:_MAX_FINDINGS]
 
     async def _criticise(
         self, data: MentorInput, out: MentorOutput, user_id: UUID

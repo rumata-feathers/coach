@@ -9,23 +9,36 @@ we know the person, and sends a bad one back once.
 
 from __future__ import annotations
 
+import logging
 import re
 from datetime import date
-from typing import Literal
 from uuid import UUID
 
 from career_coach.agents.base import Agent
 from career_coach.agents.explorer import cite
 from career_coach.kb.career_map import sample_career_map
 from career_coach.llm.factory import LLMFactory
-from career_coach.models.mentor import MentorDraft, MentorInput, MentorOutput, Portrait
+from career_coach.models.mentor import (
+    MentorDraft,
+    MentorInput,
+    MentorOutput,
+    Portrait,
+    ReplyKind,
+)
+from career_coach.production.facts import unsupported, without
+from career_coach.web.sources import source_kind
 
-_MAX_WORDS: dict[Literal["talk", "open", "deep"], int] = {"talk": 90, "open": 230, "deep": 250}
+logger = logging.getLogger("career_coach.agents.mentor")
+
+_MAX_WORDS: dict[ReplyKind, int] = {"talk": 90, "open": 230, "deep": 260, "plan": 260}
 _SLACK = 1.3  # models count words badly; only clear overruns are sent back
-_MAX_TALK_TURNS = 5  # nobody should be questioned for longer than this
-_FIGURE = re.compile(r"[£$€₪₦]\s?\d|\d\s?%")
-_MAX_FIGURES = 5
+_MAX_TALK_TURNS = 6  # nobody should be questioned for longer than this
 _NAMED = re.compile(r"\*\*[^*]+\*\*")
+_FILLER = re.compile(
+    r"tell me more|how (?:does|did) that make you feel|anything else|does that make sense"
+    r"|what do you think\?|how do you feel|sound (?:right|good|fair)\?",
+    re.IGNORECASE,
+)
 
 
 class Mentor(Agent):
@@ -53,9 +66,19 @@ class Mentor(Agent):
                 problems = check(draft, data)
             out.tokens_in += spent[0]
             out.tokens_out += spent[1]
+        reply = draft.reply.strip()
+        if not reply and not draft.search:
+            reply = self.render_prompt("mentor_fallback.j2").strip()
+        if data.findings is not None or not draft.search:
+            out.removed = unsupported(reply, _texts(data), _said(data))
+        if out.removed:
+            logger.info("Cut %d unsupported sentence(s).", len(out.removed))
+            unknown = self.render_prompt("mentor_unknown.j2", n=_page_to_check(out.removed, data))
+            reply = without(reply, out.removed, instead=unknown.strip())
         sources = [f.citations[0] for f in data.findings or []]
-        out.response_text, out.citations = cite(draft.reply.strip(), sources)
+        out.response_text, out.citations = cite(reply, sources)
         out.kind = draft.kind
+        out.question = draft.question
         out.portrait = draft.portrait if draft.portrait != Portrait() else data.portrait
         out.search = draft.search[:3] if data.findings is None else []
         out.failures = list(problems)
@@ -67,7 +90,7 @@ class Mentor(Agent):
         def fallback() -> MentorDraft:
             return MentorDraft(reply=self.render_prompt("mentor_fallback.j2").strip())
 
-        ready = may_open(data.portrait, data)
+        missing = [] if _asked_enough(data) else data.portrait.missing()
         result = await self.run_structured(
             system_template="mentor_system.j2",
             user_template="mentor_user.j2",
@@ -77,7 +100,8 @@ class Mentor(Agent):
                 "current_date": date.today().isoformat(),
                 "opening": self.opening(),
                 "portrait": data.portrait.model_dump(),
-                "knows_enough": ready,
+                "missing": missing,
+                "kinds": [source_kind(f.citations[0].url or "") for f in data.findings or []],
                 "recent_turns": data.recent_turns,
                 "user_message": data.user_message,
                 "findings": data.findings,
@@ -86,7 +110,7 @@ class Mentor(Agent):
             output_model=MentorDraft,
             fallback=fallback,
             user_id=user_id,
-            log_input={"ready": ready, "findings": len(data.findings or [])},
+            log_input={"missing": missing, "findings": len(data.findings or [])},
         )
         return result.value, MentorOutput(
             response_text="",
@@ -100,46 +124,95 @@ class Mentor(Agent):
 # ------------------------------------------------------------------ pure helpers
 
 
-def may_open(portrait: Portrait, data: MentorInput) -> bool:
-    """Whether directions may be laid out, going by ``portrait``."""
-    return portrait.knows_enough() or len(data.recent_turns) >= _MAX_TALK_TURNS
+def _asked_enough(data: MentorInput) -> bool:
+    return len(data.recent_turns) >= _MAX_TALK_TURNS
+
+
+def _said(data: MentorInput) -> str:
+    """Everything the person has told us in this chat and before it."""
+    notes = [n for part in data.portrait.model_dump().values() for n in part]
+    earlier = [t.user_message or "" for t in data.recent_turns]
+    return " ".join([*notes, *earlier, data.user_message])
+
+
+def _page_to_check(removed: list[str], data: MentorInput) -> int | None:
+    """The page a cut sentence pointed to, or the most trustworthy one we have."""
+    count = len(data.findings or [])
+    cited = [int(n) for text in removed for n in re.findall(r"\[(\d+)\]", text)]
+    return next((n for n in cited if 1 <= n <= count), 1 if count else None)
+
+
+def _texts(data: MentorInput) -> list[str]:
+    return [f.claim for f in data.findings or []]
 
 
 def check(draft: MentorDraft, data: MentorInput) -> dict[str, str]:
     """Problems worth one redraft, as name to instruction."""
     if draft.search and data.findings is None:
         return {}
+    if draft.kind == "deep" and data.findings is None:
+        return {
+            "not_looked_up": "You went deep on a job without looking it up. Put 1 to 3 queries "
+            "in search for what it pays and how people get in where they live, and leave reply "
+            "empty."
+        }
     problems: dict[str, str] = {}
     text = draft.reply
     if not text.strip():
         problems["empty"] = "reply was empty. Write it."
-    lays_out = draft.kind == "open" or (draft.kind == "talk" and len(_NAMED.findall(text)) >= 3)
-    if lays_out and not draft.insisted and not may_open(draft.portrait, data):
-        problems["too_early"] = (
-            "You laid out directions before knowing them. Answer in one honest sentence, "
-            "then say what you notice about them or ask about one real moment."
-        )
     words = len(text.split())
     if words > _MAX_WORDS[draft.kind] * _SLACK:
         problems["too_long"] = f"{words} words; the limit is {_MAX_WORDS[draft.kind]}. Cut it."
-    if draft.kind == "talk" and text.count("?") > 2:
-        problems["too_many_questions"] = "Ask one question, the one that matters most."
-    if len(_FIGURE.findall(text)) > _MAX_FIGURES:
-        problems["figure_dump"] = "Too many figures. Keep the two or three that matter to them."
-    said = " ".join([data.user_message, *(t.user_message or "" for t in data.recent_turns)])
-    if any(
-        _FIGURE.search(line) and "[" not in line and not _all_from_them(line, said)
-        for line in text.splitlines()
-    ):
-        problems["uncited_figure"] = (
-            "A sum or percentage has no source number. Cite the finding it came from, or "
-            "leave the figure out."
+    problems |= _check_question(draft, data)
+    problems |= _check_directions(draft, data)
+    loose = unsupported(text, _texts(data), _said(data))
+    if loose:
+        problems["unsupported_fact"] = (
+            "These sentences state a figure or date that the page they cite does not have, or "
+            "cite nothing: " + " | ".join(loose) + ". Use what the finding says, or say you "
+            "don't know and point to the page to check."
         )
     return problems
 
 
-def _all_from_them(line: str, said: str) -> bool:
-    """True when every number in ``line`` was given by the person."""
-    known = set(re.findall(r"\d+", re.sub(r"(\d)k\b", r"\g<1>000", said.replace(",", ""))))
-    used = re.findall(r"\d+", re.sub(r"(\d)k\b", r"\g<1>000", line.replace(",", "")))
-    return set(used) <= known
+def _check_question(draft: MentorDraft, data: MentorInput) -> dict[str, str]:
+    """A question must be able to change something, or it is not asked."""
+    asked = draft.reply.count("?")
+    if not asked:
+        return {}
+    question = draft.question
+    if _FILLER.search(draft.reply) or question is None or not question.leads_somewhere():
+        return {
+            "idle_question": "The question changes nothing, whatever they answer. Drop it and end "
+            "on what you see, or ask one whose answers would lead you to different directions."
+        }
+    if draft.kind == "talk" and asked > 1:
+        return {"too_many_questions": "Ask one question, the one that matters most."}
+    about_them = question.missing not in ("decision", "pick")
+    if about_them and not draft.portrait.missing() and draft.kind == "talk":
+        return {
+            "enough_known": "You know enough about them. Stop asking and open up directions, or "
+            "answer what they asked."
+        }
+    return {}
+
+
+def _check_directions(draft: MentorDraft, data: MentorInput) -> dict[str, str]:
+    """Nothing is laid out too early, and what is laid out is wide."""
+    named = len(_NAMED.findall(draft.reply))
+    if draft.kind != "open" and not (draft.kind == "talk" and named >= 3):
+        return {}
+    missing = draft.portrait.missing()
+    if missing and not draft.insisted and not _asked_enough(data):
+        return {
+            "too_early": f"You laid out directions without knowing {', '.join(missing)}. Give a "
+            "quick taste in one sentence at most, without a list, and say what you still need "
+            "to know."
+        }
+    kinds = {d.kind for d in draft.directions}
+    if not 4 <= len(draft.directions) <= 6 or named > 6 or not {"own", "rare"} <= kinds:
+        return {
+            "narrow": "Lay out 4 to 6 different directions, at least one building something of "
+            "their own and one few people have heard of, and list them all in directions."
+        }
+    return {}

@@ -5,11 +5,9 @@ Rules for working through it: `docs/improvement_loop.md`.
 
 ## Next
 
-0. **Make the mentor's facts trustworthy** (`docs/mentor.md`). It loses 2 to 13 on
-   trust against a plain chat: figures taken from job-ad aggregators, openings that
-   may be closed, a "take the startup" before knowing about the overdraft. Prefer
-   official pages, say what is not known, ask about money before taking a side.
-   *Measure: "trustworthy" in `compare_runs.py`, without losing "knows_them".*
+0. **Questions the mentor still wastes** (`docs/mentor.md`). v3.1 asks only what can
+   change its view, but the model judges that itself and a trivial one still slips
+   through now and then. Wait for the owner's try before changing it again.
 1. **Check facts at the job level.** The judge cannot tell a real deadline from
    an invented one. Build a small set of jobs with known answers (employer page,
    deadline, who can apply) and score the Explorer against it.

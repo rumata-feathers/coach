@@ -2,8 +2,10 @@ Today's date: {{ current_date }}
 
 What you have understood about them so far:
 {{ portrait | tojson(indent=1) }}
-{% if not knows_enough %}
-You do not know them well enough to suggest directions yet.
+{% if missing %}
+Still missing before you may suggest directions: {{ missing | join(", ") }}.
+{% else %}
+You know enough to open up directions once they want them. If they have not asked, offer it in one sentence when the moment is right. Do not ask more about them.
 {% endif %}
 
 The conversation (oldest to newest):
@@ -17,7 +19,7 @@ Them: {{ user_message }}
 
 Findings:
 {% for f in findings %}
-[{{ loop.index }}] {{ f.claim }} ({{ f.citations[0].url }})
+[{{ loop.index }}] ({{ kinds[loop.index0] }}) {{ f.claim }} ({{ f.citations[0].url }})
 {% else %}
 Nothing was found. Write the reply without figures or dates and say where to check.
 {% endfor %}

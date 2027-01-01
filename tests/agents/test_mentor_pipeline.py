@@ -17,9 +17,18 @@ from career_coach.web.client import SearchResult
 USER = uuid4()
 _PORTRAIT = {"situation": ["18, Lagos"], "absorbs": ["cutting clips"]}
 
+_QUESTION = {
+    "asks": "What were you cutting?",
+    "missing": "enjoys",
+    "if_one": "towards editing",
+    "if_other": "towards people",
+}
+
 
 def _reply(text: str = "What were you cutting?", **kw: object) -> str:
-    return json.dumps({"portrait": _PORTRAIT, "kind": "talk", "reply": text, **kw})
+    return json.dumps(
+        {"portrait": _PORTRAIT, "kind": "talk", "reply": text, "question": _QUESTION, **kw}
+    )
 
 
 _PASS = json.dumps({"action": "pass"})
