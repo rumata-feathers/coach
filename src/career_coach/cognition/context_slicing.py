@@ -41,6 +41,7 @@ class Consumer(StrEnum):
     WORLD_MODELER = "world_modeler"
     SESSION_THEORIST = "session_theorist"
     CHECKPOINTER = "checkpointer"
+    EXPLORER = "explorer"
 
 
 def _pick(facts: dict[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
@@ -90,6 +91,8 @@ def context_slice_for(
             user_state=uv.user_state,
             session_theory=session_theory,
         )
+    if consumer is Consumer.EXPLORER:
+        return ContextSlice(facts=dict(uv.facts), hypotheses=confident)
     if consumer is Consumer.PROFILER:
         return ContextSlice(facts=dict(uv.facts))
     if consumer is Consumer.WORLD_MODELER:

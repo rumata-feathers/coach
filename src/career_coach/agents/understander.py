@@ -30,7 +30,9 @@ _RETRY_PROMPT = (
     '{"session_theory": "string", "turn_intent": "explore|decide|reflect|research|vent", '
     '"specific_ask": "string", "emotional_tenor": "string", "clarity_score": 0.0, '
     '"needs_clarification": false, "clarification_question": null, '
-    '"inferred_constraints": [], "budget_hint": "quick|standard|deep"}'
+    '"inferred_constraints": [], "budget_hint": "quick|standard|deep", '
+    '"topic_level": "none|market|field|branch|role|apply", "needs_facts": false, '
+    '"topic_path": []}'
 )
 
 
@@ -68,6 +70,7 @@ class Understander(Agent):
             session_theory=input_data.session_theory,
             user_facts=input_data.user_facts,
             recent_turns=input_data.recent_turns,
+            current_path=input_data.current_path,
         )
         messages = [Message(role="user", content=prompt)]
         t0 = self.now_ms()
@@ -136,6 +139,10 @@ def _parse_intent_packet(raw: str) -> IntentPacket:
     # The model occasionally returns clarity_score=0.6 + needs_clarification=True,
     # which fails Pydantic. Post-correct to avoid the retry/fallback path.
     if float(data.get("clarity_score", 0)) >= 0.5:
+        data["needs_clarification"] = False
+        data["clarification_question"] = None
+    # A message that names a place on the career map is clear enough to answer.
+    if data.get("topic_level") not in (None, "none"):
         data["needs_clarification"] = False
         data["clarification_question"] = None
     return IntentPacket(**data)

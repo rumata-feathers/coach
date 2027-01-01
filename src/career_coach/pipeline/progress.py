@@ -29,6 +29,8 @@ STEP_LABELS: dict[str, str] = {
     "navigator": "Deciding how to respond",
     "orchestrator": "Deciding how to respond",
     "onboarding": "Writing a reply",
+    "explore": "Finding your place on the map",
+    "explorer": "Mapping the options",
     "elicitor": "Finding the right question",
     "checkpointer": "Putting together how I see you",
     "coach": "Writing a reply",

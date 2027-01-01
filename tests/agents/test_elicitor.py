@@ -13,13 +13,11 @@ from career_coach.models.cognition_io import ProducerInput
 from career_coach.models.directive import Directive, DirectiveScope, VoiceConstraints
 
 
-def _input(*, first_turn: bool = False, carry: list[str] | None = None) -> ProducerInput:
+def _input(*, carry: list[str] | None = None) -> ProducerInput:
     directive = Directive(
         move="elicit",
         scope=DirectiveScope(primary_question="x", dimension_to_probe="values_articulated"),
-        voice_constraints=VoiceConstraints(
-            ban_advice_verbs=True, must_carry_questions=1, first_turn_framing=first_turn
-        ),
+        voice_constraints=VoiceConstraints(ban_advice_verbs=True, must_carry_questions=1),
         open_questions_to_carry=carry or [],
         rationale="r",
         rule="core_unprobed",
@@ -47,13 +45,6 @@ async def test_composes_reflection_and_question(
     system = mock_llm.calls[0].messages[0].content
     assert "You do not give advice this turn" in system
     assert "values_articulated" in mock_llm.calls[0].messages[1].content
-
-
-async def test_first_turn_framing_prefix(mock_llm: MockLLMClient, factory: LLMFactory) -> None:
-    mock_llm.queue(_draft("You called it safe.", "Why now?"))
-    out = await Elicitor(factory).run(_input(first_turn=True))
-    assert out.response_text.startswith("Before I give you any serious advice")
-    assert out.response_text.endswith("Why now?")
 
 
 async def test_failed_precheck_retries_once_with_feedback(

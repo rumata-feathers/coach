@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from typing import Any
 from uuid import UUID
 
@@ -58,8 +59,11 @@ class Critic(Agent):
         Returns:
             A validated :class:`CriticVerdict`.
         """
+        explorer = input_data.move == "landscape_map"
         prompt = self.render_prompt(
-            "critic.j2",
+            "critic_explorer.j2" if explorer else "critic.j2",
+            findings=input_data.findings,
+            current_date=date.today().isoformat(),
             coach_output=input_data.coach_output,
             user_facts=input_data.user_facts,
             active_hypotheses=input_data.active_hypotheses,
@@ -69,6 +73,7 @@ class Critic(Agent):
             da_output=input_data.da_output,
             has_research=input_data.has_research,
             move=input_data.move,
+            student_said=input_data.student_said,
         )
         messages = [Message(role="user", content=prompt)]
         t0 = self.now_ms()

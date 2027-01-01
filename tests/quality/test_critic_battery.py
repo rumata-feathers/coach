@@ -348,12 +348,11 @@ def _good_flow_c_synth(
     """A clean Flow C SynthesizedResponse that should PASS all 8 checks."""
     return SynthesizedResponse(
         response_text=(
-            "Given your mathematics degree from Warwick [degree] and your interest "
-            "in markets and algorithms [interests], both paths are viable — but the "
+            "Given your mathematics degree from Warwick and your interest "
+            "in markets and algorithms, both paths are viable — but the "
             "decision has material stakes. Around 60% of quant researcher hires at "
-            "top London HFTs now require a PhD [1], which the Devil's Advocate "
-            "correctly raises: if you want the research track, a PhD is increasingly "
-            "table-stakes. Quant trader roles remain more accessible without one. "
+            "top London HFTs now require a PhD [1], so if you want the research "
+            "track, a PhD is increasingly expected. Quant trader roles remain more accessible without one. "
             "The tradeoff is real: a PhD gives you optionality for research roles "
             "and academia, but costs 3-4 years and a stipend rather than a salary."
         ),
@@ -532,6 +531,7 @@ async def test_flow_c_critic_battery(critic: Critic) -> None:
                 coach_output=_FLOW_C_COACH_OUT,
                 synthesizer_output=synth_out,
                 da_output=da_out,
+                findings=_FLOW_C_RESEARCH.findings,
                 user_facts=_FLOW_C_USER_FACTS,
                 active_hypotheses=[],
                 intent_packet=_FLOW_C_INTENT,

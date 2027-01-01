@@ -189,13 +189,12 @@ def test_rule_table(kwargs: dict[str, Any], expected: str) -> None:
     assert _decide(**kwargs) == expected
 
 
-def test_first_turn_elicits_todays_driver_with_framing() -> None:
+def test_first_turn_elicits_todays_driver() -> None:
     d = Navigator().decide(
         NavigatorInput(intent=_intent(), session_theory=SessionTheory(), user_view=UserView())
     )
     assert d.move == "elicit"
     assert d.scope.dimension_to_probe == "todays_driver"
-    assert d.voice_constraints.first_turn_framing
     assert d.voice_constraints.ban_advice_verbs
     assert d.voice_constraints.must_carry_questions == 1
 
@@ -208,7 +207,6 @@ def test_reactive_card_carries_card_id_and_question() -> None:
     )
     assert d.scope.card_id == card_id
     assert d.open_questions_to_carry == ["Q?"]
-    assert not d.voice_constraints.first_turn_framing
 
 
 def test_default_answer_carries_one_question_in_coach_mode_only() -> None:
@@ -256,7 +254,6 @@ def test_fallback_directive_is_elicit() -> None:
     assert d.rule == "fallback"
     assert d.fallback_reason == "user_modeler: parse"
     assert d.scope.dimension_to_probe == "todays_driver"
-    assert d.voice_constraints.first_turn_framing
 
 
 def test_unmet_request_blank_strings_are_none() -> None:
@@ -274,3 +271,42 @@ def test_explicit_request_scopes_to_the_request() -> None:
     )
     assert d.scope.primary_question == "Compare DCM and S&T pay"
     assert d.open_questions_to_carry == []
+
+
+@pytest.mark.parametrize("questions", [0, 1])
+def test_keeps_asking_until_the_cap(questions: int) -> None:
+    d = Navigator().decide(
+        NavigatorInput(
+            intent=_intent(),
+            session_theory=_theory(),
+            user_view=_view(()),
+            question_turns=questions,
+        )
+    )
+    assert d.move == "elicit"
+
+
+def test_two_questions_are_enough_then_show_the_map() -> None:
+    d = Navigator().decide(
+        NavigatorInput(
+            intent=_intent(turn_intent="explore"),
+            session_theory=_theory(),
+            user_view=_view(()),
+            question_turns=2,
+        )
+    )
+    assert (d.move, d.scope.topic_level, d.rule) == ("landscape_map", "market", "asked_enough")
+
+
+def test_two_questions_are_enough_then_answer_a_decision() -> None:
+    d = Navigator().decide(
+        NavigatorInput(
+            intent=_intent(turn_intent="decide"),
+            session_theory=_theory(),
+            user_view=_view((), questions=[OpenQuestion(question="Q?", source="reactive")]),
+            question_turns=2,
+        )
+    )
+    assert d.move == "calibrated_partial"
+    assert d.open_questions_to_carry == []
+    assert d.voice_constraints.must_carry_questions == 0

@@ -47,6 +47,9 @@ class UnderstanderInput(BaseModel):
     session_theory: str | None = None
     recent_turns: list[TurnSummary] = Field(default_factory=list)
     user_facts: dict[str, Any] = Field(default_factory=dict)
+    current_path: list[str] = Field(
+        default_factory=list, description="Where the last turn left the student on the career tree."
+    )
 
 
 # -------- Coach ---------------------------------------------------------
@@ -64,6 +67,7 @@ class CoachInput(BaseModel):
     # the user model through ``context`` instead of the v1 fields above.
     directive: Directive | None = None
     context: ContextSlice | None = None
+    user_message: str = Field(default="", description="The student's own words (v2 turns).")
 
 
 class CoachOutput(BaseModel):
@@ -117,6 +121,12 @@ class CriticInput(BaseModel):
     # v2: the Directive's move. Switches the grounding check from "≥2 items"
     # to move-conditioned grounding.
     move: Move | None = None
+    student_said: list[str] = Field(
+        default_factory=list,
+        description="The student's own recent messages, oldest first, latest last.",
+    )
+    # Researched turns: what the writer was given, so claims can be checked.
+    findings: list[Finding] = Field(default_factory=list)
 
 
 class CriticVerdict(BaseModel):
@@ -320,19 +330,24 @@ class ResearcherInput(BaseModel):
         active_hypotheses: Current active hypotheses about the user.
         depth: Controls retrieval budget.
             ``"shallow"``: ≤3 searches, ≤2 fetches, ≤1 KB career deep-read, 8 s budget.
+            ``"focused"``: ≤4 searches, ≤4 fetches, ≤1 KB career, 24 s budget.
             ``"deep"``: ≤8 searches, ≤5 fetches, full matched KB, 15 s budget.
     """
 
     question: str = Field(..., min_length=1)
     user_facts: dict[str, Any] = Field(default_factory=dict)
     active_hypotheses: list[Hypothesis] = Field(default_factory=list)
-    depth: Literal["shallow", "deep"] = "shallow"
+    depth: Literal["shallow", "focused", "deep"] = "shallow"
+    student_said: list[str] = Field(
+        default_factory=list,
+        description="The student's own recent messages, oldest first, latest last.",
+    )
 
     @field_validator("depth")
     @classmethod
     def _valid_depth(cls, v: str) -> str:
-        if v not in ("shallow", "deep"):
-            raise ValueError(f"depth must be 'shallow' or 'deep', got {v!r}")
+        if v not in ("shallow", "focused", "deep"):
+            raise ValueError(f"depth must be 'shallow', 'focused' or 'deep', got {v!r}")
         return v
 
 
@@ -420,6 +435,10 @@ class DevilsAdvocateInput(BaseModel):
     user_facts: dict[str, Any] = Field(default_factory=dict)
     active_hypotheses: list[Hypothesis] = Field(default_factory=list)
     intent_packet: IntentPacket
+    student_said: list[str] = Field(
+        default_factory=list,
+        description="The student's own recent messages, oldest first, latest last.",
+    )
 
 
 # -------- Synthesizer ---------------------------------------------------
@@ -446,6 +465,10 @@ class SynthesizerInput(BaseModel):
     user_facts: dict[str, Any] = Field(default_factory=dict)
     active_hypotheses: list[Hypothesis] = Field(default_factory=list)
     intent_packet: IntentPacket
+    student_said: list[str] = Field(
+        default_factory=list,
+        description="The student's own recent messages, oldest first, latest last.",
+    )
     critic_feedback: str | None = None
 
 

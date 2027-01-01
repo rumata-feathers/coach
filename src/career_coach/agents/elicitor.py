@@ -78,8 +78,6 @@ class Elicitor(PrecheckedProducer):
             out = result.value
             parts = [out.reflection.strip(), out.partial_answer.strip(), out.question.strip()]
             text = "\n\n".join(p for p in parts if p)
-        if d.voice_constraints.first_turn_framing:
-            text = self.render_prompt("first_turn_framing.j2").strip() + "\n\n" + text
         return Draft(
             text,
             tokens_in=result.tokens_in,

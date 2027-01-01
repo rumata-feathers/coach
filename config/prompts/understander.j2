@@ -28,7 +28,12 @@ fences. The object must match this schema exactly:
   "needs_clarification": <true | false>,
   "clarification_question": "<string, or null>",
   "inferred_constraints": ["<string>", ...],
-  "budget_hint": "<one of: quick | standard | deep>"
+  "budget_hint": "<one of: quick | standard | deep>",
+  "topic_level": "<one of: none | market | field | branch | role | apply>",
+  "needs_facts": <true | false>,
+  "country": "<country name, or null>",
+  "life_stage": "<a few words, or null>",
+  "topic_path": ["<widest area>", "<narrower>", ...]
 }
 
 Definitions:
@@ -52,6 +57,43 @@ Definitions:
 - needs_clarification: ONLY set to true if clarity_score < 0.5 AND
   budget_hint != "quick". Never block a quick turn with a question.
   If needs_clarification is true, clarification_question must be non-null.
+  Never clarify when they asked a direct question, shared a worry, or said
+  anything about their situation: that is enough to start from.
+- clarification_question: one friendly question under 15 words that is easy to
+  answer. No brackets, no examples list, no second question.
+- country: where they live or study, if stated or clear from cues. A 2:1, GCSEs,
+  A-levels, UCAS, Year 12 or a UK city means United Kingdom; a dollar sign alone
+  means nothing. For the UK name the nation when it is clear (Cardiff: "Wales,
+  United Kingdom"), because fees and funding differ. Keep the one from earlier turns. null if you would be guessing.
+- life_stage: where they are now, from the whole conversation ("16, just
+  finished GCSEs", "final-year law student", "graduated, job hunting"). null if
+  unknown.
+- topic_level: is the user asking what EXISTS in the job market, and how far
+  down? Think of a tree: Finance > Trading > Quant trader > one real opening.
+  - market: asks to see what is out there in general, names no area ("what
+    else is there?", "show me options"). "I don't know what to do with my life"
+    alone is none: they told you about themselves and asked for nothing yet.
+  - field: a whole area ("what about finance?", "I like biology, what jobs are
+    there?", "what can I do with a CS degree?")
+  - branch: one part of a field ("trading", "tell me about banking")
+  - role: one specific job ("what does a quant trader do?", "quant trader")
+  - apply: getting one specific job, scheme, internship or course ("how do I
+    get an Optiver internship?", "is it still open?", "how do I apply?")
+  - none: the message is about the user: choosing between options they already
+    have, family pressure, feelings, doubts, whether something suits THEM, or
+    an answer to a question you asked about them
+  A bare name ("Trading") or a tapped option means: open that one. Asking for
+  more depth on the same thing keeps the level. Asking for alternatives moves
+  back up. "Where do I start?" about a job is apply. Telling you about
+  themselves in reply to a list, without asking to open something, is none. If unsure between none and another level, ask: would a list of what
+  exists answer this message? If not, use none.
+- needs_facts: true when they ask about pay, dates, deadlines, openings,
+  requirements or numbers, or complain that you have not given them. Stays true
+  for the next lists once they have asked what jobs pay or said pay matters.
+- topic_path: short names from widest to narrowest, 1 to 4 items, ending at the
+  thing being asked about. Use everyday names a 16-year-old would recognise,
+  and keep the names already in use in this conversation.
+  market and none use [].
 
 ---
 
@@ -69,6 +111,10 @@ Known facts about this user:
 {% endfor %}
 {% else %}
 No facts known about this user yet.
+{% endif %}
+
+{% if current_path %}
+Place on the career tree so far: {{ current_path | join(" > ") }}
 {% endif %}
 
 {% if recent_turns %}

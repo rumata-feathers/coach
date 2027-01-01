@@ -98,6 +98,6 @@ async def test_critic_grounding_is_move_conditioned(
     v2_prompt = mock_llm.calls[0].messages[-1].content
     v1_prompt = mock_llm.calls[1].messages[-1].content
     assert 'This turn\'s move is "calibrated_partial"' in v2_prompt
-    assert "must say plainly that\n  the answer is partial" in v2_prompt
+    assert "name at least one thing its\n  answer depends on" in v2_prompt
     assert "≥2 specific items" in v1_prompt
     assert "≥2 specific items" not in v2_prompt

@@ -33,14 +33,6 @@ _RETRY_PROMPT = (
     '"referenced_hypotheses": [], "proposed_challenge": null, "uncertainty_flags": []}'
 )
 
-_ESCALATION_RESPONSE = (
-    "I want to give you a genuinely useful response here, but I'm running into "
-    "difficulty shaping one that I'm confident is actually grounded in what I know "
-    "about you and addresses what you're asking. Could you help me by sharing a bit "
-    "more context? For example: what specifically prompted this question, and what "
-    "would a useful answer look like for you?"
-)
-
 
 class Coach(Agent):
     """Produces a :class:`CoachOutput` from an :class:`IntentPacket` + user model."""
@@ -139,6 +131,7 @@ class Coach(Agent):
             corrections=ctx.recent_corrections or [],
             recent_turns=data.recent_turns,
             intent=data.intent_packet,
+            user_message=data.user_message or data.intent_packet.specific_ask,
             critic_feedback=data.critic_feedback,
             current_date=date.today().strftime("%-d %B %Y"),
         )
@@ -146,37 +139,6 @@ class Coach(Agent):
             Message(role="system", content=self.render_prompt("coach_v2_system.j2")),
             Message(role="user", content=user),
         ]
-
-    async def run_escalation(
-        self,
-        input_data: CoachInput,
-        *,
-        turn_id: UUID | None = None,
-        user_id: UUID | None = None,
-    ) -> CoachOutput:
-        """Return an honest 'I need more context' response after retry exhaustion.
-
-        Bypasses the Critic loop. Used by the turn pipeline after 3 failed
-        Coach+Critic cycles to avoid an infinite loop.
-        """
-        output = CoachOutput(
-            response_text=_ESCALATION_RESPONSE,
-            referenced_facts=[],
-            referenced_hypotheses=[],
-            proposed_challenge=None,
-            uncertainty_flags=["insufficient_context_for_grounded_response"],
-        )
-        await self.log_call(
-            turn_id=turn_id,
-            user_id=user_id,
-            input_payload=_serialize_input(input_data),
-            output_payload=output.model_dump(),
-            latency_ms=0,
-            tokens_in=None,
-            tokens_out=None,
-            error="escalation — critic retry limit reached",
-        )
-        return output
 
 
 # ---- helpers -----------------------------------------------------------

@@ -20,6 +20,7 @@ from career_coach.models.cognition import (
     SessionTheory,
     UserState,
 )
+from career_coach.models.intent import TopicLevel
 from career_coach.models.user_model import Hypothesis
 
 Move = Literal[
@@ -41,10 +42,6 @@ class VoiceConstraints(BaseModel):
     name_gaps: bool = False
     ban_advice_verbs: bool = False
     must_carry_questions: int = Field(default=0, ge=0, le=2)
-    first_turn_framing: bool = Field(
-        default=False,
-        description="Prefix the reply with the first-session expectation-setting line.",
-    )
 
 
 class DirectiveScope(BaseModel):
@@ -54,6 +51,11 @@ class DirectiveScope(BaseModel):
     dimension_to_probe: Dimension | None = None
     hypothesis_to_test: UUID | None = None
     landscape_required: bool = False
+    topic_level: TopicLevel = "none"
+    topic_path: list[str] = Field(default_factory=list)
+    needs_facts: bool = Field(
+        default=False, description="Look things up even for an overview, because they asked."
+    )
     card_id: UUID | None = Field(
         default=None, description="Re-examination card this turn asks (consumed on persist)."
     )

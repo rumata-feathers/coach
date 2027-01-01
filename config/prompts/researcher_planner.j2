@@ -33,10 +33,28 @@ the search plan (e.g. prioritise careers relevant to their background).
 {{ user_facts | tojson(indent=2) }}
 {% endif %}
 
+{% if student_said %}
+## What the student said (latest last)
+{% for message in student_said %}
+- "{{ message }}"
+{% endfor %}
+{% endif %}
+
+Use this to understand the question. Resolve short names and abbreviations from
+the conversation (next to accounting jobs, "ACA" is the UK accountancy
+qualification), and write them out in the queries. Work out the country from
+cues such as a city, a university, a currency or a grade name, and put that
+country (and UK nation, for fees and funding) in every query about pay, jobs, courses, entry or dates.
+
 ## Retrieval budget
 Depth: **{{ depth }}**
 {% if depth == "shallow" %}
 - Up to **3** web search queries
+- Up to **1** KB career to deep-read
+{% elif depth == "focused" %}
+- Up to **4** web search queries. At least one must look for the live listing or
+  the employer's or course's own page, with the year of the next intake.
+  Put the student's country in the query when you know it
 - Up to **1** KB career to deep-read
 {% else %}
 - Up to **8** web search queries

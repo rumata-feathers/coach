@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 
 from career_coach.api.limiter import limiter
 from career_coach.config import get_settings
-from career_coach.db import get_pool
+from career_coach.db import get_pool, is_local_dsn
 from career_coach.llm.factory import LLMFactory
 from career_coach.pipeline.progress import ProgressEvent, ProgressSink
 from career_coach.pipeline.turn import TurnPipeline, TurnResult
@@ -35,12 +35,15 @@ logger = logging.getLogger("career_coach.api.routes")
 async def _require_admin(x_admin_token: str | None = Header(default=None)) -> None:
     """Dependency: validate X-Admin-Token against ADMIN_TOKEN env var.
 
-    If ADMIN_TOKEN is unset the check is skipped so local dev works without
-    any additional configuration.
+    Without ADMIN_TOKEN the endpoint works only against a local database, so a
+    deployment that forgot the variable is closed rather than open.
     """
-    expected = get_settings().admin_token
+    settings = get_settings()
+    expected = settings.admin_token
     if expected is None:
-        return
+        if is_local_dsn(settings.supabase_db_url):
+            return
+        raise HTTPException(status_code=403, detail="ADMIN_TOKEN is not configured")
     if x_admin_token != expected:
         raise HTTPException(status_code=403, detail="Invalid or missing X-Admin-Token")
 
@@ -85,6 +88,12 @@ class ChatResponse(BaseModel):
     clarification_only: bool = False
     chart_specs: list[dict[str, Any]] = Field(default_factory=list)
     citations: list[dict[str, Any]] = Field(default_factory=list)
+    options: list[dict[str, Any]] = Field(
+        default_factory=list, description="Tappable next steps: name and one line each."
+    )
+    path: list[str] = Field(
+        default_factory=list, description="Where this reply sits on the career tree."
+    )
 
 
 class DistillRequest(BaseModel):
@@ -219,6 +228,8 @@ async def turn_event_stream(
         clarification_only=result.clarification_only,
         chart_specs=result.chart_specs,
         citations=result.citations,
+        options=result.options,
+        path=result.path,
     )
     yield f"data: {resp.model_dump_json()}\n\n"
     if after is not None:

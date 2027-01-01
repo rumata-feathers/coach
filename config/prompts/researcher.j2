@@ -49,6 +49,16 @@ Tailor findings to this user where relevant.
 {{ user_facts | tojson(indent=2) }}
 {% endif %}
 
+{% if student_said %}
+## What the student said (latest last)
+{% for message in student_said %}
+- "{{ message }}"
+{% endfor %}
+{% endif %}
+
+Read the question in this context. Drop results about a different meaning of a
+word or abbreviation, or about another country, instead of reporting them.
+
 ---
 
 {% if web_results %}
@@ -138,7 +148,8 @@ These rules are MANDATORY. Violations will be caught by the Critic and cause rej
 
 ## Your output
 
-Return ONLY a valid JSON object. No prose, no markdown fences, no think-blocks.
+Return ONLY a valid JSON object with exactly these keys. No prose, no markdown fences.
+{"question": "string", "findings": [{"claim": "one full sentence", "confidence": 0.8, "is_numeric": false, "citations": [{"url": "https://... or null", "kb_path": "kb/... or null", "title": "string", "source_type": "web or kb"}]}], "caveats": ["string"], "next_questions": ["string"], "used_kb_files": ["string"], "web_searches_run": ["string"], "web_sources_consulted": ["string"]}
 
 Structure:
 - `question`: Copy the question verbatim.

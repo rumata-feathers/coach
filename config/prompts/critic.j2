@@ -53,6 +53,8 @@ other 19-year-old student facing a vague career question?
   only be true of THIS user based on their known facts or hypotheses.
 
 **2. GROUNDING test** → failure mode: "ungrounded"
+Before you call a detail invented, look for it in the facts, the hypotheses AND
+the student's own messages. Repeating or paraphrasing what they said is grounded.
 {% if move %}
 This turn's move is "{{ move }}". Does the response use what is known about
 THIS user where it changes the answer?
@@ -62,8 +64,8 @@ THIS user where it changes the answer?
 - When little is known, a response that says what it depends on and names
   what is missing is PASS.
 {% if move == "calibrated_partial" %}
-- For calibrated_partial specifically: the response must say plainly that
-  the answer is partial and name what it depends on. Otherwise fail.
+- For calibrated_partial specifically: the response must name at least one thing its
+  answer depends on. It does not need to call itself partial.
 {% endif %}
 {% else %}
 Does the response actually use ≥2 specific items from the user's facts or
@@ -102,14 +104,17 @@ Does integrated_from include all sources that were actually available?
 - If the Devil's Advocate ran (da_output provided), "devils_advocate" must
   appear in integrated_from.
 - "coach" must always be present.
-- Pass condition: integrated_from contains every available source.
+- Judge the text, not the bookkeeping: if the text clearly uses a source that
+  the list leaves out, PASS.
+- Pass condition: every available source visibly shaped the answer or is listed.
 
 **6. UNCONTESTED test** → failure mode: "uncontested"
 If the Devil's Advocate disagreed (agrees_with_coach=False), did the
 Synthesizer surface ≥1 explicit tradeoff?
 - Check: if da_output.agrees_with_coach is False, then
   surfaced_tradeoffs must be non-empty.
-- Pass condition: DA agreed, OR surfaced_tradeoffs is non-empty.
+- Pass condition: DA agreed, OR surfaced_tradeoffs is non-empty, OR the text
+  itself states a real downside of what it recommends.
 - Note: if DA agreed, this check always passes.
 
 **7. CHART CITATION test** → failure mode: "chart_uncited"
@@ -152,11 +157,28 @@ Working hypotheses:
 (none)
 {% endif %}
 
+{% if student_said %}
+What the student said, in their own words (latest last). Anything here is
+known about them, even if it is missing from the facts above:
+{% for message in student_said %}
+- "{{ message }}"
+{% endfor %}
+{% endif %}
+
 The user's specific ask was: "{{ intent_packet.specific_ask }}"
 Turn intent: {{ intent_packet.turn_intent }}
 
 ---
 
+{% if findings %}
+WHAT RESEARCH FOUND (claims taken from here are supported)
+{% for f in findings %}
+- {{ f.claim }}
+{% endfor %}
+
+---
+
+{% endif %}
 THE COACH'S RESPONSE
 
 response_text:
@@ -197,5 +219,6 @@ counter_points_count: {{ da_output.counter_points | length }}
 
 ---
 
-Apply all {% if is_flow_c %}8{% else %}4{% endif %} checks. If ANY check fails, verdict is "reject". Otherwise "pass".
+Apply all {% if is_flow_c %}8{% else %}4{% endif %} checks. Reject only for a problem the student would
+notice or be misled by. Otherwise "pass".
 Respond with only the JSON object.

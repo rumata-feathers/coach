@@ -3,466 +3,429 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Career Coach (alpha)</title>
+<title>Career Coach</title>
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-:root {
-  --bg:          #f8fafc;
-  --surface:     #ffffff;
-  --border:      #e2e8f0;
-  --text:        #1e293b;
-  --muted:       #64748b;
-  --accent:      #2563eb;
-  --accent-dk:   #1d4ed8;
-  --user-bg:     #2563eb;
-  --user-txt:    #ffffff;
-  --coach-bg:    #f1f5f9;
-  --coach-txt:   #1e293b;
-  --clarify-bg:  #f5f3ff;
-  --clarify-txt: #5b21b6;
-  --err-bg:      #fef2f2;
-  --err-txt:     #dc2626;
-  --chart-bar:   #3b82f6;
-  --chart-bg:    #eff6ff;
-  --radius:      18px;
+:root { color-scheme: light dark;
+  --bg:     light-dark(#ffffff, #101613);
+  --ink:    light-dark(#15201a, #e9efeb);
+  --quiet:  light-dark(#56645c, #9dada4);
+  --line:   light-dark(#cfd9d3, #33403a);
+  --tint:   light-dark(#eef5f1, #18211d);
+  --leaf:   light-dark(#0c6b47, #5fd3a2);
+  --on-leaf: light-dark(#ffffff, #08150f);
+  --you:    light-dark(#15201a, #e9efeb);
+  --on-you: light-dark(#ffffff, #101613);
+  --bad:    light-dark(#b3261e, #ff9d94);
 }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+html, body { height: 100%; }
+body { font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg); color: var(--ink); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+button:disabled { cursor: default; opacity: .5; }
 
-html, body { height: 100%; font-size: 16px; line-height: 1.5;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--bg); color: var(--text); }
+#app { display: flex; flex-direction: column; height: 100%; }
+.col { width: 100%; max-width: 720px; margin: 0 auto; padding-inline: 20px; }
 
-/* ── Modal overlay ─────────────────────────────────────────────────────── */
-.overlay { display: none; position: fixed; inset: 0;
-  background: rgba(15,23,42,0.55); z-index: 200;
-  align-items: center; justify-content: center; padding: 20px; }
-.overlay.show { display: flex; }
+header { border-bottom: 1px solid var(--line); flex: none; }
+header .col { display: flex; align-items: center; gap: 4px; min-height: 56px; }
+.brand { font-weight: 700; margin-right: auto; }
+.link { min-height: 44px; padding: 0 10px; color: var(--leaf); font-weight: 600; font-size: 15px; }
 
-.modal { background: var(--surface); border-radius: 18px;
-  padding: 32px 28px; max-width: 460px; width: 100%;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.18); }
-.modal h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 14px; }
-.modal .info-body { font-size: 0.92rem; color: var(--muted); line-height: 1.65;
-  margin-bottom: 22px; border-left: 3px solid var(--border); padding-left: 14px; }
-.modal label { display: block; font-size: 0.8rem; font-weight: 600;
-  color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
-.modal input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
-  border-radius: 10px; font-size: 1rem; font-family: inherit;
-  outline: none; margin-bottom: 14px; color: var(--text);
-  transition: border-color 0.15s; }
-.modal input:focus { border-color: var(--accent); }
-.modal .btn-primary { width: 100%; padding: 12px; background: var(--accent); color: #fff;
-  border: none; border-radius: 10px; font-size: 1rem; font-weight: 600;
-  cursor: pointer; transition: background 0.15s; }
-.modal .btn-primary:hover:not(:disabled) { background: var(--accent-dk); }
-.modal .btn-primary:disabled { opacity: 0.5; cursor: default; }
-.modal .modal-err { font-size: 0.83rem; color: var(--err-txt); margin-top: 8px; min-height: 1.2em; }
+/* The trail: where you are on the career tree. */
+#trail { flex: none; background: var(--tint); border-bottom: 1px solid var(--line); }
+#trail[hidden] { display: none; }
+#trail ol { display: flex; list-style: none; overflow-x: auto; }
+#trail li { display: flex; align-items: center; flex: none; }
+#trail li + li::before { content: ""; width: 20px; height: 2px; background: var(--leaf); }
+#trail button, #trail span { display: flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 8px; font-size: 15px; white-space: nowrap; }
+#trail button { color: var(--leaf); font-weight: 600; }
+#trail li > *::before { content: ""; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--leaf); }
+#trail span { font-weight: 700; }
+#trail span::before { background: var(--leaf); }
 
-/* ── App shell ─────────────────────────────────────────────────────────── */
-#app { display: flex; flex-direction: column; height: 100%;
-  max-width: 700px; margin: 0 auto; }
+#scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
+#messages { display: flex; flex-direction: column; gap: 24px; padding-block: 24px 32px; }
 
-header { display: flex; align-items: center; justify-content: space-between;
-  padding: 13px 18px; border-bottom: 1px solid var(--border);
-  background: var(--surface); flex-shrink: 0; }
-.brand { font-weight: 700; font-size: 0.97rem; }
-.brand span { font-weight: 400; color: var(--muted); font-size: 0.83rem; margin-left: 5px; }
-.info-btn { background: none; border: none; color: var(--accent);
-  font-size: 0.82rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
-.info-btn:hover { background: #eff6ff; }
+/* Start screen */
+#start { padding-block: clamp(28px, 8vh, 80px) 24px; }
+#start[hidden] { display: none; }
+#start h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.08; letter-spacing: -.02em;
+  text-wrap: balance; }
+#start > p { margin-top: 14px; color: var(--quiet); max-width: 54ch; }
+#start .note { font-size: 14px; }
+#start label { display: block; margin-top: 20px; font-size: 14px; color: var(--quiet); }
+#start input { display: block; margin-top: 4px; width: 100%; max-width: 260px; min-height: 44px;
+  padding: 0 12px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
 
-/* ── Messages ──────────────────────────────────────────────────────────── */
-#messages { flex: 1; overflow-y: auto; padding: 18px 14px 10px;
-  display: flex; flex-direction: column; gap: 10px; }
+/* Branches: the tappable options, drawn as a tree */
+.branches { list-style: none; margin-top: 12px; }
+.branches li { position: relative; padding-left: 28px; }
+.branches li::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0;
+  width: 2px; background: var(--line); }
+.branches li:last-child::before { bottom: auto; height: 27px; }
+.branches li::after { content: ""; position: absolute; left: 6px; top: 26px; width: 16px;
+  height: 2px; background: var(--line); }
+.branches button { display: block; width: 100%; text-align: left; padding: 11px 14px;
+  min-height: 52px; border-radius: 10px; transition: background .12s; }
+.branches button:hover:not(:disabled) { background: var(--tint); }
+.branches b { display: block; color: var(--leaf); font-weight: 650; }
+.branches span { color: var(--quiet); font-size: 15px; }
+.next { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.next button { min-height: 44px; padding: 8px 16px; border-radius: 22px; border: 1.5px solid var(--leaf);
+  color: var(--leaf); font-weight: 600; font-size: 15px; text-align: left; }
+.next button:hover:not(:disabled) { background: var(--tint); }
 
-.msg { display: flex; flex-direction: column; max-width: 88%; }
-.msg.user  { align-self: flex-end;   align-items: flex-end; }
-.msg.coach { align-self: flex-start; align-items: flex-start; }
+.msg.user { align-self: flex-end; max-width: 85%; background: var(--you); color: var(--on-you);
+  padding: 10px 16px; border-radius: 18px 18px 4px 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.coach { overflow-wrap: anywhere; }
+.msg.coach p + p, .msg.coach ul + p, .msg.coach p + ul.plain { margin-top: 12px; }
+.msg.coach ul.plain { padding-left: 20px; }
+.msg.coach ul.plain li + li { margin-top: 8px; }
+.msg.coach sup { line-height: 0; }
+.msg.coach sup a { color: var(--leaf); font-weight: 700; text-decoration: none; padding: 0 2px; }
+.msg.thinking { color: var(--quiet); display: flex; align-items: center; gap: 10px; }
+.msg.thinking::before { content: ""; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--leaf); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .msg.thinking::before { animation: none; } }
+.msg.error { color: var(--bad); }
 
-.bubble { padding: 9px 14px; border-radius: var(--radius);
-  font-size: 0.95rem; line-height: 1.58;
-  white-space: pre-wrap; word-break: break-word; }
-.msg.user  .bubble { background: var(--user-bg);  color: var(--user-txt);
-  border-bottom-right-radius: 4px; }
-.msg.coach .bubble { background: var(--coach-bg); color: var(--coach-txt);
-  border-bottom-left-radius: 4px; }
-.msg.clarify .bubble { background: var(--clarify-bg); color: var(--clarify-txt);
-  font-style: italic; border-bottom-left-radius: 4px; }
-.msg.thinking .bubble { background: var(--coach-bg); color: var(--muted); font-style: italic; }
-.msg.error    .bubble { background: var(--err-bg);   color: var(--err-txt);
-  border-bottom-left-radius: 4px; }
+details.sources { margin-top: 14px; font-size: 14px; }
+details.sources summary { cursor: pointer; color: var(--quiet); padding-block: 6px; }
+details.sources ol { padding-left: 22px; }
+details.sources li + li { margin-top: 4px; }
+details.sources a { color: var(--leaf); }
+details.sources small { color: var(--quiet); font-size: 13px; }
 
-.clarify-tag { font-size: 0.7rem; color: var(--clarify-txt); margin-bottom: 3px; }
-
-/* ── Citations ─────────────────────────────────────────────────────────── */
-.citations { margin-top: 6px; padding: 8px 12px;
-  background: var(--bg); border-radius: 10px; border: 1px solid var(--border);
-  font-size: 0.78rem; color: var(--muted); line-height: 1.5; max-width: 100%; }
-.citations p { margin: 0; }
-.citations a { color: var(--accent); word-break: break-all; }
-
-/* ── Charts ────────────────────────────────────────────────────────────── */
-.chart-wrap { margin-top: 8px; padding: 14px 16px;
-  background: var(--chart-bg); border-radius: 14px;
-  border: 1px solid #bfdbfe; max-width: 100%; }
-.chart-title { font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 2px; }
-.chart-desc  { font-size: 0.75rem; color: var(--muted); margin-bottom: 12px; }
-
-/* Bar chart */
-.bar-rows { display: flex; flex-direction: column; gap: 7px; }
-.bar-row  { display: flex; align-items: center; gap: 8px; }
-.bar-label { font-size: 0.78rem; color: var(--text); width: 130px;
-  flex-shrink: 0; text-align: right; word-break: break-word; }
-.bar-track { flex: 1; height: 18px; background: #dbeafe; border-radius: 4px;
+/* Charts */
+.chart-wrap { margin-top: 16px; padding: 16px; background: var(--tint); border-radius: 12px; overflow-x: auto; }
+.chart-title { font-weight: 650; }
+.chart-desc { font-size: 14px; color: var(--quiet); margin-bottom: 12px; }
+.bar-rows, .range-rows { display: flex; flex-direction: column; gap: 8px; }
+.bar-row, .range-row { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.bar-label, .range-label { width: 32%; flex: none; text-align: right; }
+.bar-track, .range-track { flex: 1; height: 18px; background: var(--line); border-radius: 4px;
   position: relative; overflow: hidden; }
-.bar-fill  { position: absolute; left: 0; top: 0; height: 100%;
-  background: var(--chart-bar); border-radius: 4px; transition: width 0.4s; }
-.bar-val   { font-size: 0.75rem; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+.bar-fill, .range-fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--leaf); }
+.bar-val, .range-val { flex: none; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.data-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.data-table th, .data-table td { padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--line); }
 
-/* Range chart */
-.range-rows { display: flex; flex-direction: column; gap: 7px; }
-.range-row  { display: flex; align-items: center; gap: 8px; }
-.range-label{ font-size: 0.78rem; color: var(--text); width: 130px;
-  flex-shrink: 0; text-align: right; }
-.range-track{ flex: 1; height: 18px; background: #dbeafe; border-radius: 4px;
-  position: relative; overflow: hidden; }
-.range-fill { position: absolute; top: 0; height: 100%;
-  background: var(--chart-bar); border-radius: 4px; }
-.range-val  { font-size: 0.75rem; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+/* Composer */
+footer { flex: none; border-top: 1px solid var(--line); padding-block: 12px max(12px, env(safe-area-inset-bottom)); }
+footer .col { display: flex; align-items: flex-end; gap: 10px; }
+textarea { flex: 1; resize: none; min-height: 48px; max-height: 140px; padding: 11px 16px; font-size: 16px;
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 24px; }
+textarea:focus { border-color: var(--leaf); outline: none; }
+#send-btn { min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--leaf);
+  color: var(--on-leaf); font-weight: 650; }
 
-/* Table chart */
-.data-table { border-collapse: collapse; width: 100%; font-size: 0.82rem; margin-top: 4px; }
-.data-table th { background: #dbeafe; padding: 5px 10px; text-align: left;
-  border-bottom: 1px solid #bfdbfe; font-weight: 600; }
-.data-table td { padding: 5px 10px; border-bottom: 1px solid #e0ecff; }
-.data-table tr:last-child td { border-bottom: none; }
-
-/* ── Input row ─────────────────────────────────────────────────────────── */
-.input-row { display: flex; align-items: flex-end; gap: 7px;
-  padding: 11px 14px; border-top: 1px solid var(--border);
-  background: var(--surface); flex-shrink: 0; }
-.input-row textarea { flex: 1; resize: none; overflow-y: hidden;
-  min-height: 44px; max-height: 100px;
-  padding: 10px 13px; border: 1.5px solid var(--border); border-radius: 12px;
-  font-family: inherit; font-size: 0.95rem; line-height: 1.5;
-  outline: none; color: var(--text); transition: border-color 0.15s; }
-.input-row textarea:focus { border-color: var(--accent); }
-
-.btn { height: 44px; padding: 0 13px; border-radius: 10px;
-  font-size: 0.84rem; font-weight: 600; cursor: pointer; white-space: nowrap;
-  border: none; transition: background 0.15s, opacity 0.15s; }
-.btn:disabled { opacity: 0.38; cursor: default; }
-.btn-send  { background: var(--accent); color: #fff; }
-.btn-send:hover:not(:disabled)  { background: var(--accent-dk); }
-.btn-retry { background: var(--coach-bg); color: var(--text); border: 1px solid var(--border); }
-.btn-retry:hover:not(:disabled) { background: #e2e8f0; }
-.btn-new   { background: none; color: var(--muted); border: 1px solid var(--border); }
-.btn-new:hover:not(:disabled)   { color: var(--text); border-color: #94a3b8; }
+dialog { margin: auto; max-width: 480px; width: calc(100% - 40px); padding: 28px; border: 0;
+  border-radius: 16px; background: var(--bg); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { font-size: 20px; }
+dialog p { margin-top: 12px; }
+dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radius: 22px;
+  background: var(--leaf); color: var(--on-leaf); font-weight: 650; }
 </style>
 </head>
 <body>
-
-<!-- Info modal (standalone, returning users) -->
-<div id="info-overlay" class="overlay">
-  <div class="modal">
-    <h2>About this system</h2>
-    <p class="info-body">This is an alpha career coaching system I'm building. It will ask questions, give advice, and try to learn what kind of careers might suit you. Important: I (the developer) will read every conversation to improve the system. Don't share anything you wouldn't be comfortable with me seeing. Sessions are tied to this browser — clear your browser data and you're a new user.</p>
-    <button class="btn-primary" id="info-close-btn">Got it</button>
-  </div>
-</div>
-
-<!-- Onboarding modal (first visit: info + name) -->
-<div id="onboard-overlay" class="overlay">
-  <div class="modal">
-    <h2>Welcome to Career Coach (alpha)</h2>
-    <p class="info-body">This is an alpha career coaching system I'm building. It will ask questions, give advice, and try to learn what kind of careers might suit you. Important: I (the developer) will read every conversation to improve the system. Don't share anything you wouldn't be comfortable with me seeing. Sessions are tied to this browser — clear your browser data and you're a new user.</p>
-    <label for="name-input">Your first name</label>
-    <input id="name-input" type="text" placeholder="e.g. Alex" maxlength="100" autocomplete="off" />
-    <button class="btn-primary" id="onboard-btn">Got it — start coaching</button>
-    <div class="modal-err" id="onboard-err"></div>
-  </div>
-</div>
-
-<!-- App -->
 <div id="app">
-  <header>
-    <div class="brand">Career Coach <span>(alpha)</span></div>
-    <button class="info-btn" id="info-open-btn">ⓘ about</button>
-  </header>
-  <div id="messages"></div>
-  <div class="input-row">
-    <textarea id="msg-input" placeholder="Type a message…" rows="1"></textarea>
-    <button class="btn btn-send"  id="send-btn">Send</button>
-    <button class="btn btn-retry" id="retry-btn" disabled>Retry</button>
-    <button class="btn btn-new"   id="new-btn">New</button>
+  <header><div class="col">
+    <div class="brand">Career Coach</div>
+    <button class="link" id="new-btn" hidden>Start over</button>
+    <button class="link" id="info-open-btn">About</button>
+  </div></header>
+
+  <nav id="trail" aria-label="Where you are" hidden><div class="col"><ol></ol></div></nav>
+
+  <div id="scroll">
+    <section id="start" class="col">
+      <h1>What kind of work is out there for you?</h1>
+      <p>Pick an area to see what's in it, or just say what's on your mind. You'll get the short version first, and the detail once you find a job you like.</p>
+      <p class="note">Early version: I, the developer, read every conversation to improve it, so don't share anything you wouldn't want me to see.</p>
+      <ul class="branches" id="starters"></ul>
+      <label for="name-input">Your first name, if you like</label>
+      <input id="name-input" type="text" maxlength="100" autocomplete="given-name" />
+    </section>
+    <div id="messages" class="col" role="log" aria-live="polite" hidden></div>
   </div>
+
+  <footer><div class="col">
+    <textarea id="msg-input" placeholder="Ask about a job or a field" aria-label="Your message" rows="1"></textarea>
+    <button id="send-btn">Send</button>
+  </div></footer>
 </div>
+
+<dialog id="info">
+  <h2>About this coach</h2>
+  <p>It shows you what exists in the job market, one branch at a time, and helps you think through decisions. It can be wrong, so check dates and pay on the official page before you rely on them.</p>
+  <p>I, the developer, read every conversation to improve it. Your chats are tied to this browser. If you clear its data, you start as a new person.</p>
+  <form method="dialog"><button>Got it</button></form>
+</dialog>
 
 <script>
 'use strict';
 
+const STARTERS = [
+  { name: "I don't know yet", line: 'Start with one easy question.', text: "I don't know what I want to do yet" },
+  { name: 'Show me everything', line: 'The broad areas of work, side by side.', text: 'Show me what kinds of work are out there' },
+  { name: 'Finance', line: 'Banks, trading, insurance and more.', text: 'What is there in finance?' },
+  { name: 'Health', line: 'Well beyond doctors and nurses.', text: 'What is there in health?' },
+  { name: 'Tech', line: 'Building, designing and running software.', text: 'What is there in tech?' },
+  { name: 'Creative work', line: 'Design, film, games, writing.', text: 'What is there in creative work?' },
+];
+
 // ── State ──────────────────────────────────────────────────────────────────
-let userId    = localStorage.getItem('cc_user_id')   || null;
-let userName  = localStorage.getItem('cc_user_name') || null;
-let sessionId = sessionStorage.getItem('cc_session') || null;
-let lastMsg   = null;
+// Storage can be blocked (private windows); the chat must still work.
+const store = {
+  get(area, key) { try { return window[area].getItem(key); } catch { return null; } },
+  set(area, key, value) { try { window[area].setItem(key, value); } catch { /* not saved */ } },
+  drop(area, key) { try { window[area].removeItem(key); } catch { /* nothing to drop */ } },
+};
+let userId    = store.get('localStorage', 'cc_user_id');
+let sessionId = store.get('sessionStorage', 'cc_session');
 let inFlight  = false;
+let log = [];
+try { log = JSON.parse(store.get('sessionStorage', 'cc_log')) || []; } catch { log = []; }
 
-// ── DOM refs ───────────────────────────────────────────────────────────────
-const messagesEl   = document.getElementById('messages');
-const msgInput     = document.getElementById('msg-input');
-const sendBtn      = document.getElementById('send-btn');
-const retryBtn     = document.getElementById('retry-btn');
-const newBtn       = document.getElementById('new-btn');
-const onboardOv    = document.getElementById('onboard-overlay');
-const onboardBtn   = document.getElementById('onboard-btn');
-const onboardErr   = document.getElementById('onboard-err');
-const nameInput    = document.getElementById('name-input');
-const infoOv       = document.getElementById('info-overlay');
+const $ = id => document.getElementById(id);
+const messagesEl = $('messages'), scrollEl = $('scroll'), startEl = $('start');
+const msgInput = $('msg-input'), sendBtn = $('send-btn'), newBtn = $('new-btn');
 
-// ── Init ───────────────────────────────────────────────────────────────────
-if (!userId) {
-  onboardOv.classList.add('show');
-  nameInput.focus();
-} else {
-  msgInput.focus();
+// ── Small DOM helper ───────────────────────────────────────────────────────
+function el(tag, props = {}, ...kids) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids);
+  return node;
 }
 
-// ── Onboarding ─────────────────────────────────────────────────────────────
-async function register() {
-  const name = nameInput.value.trim();
-  if (!name) { nameInput.focus(); return; }
-  onboardBtn.disabled = true;
-  onboardBtn.textContent = 'Setting up…';
-  onboardErr.textContent = '';
-  try {
-    const res = await fetch('/users', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ display_name: name }),
-    });
-    if (!res.ok) throw new Error(await res.text());
-    const data = await res.json();
-    userId   = data.user_id;
-    userName = name;
-    localStorage.setItem('cc_user_id',   userId);
-    localStorage.setItem('cc_user_name', userName);
-    onboardOv.classList.remove('show');
-    msgInput.focus();
-  } catch {
-    onboardErr.textContent = 'Could not create your account. Check connection and try again.';
-    onboardBtn.disabled = false;
-    onboardBtn.textContent = 'Got it — start coaching';
-  }
+// ── Start screen ───────────────────────────────────────────────────────────
+$('starters').append(...STARTERS.map(s => branch(s, s.text)));
+if (userId) { document.querySelector('label[for=name-input]').remove(); $('name-input').remove(); }
+if (log.length && sessionId) {
+  log.forEach(m => show(m.role, m.text, m));
+  setTrail(log.findLast(m => m.role === 'coach')?.path || []);
+  showChat();
+  scrollEl.scrollTop = scrollEl.scrollHeight;
 }
-onboardBtn.addEventListener('click', register);
-nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') register(); });
 
-// ── Info modal ─────────────────────────────────────────────────────────────
-document.getElementById('info-open-btn').addEventListener('click', () => infoOv.classList.add('show'));
-document.getElementById('info-close-btn').addEventListener('click', () => infoOv.classList.remove('show'));
-infoOv.addEventListener('click', e => { if (e.target === infoOv) infoOv.classList.remove('show'); });
-
-// ── Textarea auto-resize ───────────────────────────────────────────────────
-msgInput.addEventListener('input', autoResize);
-function autoResize() {
-  msgInput.style.height = 'auto';
-  msgInput.style.height = Math.min(msgInput.scrollHeight, 100) + 'px';
+function showChat() {
+  startEl.hidden = true;
+  messagesEl.hidden = false;
+  newBtn.hidden = false;
 }
+
+async function ensureUser() {
+  if (userId) return;
+  const name = $('name-input')?.value.trim() || 'Guest';
+  const res = await fetch('/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ display_name: name }),
+  });
+  if (!res.ok) throw Object.assign(new Error('create user'), { status: res.status });
+  userId = (await res.json()).user_id;
+  store.set('localStorage', 'cc_user_id', userId);
+}
+
+// ── Controls ───────────────────────────────────────────────────────────────
+$('info-open-btn').addEventListener('click', () => $('info').showModal());
+sendBtn.addEventListener('click', () => send(msgInput.value));
+msgInput.addEventListener('input', resize);
 msgInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(msgInput.value); }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(msgInput.value); }
 });
-
-// ── New session ────────────────────────────────────────────────────────────
 newBtn.addEventListener('click', () => {
-  sessionStorage.removeItem('cc_session');
-  sessionId = null;
-  lastMsg = null;
-  retryBtn.disabled = true;
-  messagesEl.innerHTML = '';
-  msgInput.value = '';
-  autoResize();
-  msgInput.focus();
+  store.drop('sessionStorage', 'cc_session');
+  store.drop('sessionStorage', 'cc_log');
+  location.reload();
 });
+function resize() {
+  msgInput.style.height = 'auto';
+  msgInput.style.height = Math.min(msgInput.scrollHeight + 3, 140) + 'px';
+}
 
-// ── Retry ──────────────────────────────────────────────────────────────────
-retryBtn.addEventListener('click', () => {
-  if (!lastMsg) return;
-  sendMessage(lastMsg + ' [retried]', true);
-});
+function setLoading(on) {
+  inFlight = on;
+  sendBtn.disabled = newBtn.disabled = on;
+  document.querySelectorAll('.branches button, .next button, #trail button')
+    .forEach(b => { b.disabled = on; });
+}
 
 // ── Send ───────────────────────────────────────────────────────────────────
-sendBtn.addEventListener('click', () => sendMessage(msgInput.value));
-
-async function sendMessage(text, isRetry = false) {
-  if (inFlight) return;
-  if (!userId) { onboardOv.classList.add('show'); return; }
-  text = text.trim();
-  if (!text) return;
-
-  if (!isRetry) {
-    lastMsg = text;
-    msgInput.value = '';
-    autoResize();
+async function send(raw, { again = false } = {}) {
+  const text = raw.trim();
+  if (inFlight || !text) return;
+  showChat();
+  if (!again) {
+    show('user', text);
+    log.push({ role: 'user', text });
   }
-
-  appendMsg('user', text);
-  const thinkEl = appendMsg('coach', 'Thinking…', { thinking: true });
+  msgInput.value = '';
+  resize();
+  const thinking = el('div', { className: 'msg thinking', textContent: 'Reading your message' });
+  messagesEl.append(thinking);
+  scrollEl.scrollTop = scrollEl.scrollHeight;
   setLoading(true);
 
   try {
-    const body = { user_id: userId, message: text };
-    if (sessionId) body.session_id = sessionId;
+    await ensureUser();
+    const data = await ask(text, label => { thinking.textContent = label; });
+    thinking.remove();
+    if (data.session_id) {
+      sessionId = data.session_id;
+      store.set('sessionStorage', 'cc_session', sessionId);
+    }
+    const reply = { role: 'coach', text: data.response, path: data.path || [], options: data.options || [],
+      citations: data.citations || [], charts: data.chart_specs || [] };
+    log.push(reply);
+    store.set('sessionStorage', 'cc_log', JSON.stringify(log));
+    if (reply.path.length) setTrail(reply.path);
+    const node = show('coach', reply.text, reply);
+    // Long replies start at their first line, not their last.
+    scrollEl.scrollTop += node.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top - 72;
+  } catch (err) {
+    console.error('Chat error', err);
+    thinking.remove();
+    const limited = err.status === 429;
+    const box = el('div', { className: 'msg error' },
+      el('p', { textContent: limited ? "That's a lot of messages in a short time. Try again in a few minutes."
+                                     : "That reply didn't arrive. Your message is saved here." }));
+    const retry = el('button', { textContent: 'Try again' });
+    retry.addEventListener('click', () => { box.remove(); send(text, { again: true }); });
+    box.append(el('div', { className: 'next' }, retry));
+    messagesEl.append(box);
+    scrollEl.scrollTop = scrollEl.scrollHeight;
+  }
+  setLoading(false);
+  if (matchMedia('(pointer: fine)').matches) msgInput.focus({ preventScroll: true });
+}
 
-    const res = await fetch('/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-
-    if (!res.ok) {
-      // Non-2xx (e.g. 429 from rate limiter, 404 user not found) — plain JSON.
-      thinkEl.remove();
-      const errData = await res.json().catch(() => ({}));
-      const errText = res.status === 429
-        ? 'Whoa, slow down — try again in a minute.'
-        : 'Something broke. Try Retry, or refresh the page.';
-      if (res.status !== 429) console.error('API error', res.status, errData);
-      appendMsg('coach', errText, { error: true });
-    } else {
-      // SSE stream: "event: progress" messages update the thinking bubble as
-      // each step starts; comment lines (": keepalive") keep the host alive;
-      // the bare "data: {…}" message carries the full response. On serverless
-      // hosts the server may keep the stream open after that message while
-      // background work (the Profiler) finishes, so render the reply as soon
-      // as it arrives and keep reading the rest without waiting on it.
-      const reader = res.body.getReader();
-      const dec    = new TextDecoder();
-      const thinkBubble = thinkEl.querySelector('.bubble');
-      let buf = '';
-      let seen = 0;
-      let data = null;
-      while (data === null) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const blocks = buf.split('\n\n');
-        for (const block of blocks.slice(seen, -1)) {
-          if (block.startsWith('data: ')) {
-            data = JSON.parse(block.match(/^data: (.+)$/m)[1]);
-            break;
-          }
-          if (!block.startsWith('event: progress')) continue;
-          const line = block.split('\n').find(l => l.startsWith('data: '));
-          try {
-            const ev = JSON.parse(line.slice(6));
-            if (ev.label) thinkBubble.textContent = ev.label + '…';
-          } catch (_) { /* ignore a malformed progress event */ }
-        }
-        seen = Math.max(seen, blocks.length - 1);
+// Server-Sent Events: "event: progress" blocks name the current step, comment
+// lines keep the connection alive, and the bare "data:" block is the reply. The
+// server may hold the stream open afterwards for background work, so the reply
+// is returned as soon as it arrives and the rest is read without waiting.
+async function ask(text, onStep) {
+  const res = await fetch('/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user_id: userId, message: text, ...(sessionId && { session_id: sessionId }) }),
+  });
+  if (!res.ok) throw Object.assign(new Error('chat ' + res.status), { status: res.status });
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) throw new Error('the stream ended without a reply');
+    buf += dec.decode(value, { stream: true });
+    const blocks = buf.split('\n\n');
+    buf = blocks.pop();
+    for (const block of blocks) {
+      const line = block.split('\n').find(l => l.startsWith('data: '));
+      if (!line) continue;
+      const data = JSON.parse(line.slice(6));
+      if (block.startsWith('event: progress')) {
+        if (data.label) onStep(data.label);
+        continue;
       }
-      thinkEl.remove();
-      if (data === null) throw new Error('empty SSE stream');
-      (async () => {
-        try { while (!(await reader.read()).done) { /* drain */ } } catch (_) { /* closed */ }
-      })();
+      (async () => { try { while (!(await reader.read()).done); } catch { /* closed */ } })();
+      if (data.error) throw new Error(data.error);
+      return data;
+    }
+  }
+}
 
-      if (data.error) {
-        console.error('Pipeline error', data);
-        appendMsg('coach', 'Something broke. Try Retry, or refresh the page.', { error: true });
+// ── Trail ──────────────────────────────────────────────────────────────────
+function setTrail(path) {
+  $('trail').hidden = path.length === 0;
+  $('trail').querySelector('ol').replaceChildren(...path.map((name, i) => {
+    if (i === path.length - 1) return el('li', {}, el('span', { textContent: name }));
+    const b = el('button', { textContent: name });
+    b.addEventListener('click', () => send('Back to ' + name));
+    return el('li', {}, b);
+  }));
+  const ol = $('trail').querySelector('ol');
+  ol.scrollLeft = ol.scrollWidth;
+}
+
+// ── Rendering (text nodes only; replies are never parsed as HTML) ──────────
+function branch({ name, line }, text = name) {
+  const b = el('button', {}, el('b', { textContent: name }), el('span', { textContent: line || '' }));
+  b.addEventListener('click', () => send(text));
+  return el('li', {}, b);
+}
+
+function safeUrl(url) {
+  try { const u = new URL(url); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; }
+}
+
+function inline(text, citations) {
+  return text.split(/(\*\*[^*]+\*\*|\s*\[\d+\])/).filter(Boolean).map(part => {
+    const bold = part.match(/^\*\*(.+)\*\*$/);
+    if (bold) return el('strong', { textContent: bold[1] });
+    const mark = part.match(/^\s*\[(\d+)\]$/);
+    if (!mark) return part;
+    const c = citations[mark[1] - 1];
+    const url = c && safeUrl(c.url);
+    if (!c) return '';
+    return el('sup', {}, url
+      ? el('a', { href: url.href, target: '_blank', rel: 'noopener noreferrer', textContent: mark[1], title: c.title || url.hostname })
+      : mark[1]);
+  });
+}
+
+function show(role, text, { options = [], citations = [], charts = [] } = {}) {
+  const wrap = el('div', { className: 'msg ' + role });
+  messagesEl.append(wrap);
+  if (role === 'user') { wrap.textContent = text; return wrap; }
+
+  const byName = new Map(options.map(o => [o.name, o]));
+  for (const block of text.split(/\n{2,}/)) {
+    const lines = block.split('\n').filter(l => l.trim());
+    for (let i = 0; i < lines.length;) {
+      const isItem = l => /^\s*[-*•]\s+/.test(l);
+      const start = i;
+      const list = isItem(lines[i]);
+      while (i < lines.length && isItem(lines[i]) === list) i++;
+      const run = lines.slice(start, i);
+      if (!list) { run.forEach(l => wrap.append(el('p', {}, ...inline(l, citations)))); continue; }
+      const items = run.map(l => l.replace(/^\s*[-*•]\s+/, ''));
+      const opts = items.map(t => byName.get(t.match(/^\*\*(.+?):\*\*/)?.[1]));
+      if (opts.every(Boolean)) {
+        opts.forEach(o => byName.delete(o.name));
+        wrap.append(el('ul', { className: 'branches' }, ...opts.map(o => branch(o))));
       } else {
-        if (data.session_id) {
-          sessionId = data.session_id;
-          sessionStorage.setItem('cc_session', sessionId);
-        }
-        appendMsg('coach', data.response, {
-          clarify:     data.clarification_only,
-          chartSpecs:  data.chart_specs  || [],
-          citations:   data.citations    || [],
-        });
+        wrap.append(el('ul', { className: 'plain' }, ...items.map(t => el('li', {}, ...inline(t, citations)))));
       }
     }
-  } catch (err) {
-    thinkEl.remove();
-    console.error('Chat fetch error', err);
-    appendMsg('coach', 'Something broke. Try Retry, or refresh the page.', { error: true });
   }
 
-  setLoading(false);
-  retryBtn.disabled = false;
-  msgInput.focus();
-}
-
-// ── DOM helpers ────────────────────────────────────────────────────────────
-function setLoading(on) {
-  inFlight = on;
-  sendBtn.disabled  = on;
-  retryBtn.disabled = on;
-  newBtn.disabled   = on;
-  msgInput.disabled = on;
-}
-
-function appendMsg(role, rawText, opts = {}) {
-  const { thinking = false, error = false, clarify = false,
-          chartSpecs = [], citations = [] } = opts;
-
-  const wrap = document.createElement('div');
-  wrap.className = 'msg ' + role
-    + (thinking ? ' thinking' : '')
-    + (error    ? ' error'    : '')
-    + (clarify  ? ' clarify'  : '');
-
-  if (clarify) {
-    const tag = document.createElement('div');
-    tag.className = 'clarify-tag';
-    tag.textContent = '↳ clarifying';
-    wrap.appendChild(tag);
+  if (byName.size) {
+    wrap.append(el('div', { className: 'next' }, ...[...byName.values()].map(o => {
+      const b = el('button', { textContent: o.name, title: o.line || '' });
+      b.addEventListener('click', () => send(o.name));
+      return b;
+    })));
   }
-
-  // Strip [N] citation markers from the displayed text
-  const displayText = rawText.replace(/\s*\[\d+\]/g, '');
-
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  bubble.textContent = displayText;
-  wrap.appendChild(bubble);
-
-  // Citations footnote
-  if (citations.length > 0) {
-    const fn = document.createElement('div');
-    fn.className = 'citations';
-    citations.forEach((c, i) => {
-      const p = document.createElement('p');
-      const numSpan = document.createElement('span');
-      numSpan.textContent = `[${i + 1}] `;
-      p.appendChild(numSpan);
-      if (c.url) {
-        const a = document.createElement('a');
-        a.href = c.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.textContent = c.title || c.url;
-        p.appendChild(a);
-      } else {
-        const s = document.createElement('span');
-        const raw = c.kb_path || 'source';
-        const humanized = raw.replace(/^kb\//, '').replace(/_/g, ' ');
-        s.textContent = c.title || (humanized.charAt(0).toUpperCase() + humanized.slice(1));
-        p.appendChild(s);
-      }
-      fn.appendChild(p);
-    });
-    wrap.appendChild(fn);
+  charts.forEach(spec => { const c = renderChart(spec, citations); if (c) wrap.append(c); });
+  if (citations.length) {
+    wrap.append(el('details', { className: 'sources' },
+      el('summary', { textContent: `Sources (${citations.length})` }),
+      el('ol', {}, ...citations.map(c => {
+        const url = safeUrl(c.url);
+        if (!url) return el('li', { textContent: c.title || 'Our career notes' });
+        return el('li', {},
+          el('a', { href: url.href, target: '_blank', rel: 'noopener noreferrer', textContent: c.title || url.hostname }),
+          ' ', el('small', { textContent: url.hostname.replace(/^www\./, '') }));
+      }))));
   }
-
-  // Charts
-  chartSpecs.forEach(spec => {
-    const chartEl = renderChart(spec, citations);
-    if (chartEl) wrap.appendChild(chartEl);
-  });
-
-  messagesEl.appendChild(wrap);
-  messagesEl.scrollTop = messagesEl.scrollHeight;
   return wrap;
 }
 
