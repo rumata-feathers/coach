@@ -169,3 +169,16 @@ async def test_distillation_noop_when_no_evidence(migrated_db: str) -> None:
 
     assert summary["processed"] == 0
     assert len(mock.calls) == 0  # No LLM call when nothing to process
+
+
+async def test_distillation_turns_model_reasoning_off(migrated_db: str) -> None:
+    """Without the provider options the model reasons until it runs out of tokens."""
+    user_id = await _make_user(f"distil_{uuid4().hex[:8]}")
+    evidence_ids = await _seed_user_with_evidence(user_id, n_evidence=1)
+    mock = MockLLMClient(default_response=_distillation_response_json(evidence_ids))
+    factory = LLMFactory()
+    factory.register_client("huggingface", mock)
+
+    await run_distillation(user_id, factory=factory)
+
+    assert mock.calls[0].extra_body == {"reasoning_effort": "none"}

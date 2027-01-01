@@ -1,0 +1,6 @@
+# USD per million tokens, used only to estimate eval and per-turn cost.
+# Checked 2027-01-01 on https://router.huggingface.co/v1/models. Mid-range of
+# the live providers, because the router picks a different one per call.
+deepseek-ai/DeepSeek-V4.1-Flash: {input: 0.15, output: 0.60}
+Qwen/Qwen3.8-27B: {input: 0.15, output: 1.55}
+zai-org/GLM-5.3-Flash: {input: 0.15, output: 0.50}

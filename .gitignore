@@ -49,3 +49,4 @@ pgdata/
 
 # Claude Code local
 .claude/settings.local.json
+reports/simulation/

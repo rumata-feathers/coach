@@ -12,11 +12,12 @@
 #
 # Utility agents → Qwen/Qwen3.8-27B
 #   27B dense, 262K context, Apache-2.0, served by ~7 HF inference providers.
-#   Thinks by default; disabled here via chat_template_kwargs.enable_thinking
-#   =false for speed and cost (vendor-recommended non-thinking temperature is
-#   0.7; we keep lower values for classification-style agents).
+#   Thinks by default. Switch it off with reasoning_effort: none. The older
+#   chat_template_kwargs.enable_thinking=false is silently ignored by the HF
+#   router (checked 2027-01-01 on 5 providers): the model kept reasoning, hit
+#   max_tokens and returned cut-off or empty JSON.
 #
-# Replaced (2026-12): XiaomiMiMo/MiMo-V2-Flash (no live HF inference
+# Retired 2026-12: XiaomiMiMo/MiMo-V2-Flash (no live HF inference
 # provider left) and deepseek-ai/DeepSeek-V4-Flash (superseded by V4.1).
 #
 # Anthropic fallback: any agent can be pointed at Claude by setting
@@ -33,8 +34,7 @@ understander:
   temperature: 0.2
   max_tokens: 1500
   extra_body:
-    chat_template_kwargs:
-      enable_thinking: false
+    reasoning_effort: none
 
 critic:
   provider: huggingface
@@ -42,8 +42,7 @@ critic:
   temperature: 0.0
   max_tokens: 1200
   extra_body:
-    chat_template_kwargs:
-      enable_thinking: false
+    reasoning_effort: none
 
 profiler:
   provider: huggingface
@@ -51,8 +50,7 @@ profiler:
   temperature: 0.1
   max_tokens: 1500
   extra_body:
-    chat_template_kwargs:
-      enable_thinking: false
+    reasoning_effort: none
 
 researcher_planner:
   provider: huggingface
@@ -60,8 +58,7 @@ researcher_planner:
   temperature: 0.1
   max_tokens: 1500
   extra_body:
-    chat_template_kwargs:
-      enable_thinking: false
+    reasoning_effort: none
 
 supervisor:
   provider: huggingface
@@ -69,29 +66,28 @@ supervisor:
   temperature: 0.0
   max_tokens: 400
   extra_body:
-    chat_template_kwargs:
-      enable_thinking: false
+    reasoning_effort: none
 
-# ── v2 cognition (Qwen3.8-27B, thinking on) ─────────────────────────────────
-# Cognition needs judgement, not prose. Qwen thinks by default; the adapter
-# strips <think> blocks. Vendor-recommended temperature with thinking is 1.0.
+# ── v2 cognition (Qwen3.8-27B) ───────────────────────────────────────────────
+# Thinking is off. Earlier notes said that made the User Modeler fail; that
+# test used the ignored enable_thinking flag, so it only lowered the token cap
+# while the model still reasoned. These two calls sit on the critical path.
 
 session_theorist:
   provider: huggingface
   model: Qwen/Qwen3.8-27B
-  temperature: 1.0
-  max_tokens: 8000
+  temperature: 0.3
+  max_tokens: 2000
+  extra_body:
+    reasoning_effort: none
 
-# Thinking stays on. The first replay (thinking on, 5000 tokens) had 23/55
-# first-attempt JSON failures; turning thinking off at 3000 tokens made it
-# worse (42/55 fallbacks, finish_reason=length) because the HF provider still
-# spends hidden reasoning tokens. Replay v3 at 9000: 3/55 fallbacks, median
-# 3.9k completion tokens, p90 5.6k, one call hit the cap (docs/v2_review.md §4).
 user_modeler:
   provider: huggingface
   model: Qwen/Qwen3.8-27B
-  temperature: 1.0
-  max_tokens: 12000
+  temperature: 0.3
+  max_tokens: 4000
+  extra_body:
+    reasoning_effort: none
 
 user_modeler_audit:
   provider: huggingface
@@ -99,8 +95,7 @@ user_modeler_audit:
   temperature: 0.7
   max_tokens: 2500
   extra_body:
-    chat_template_kwargs:
-      enable_thinking: false
+    reasoning_effort: none
 
 # ── Smart agents (DeepSeek-V4.1-Flash) ─────────────────────────────────────────
 
@@ -125,15 +120,19 @@ coach:
 researcher:
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
-  temperature: 1.0
-  max_tokens: 3000
+  temperature: 0.6
+  max_tokens: 4000
+  extra_body:
+    reasoning_effort: none
 
 # devils_advocate — counter-argument generation.
 devils_advocate:
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash
-  temperature: 1.0
-  max_tokens: 1500
+  temperature: 0.6
+  max_tokens: 4000
+  extra_body:
+    reasoning_effort: none
 
 # synthesizer — integrates researcher + coach outputs.
 synthesizer:
@@ -158,3 +157,19 @@ checkpointer:
   model: deepseek-ai/DeepSeek-V4.1-Flash
   temperature: 0.7
   max_tokens: 2000
+
+# ── Offline evaluation only (scripts/run_simulation.py) ───────────────────────
+# The judge is a different model family from the coach on purpose.
+sim_student:
+  provider: huggingface
+  model: Qwen/Qwen3.8-27B
+  temperature: 0.7
+  max_tokens: 1500
+  extra_body:
+    reasoning_effort: none
+
+sim_judge:
+  provider: huggingface
+  model: zai-org/GLM-5.3-Flash
+  temperature: 0.0
+  max_tokens: 8000

@@ -49,14 +49,9 @@ _RETRY_PROMPT = (
     '"likelihood": "med", "impact": "high"}'
 )
 
-# Honest-agreement fallback: returned when the model's agrees_with_coach path
-# produces a structurally valid but empty response after a parse failure.
-_EMPTY_AGREEMENT = DevilsAdvocateOutput(
-    counter_points=[],
-    blind_spots=[],
-    risks=[],
-    agrees_with_coach=True,
-)
+# Returned when no review could be parsed. ``reviewed=False`` keeps a failed
+# call from being presented to the student as an agreement.
+_NO_REVIEW = DevilsAdvocateOutput(agrees_with_coach=True, reviewed=False)
 
 
 class DevilsAdvocate(Agent):
@@ -146,10 +141,8 @@ class DevilsAdvocate(Agent):
             except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as exc:
                 error_str = str(exc)
                 fallback_reason = "retry_exhausted"
-                logger.warning(
-                    "DA parse error after retry (%s); falling back to honest agreement.", exc
-                )
-                output = _EMPTY_AGREEMENT
+                logger.warning("DA parse error after retry (%s); continuing without a review.", exc)
+                output = _NO_REVIEW
 
         latency = self.now_ms() - t0
         await self.log_call(

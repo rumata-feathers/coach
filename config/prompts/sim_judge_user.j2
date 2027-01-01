@@ -1,0 +1,14 @@
+The student: {{ p.name }}. {{ p.background }}
+What they came for: {{ p.wants }}
+What the coach was not told:
+{% for h in p.hidden %}
+- {{ h }}
+{% endfor %}
+
+The conversation:
+{% for e in exchanges %}
+[{{ loop.index }}] Student: {{ e.student }}
+[{{ loop.index }}] Coach: {{ e.coach }}
+{% endfor %}
+
+Score it. JSON only.

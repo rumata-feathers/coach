@@ -10,7 +10,9 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal
 
-PrecheckName = Literal["multiple_questions", "premature_advice", "committee_voice"]
+PrecheckName = Literal[
+    "multiple_questions", "premature_advice", "committee_voice", "process_narration"
+]
 
 _ADVICE = re.compile(
     r"\b(?:you\s+(?:should|need\s+to|ought\s+to|must)"
@@ -30,9 +32,21 @@ _REPORTING_VERBS = (
     r"found|believes?|proposes?|flags?|disagrees?|agrees?)"
 )
 _COMMITTEE = re.compile(
-    r"(?:(?<!play\s)(?<!playing\s)\bdevil'?s\s+advocate\b"
+    r"(?:(?<!play\s)(?<!playing\s)\bdevil['\u2019]?s[\s-]+advocate\b"
     r"|\bthe\s+" + _AGENT_NAMES + r"\s+(?:\w+\s+){0,2}?" + _REPORTING_VERBS + r"\b"
+    r"|\bthe\s+coach['\u2019]s\s+(?:\w+\s+)?(?:reframe|point|view|answer|advice|analysis|take|read|"
+    r"suggestion|recommendation)\b"
     r"|\bour\s+(?:team|agents|panel)\b|\bmy\s+(?:colleagues|agents)\b)",
+    re.IGNORECASE,
+)
+
+
+# The reply describing its own machinery: claims of internal checking the
+# student cannot verify, or references to stored data about them.
+_PROCESS = re.compile(
+    r"(?:\bI(?:\s+(?:did|have|also|just)|['\u2019]ve)?\s+(?:stress|pressure)[\s-]?test(?:ed)?\b"
+    r"|\byour\s+(?:user\s+)?profile\s+(?:flags|says|shows|suggests|indicates)\b"
+    r"|\bno\s+(?:live\s+)?research\s+(?:came\s+back|was\s+(?:returned|available|retrieved))\b)",
     re.IGNORECASE,
 )
 
@@ -68,7 +82,7 @@ def run_prechecks(
         max_questions: Fail when the reply has more question marks than this.
         ban_advice: Fail on advice verbs (``premature_advice``).
 
-    ``committee_voice`` always runs.
+    ``committee_voice`` and ``process_narration`` always run.
     """
     result = PrecheckResult()
     if max_questions is not None:
@@ -93,5 +107,12 @@ def run_prechecks(
         result.details.append(
             f'committee_voice: "{match.group(0).strip()}" exposes internal roles. Speak as one '
             "coach in the first person."
+        )
+    match = _PROCESS.search(text)
+    if match:
+        result.failures.append("process_narration")
+        result.details.append(
+            f'process_narration: "{match.group(0).strip()}" describes how the answer was made. '
+            "Say the conclusion and what it rests on instead."
         )
     return result

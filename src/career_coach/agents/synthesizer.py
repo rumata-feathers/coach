@@ -120,6 +120,7 @@ class Synthesizer(Agent):
             coach_response_text=input_data.coach_output.response_text,
             coach_referenced_facts=input_data.coach_output.referenced_facts,
             da_output={
+                "reviewed": input_data.da_output.reviewed,
                 "agrees_with_coach": input_data.da_output.agrees_with_coach,
                 "counter_points": [
                     {
