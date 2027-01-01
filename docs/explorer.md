@@ -8,14 +8,21 @@ time. Overviews stay short. Depth appears only at a concrete job.
 
 | Level | Example | What the reply holds | Word limit | Looked up online |
 |---|---|---|---|---|
-| `market` | "what is out there?" | 4 to 6 areas, one line each | 140 | no |
-| `field` | finance | 4 to 6 branches | 130 | only if they ask for figures |
-| `branch` | trading | 3 to 5 jobs | 130 | only if they ask for figures |
+| `meet` | first message, nothing known | one question about where they are now, tappable | 80 | no |
+| `market` | "what is out there?" | 5 to 8 areas, one line each | 170 | no |
+| `field` | finance | 5 to 8 branches | 170 | only if they ask for figures |
+| `branch` | trading | 4 to 6 jobs | 150 | only if they ask for figures |
 | `role` | quant trader | short job profile, next steps | 190 | yes |
 | `apply` | Optiver internship | deadline, eligibility, steps, this week | 280 | yes |
 
 The limits live in `LEVEL_RULES` (`models/explorer.py`). `Explorer.check` sends
 a draft back once, then `fit_to_level` trims whatever is left.
+
+Every overview must hold one way of working for yourself (`kind: own`) and one
+lesser-known job (`kind: rare`); `Explorer.check` sends the draft back once if not.
+Before this, six strangers who tapped "Creative and media" got lists that were
+55% the same, and none offered working for yourself. `ChatResponse.more` tells
+the screen to show a "Show me different ones" button.
 
 ## How a turn flows
 

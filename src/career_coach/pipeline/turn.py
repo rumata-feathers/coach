@@ -133,7 +133,7 @@ _PRODUCER_FOR_FLOW = {
     "explore": "explorer",
 }
 _MAX_EXPLORER_ATTEMPTS = 2  # researched levels: 1 attempt + 1 after a Critic reject
-_QUESTION_FLOWS = {"elicit", "clarification"}
+_QUESTION_FLOWS = {"elicit", "clarification", "meet"}
 
 # Appended to response when Supervisor action is "warn".
 _SUPERVISOR_CAVEAT = (
@@ -239,6 +239,7 @@ class TurnResult:
     citations: list[dict[str, Any]] = field(default_factory=list)
     options: list[dict[str, Any]] = field(default_factory=list)
     path: list[str] = field(default_factory=list)
+    more: bool = False  # a list the student can ask to see other options for
 
 
 # ---------------------------------------------------------------------------
@@ -386,6 +387,11 @@ class TurnPipeline:
                 [o.model_dump() for o in explored.options]
                 if isinstance(explored, ExplorerOutput)
                 else []
+            ),
+            more=(
+                result_state.get("flow") == "explore"
+                and directive is not None
+                and directive.scope.topic_level in ("market", "field", "branch")
             ),
             path=directive.scope.topic_path if is_map and directive is not None else [],
         )
@@ -739,8 +745,20 @@ class TurnPipeline:
             "turns_since_checkpoint": since,
             "directive": directive,
             "directive_id": directive_id,
-            "flow": "explore",
+            "flow": "meet" if self._should_meet(state) else "explore",
         }
+
+    @staticmethod
+    def _should_meet(state: TurnState) -> bool:
+        """Ask who they are before the first list, but only when we know nothing.
+
+        Without this every stranger who taps the same field gets the same list.
+        A direct question about pay or one job is answered straight away.
+        """
+        intent: IntentPacket = state["intent_packet"]
+        overview = intent.topic_level in ("market", "field", "branch")
+        known = state.get("user_facts", {}).keys() - {"country"} or state.get("active_hypotheses")
+        return overview and not (intent.needs_facts or known or state.get("recent_turns"))
 
     async def _node_explorer_research(self, state: TurnState) -> dict[str, Any]:
         """Look up one concrete job or application before writing about it."""
@@ -769,7 +787,7 @@ class TurnPipeline:
         known = context_slice_for(Consumer.EXPLORER, view)
         out = await self._explorer.run(
             ExplorerInput(
-                level=level,
+                level="meet" if state.get("flow") == "meet" else level,
                 path=directive.scope.topic_path,
                 user_message=state["user_message"],
                 specific_ask=directive.scope.primary_question,
@@ -1317,7 +1335,7 @@ class TurnPipeline:
             return "elicitor"
         if flow == "checkpoint":
             return "checkpointer"
-        if flow == "explore":
+        if flow in ("explore", "meet"):
             return "explorer_research" if self._is_researched(state) else "explorer"
         if flow == "C":
             # Parallel fan-out: researcher and coach run simultaneously.
@@ -1433,7 +1451,9 @@ class TurnPipeline:
 
         if event.action == "warn":
             logger.info("Supervisor WARN on flow %s: %s", flow, event.details)
-            return response_text + _SUPERVISOR_CAVEAT, event, None
+            # A question about the student makes no claim that could need checking.
+            caveat = "" if flow == "meet" else _SUPERVISOR_CAVEAT
+            return response_text + caveat, event, None
 
         # action == "retry"
         logger.info(

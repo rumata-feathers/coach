@@ -1,6 +1,7 @@
 """Typed contracts for the career-tree Explorer.
 
-The Explorer answers "what is out there?" one branch at a time. Each level has
+The Explorer answers "what is out there?" one branch at a time. When nothing is
+known about the student yet, the first reply is ``meet``: one tappable question. Each level has
 its own shape and length limit (:data:`LEVEL_RULES`), so depth only appears
 once the student has reached a concrete job.
 """
@@ -9,13 +10,14 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from career_coach.models.agent_io import Citation, ResearchBrief
 from career_coach.models.cognition_io import ProducerOutput
 from career_coach.models.user_model import TurnSummary
 
-ExploreLevel = Literal["market", "field", "branch", "role", "apply"]
+ExploreLevel = Literal["meet", "market", "field", "branch", "role", "apply"]
+OptionKind = Literal["usual", "own", "rare"]
 
 
 class LevelRule(BaseModel):
@@ -25,15 +27,19 @@ class LevelRule(BaseModel):
     min_options: int
     max_options: int
     max_points: int
+    wide: bool = Field(
+        default=False, description="Must include working for yourself and a lesser-known option."
+    )
     researched: bool = Field(
         default=False, description="Look things up, show sources and run the Critic."
     )
 
 
 LEVEL_RULES: dict[ExploreLevel, LevelRule] = {
-    "market": LevelRule(max_words=140, min_options=4, max_options=6, max_points=0),
-    "field": LevelRule(max_words=130, min_options=4, max_options=6, max_points=0),
-    "branch": LevelRule(max_words=130, min_options=3, max_options=5, max_points=0),
+    "meet": LevelRule(max_words=80, min_options=4, max_options=6, max_points=0),
+    "market": LevelRule(max_words=170, min_options=5, max_options=8, max_points=0, wide=True),
+    "field": LevelRule(max_words=170, min_options=5, max_options=8, max_points=0, wide=True),
+    "branch": LevelRule(max_words=150, min_options=4, max_options=6, max_points=0, wide=True),
     "role": LevelRule(max_words=190, min_options=2, max_options=3, max_points=4, researched=True),
     "apply": LevelRule(max_words=280, min_options=0, max_options=3, max_points=6, researched=True),
 }
@@ -44,6 +50,15 @@ class ExploreOption(BaseModel):
 
     name: str = Field(..., min_length=1, max_length=60)
     line: str = Field(default="", description="One plain line on what it is.")
+    kind: OptionKind = Field(
+        default="usual", description="own = working for yourself; rare = few people hear of it."
+    )
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _known_kind(cls, value: object) -> object:
+        """A made-up label must not cost the student the reply."""
+        return value if value in ("usual", "own", "rare") else "usual"
 
 
 class ExplorePoint(BaseModel):

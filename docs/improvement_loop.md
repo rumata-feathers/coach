@@ -45,6 +45,7 @@ personas only, so compare like with like.
 | 2027-01-01 | Reliability fixes (6) | 3.93 | 18.8 s | $0.0065 | same code, two more students; slowest reply 80 s |
 | 2027-01-01 | Explorer, before the Critic fix (6) | 3.26 | 13.9 s | $0.0042 | Critic rejected good drafts: it never saw the student's own words |
 | 2027-01-01 | Explorer (6) | 3.93 | 12.9 s | $0.0043 | slowest reply 37 s; level on quality, so it ships on speed, cost and the tree |
+| 2027-01-01 | Ask first, wider lists (6) | 3.92 | 10.3 s | $0.0039 | level on quality; every list now has own-business and lesser-known options |
 
 ### Which model writes the replies (2027-01-01)
 
@@ -64,5 +65,5 @@ there is no Anthropic key here.
 
 ## Money spent on runs
 
-2027-01-01: $1.65 in estimated model cost. Searches use Tavily's free plan (1,000 a month);
+2027-01-01: about $2.30 in estimated model cost. Searches use Tavily's free plan (1,000 a month);
 one researched reply uses up to four.
