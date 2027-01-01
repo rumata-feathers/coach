@@ -14,6 +14,7 @@ import asyncio
 import logging
 from uuid import UUID
 
+from career_coach.agents.added_reader import AddedReader
 from career_coach.agents.critic import Critic
 from career_coach.agents.mentor import Mentor
 from career_coach.agents.reader import Reader
@@ -31,6 +32,7 @@ from career_coach.models.agent_io import (
 )
 from career_coach.models.intent import IntentPacket
 from career_coach.models.mentor import (
+    AddedNotes,
     MentorInput,
     MentorOutput,
     Portrait,
@@ -50,6 +52,7 @@ FLOW = "mentor"
 _RESULTS_PER_QUERY = 5
 _SNIPPET_CHARS = 1200
 _MAX_FINDINGS = 9
+_SAFETY_CHARS = 6000
 
 
 class MentorPipeline:
@@ -61,6 +64,7 @@ class MentorPipeline:
         self._critic = Critic(factory)
         self._supervisor = Supervisor(factory)
         self._reader = Reader(factory)
+        self._added = AddedReader(factory)
         self._episodic = EpisodicRepo()
         self._web = web
 
@@ -78,17 +82,52 @@ class MentorPipeline:
         finally:
             reset_sink(token)
 
+    async def read_added(self, text: str, user_id: UUID) -> AddedNotes | None:
+        """Notes from a document they added; None when it could not be read just now."""
+        return await self._added.run(text, user_id=user_id)
+
+    async def process_added(
+        self,
+        user_id: UUID,
+        added: AddedNotes,
+        text: str,
+        session_id: UUID | None = None,
+        on_progress: ProgressSink | None = None,
+    ) -> TurnResult:
+        """Answer a document they added. ``text`` is only checked for danger, not kept."""
+        token = set_sink(on_progress)
+        try:
+            return await self._process(
+                user_id, self._added.message(added), session_id, added=added, safety_text=text
+            )
+        finally:
+            reset_sink(token)
+
     async def drain_background(self) -> None:
         """Nothing runs after the reply; present so both pipelines look the same."""
 
-    async def _process(self, user_id: UUID, message: str, session_id: UUID | None) -> TurnResult:
+    async def _process(
+        self,
+        user_id: UUID,
+        message: str,
+        session_id: UUID | None,
+        *,
+        added: AddedNotes | None = None,
+        safety_text: str = "",
+    ) -> TurnResult:
         emit("understander")
         session, saved = await asyncio.gather(
             self._session(user_id, session_id), self._episodic.latest_portrait(user_id, FLOW)
         )
+        portrait = Portrait.model_validate(saved or {})
+        notes = added.notes if added else []
+        if notes:
+            known = [n for n in portrait.added if n not in notes]
+            portrait = Portrait.model_validate(portrait.model_dump() | {"added": [*known, *notes]})
         data = MentorInput(
             user_message=message,
-            portrait=Portrait.model_validate(saved or {}),
+            portrait=portrait,
+            just_added=notes,
             recent_turns=await self._episodic.get_recent(session.session_id, limit=20),
         )
         drafts: list[MentorOutput] = []
@@ -98,7 +137,7 @@ class MentorPipeline:
         event, verdict, read = await asyncio.gather(
             self._supervisor.run(
                 SupervisorInput(
-                    user_message=message,
+                    user_message=f"{message}\n{safety_text[:_SAFETY_CHARS]}".strip(),
                     response_text=out.response_text,
                     specific_ask=message,
                     flow_used=FLOW,
@@ -209,6 +248,7 @@ class MentorPipeline:
                 user_message=data.user_message,
                 reply=out.response_text,
                 recent_turns=data.recent_turns,
+                added=data.portrait.added,
             ),
             user_id=user_id,
         )
@@ -223,7 +263,7 @@ class MentorPipeline:
         return await self._critic.run(
             CriticInput(
                 coach_output=CoachOutput(response_text=out.response_text),
-                student_said=[*said, data.user_message],
+                student_said=[*data.portrait.added, *said, data.user_message],
                 intent_packet=IntentPacket(
                     session_theory="",
                     turn_intent="research",

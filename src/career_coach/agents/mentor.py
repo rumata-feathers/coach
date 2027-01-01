@@ -80,7 +80,9 @@ class Mentor(Agent):
         out.response_text, out.citations = cite(reply, sources)
         out.kind = draft.kind
         out.question = draft.question
-        out.portrait = draft.portrait if draft.portrait != Portrait() else data.portrait
+        portrait = draft.portrait if draft.portrait != Portrait() else data.portrait
+        added = [] if draft.forget_added else data.portrait.added
+        out.portrait = portrait.model_copy(update={"added": added})
         out.search = draft.search[:3] if data.findings is None else []
         out.failures = list(problems)
         return out
@@ -100,7 +102,9 @@ class Mentor(Agent):
                 "words": _MAX_WORDS,
                 "current_date": date.today().isoformat(),
                 "opening": self.opening(),
-                "portrait": data.portrait.model_dump(),
+                "portrait": data.portrait.model_dump(exclude={"added"}),
+                "added": data.portrait.added,
+                "just_added": data.just_added,
                 "missing": missing,
                 "kinds": [source_kind(f.citations[0].url or "") for f in data.findings or []],
                 "recent_turns": data.recent_turns,

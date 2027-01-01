@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 from career_coach.models.agent_io import Citation, Finding
 from career_coach.models.user_model import TurnSummary
@@ -14,6 +14,8 @@ Missing = Literal["enjoys", "good_at", "avoids", "situation", "decision", "pick"
 MapKind = Literal["job", "own", "solo", "purpose", "odd"]
 
 _MAX_PER_PART = 8
+_MAX_ADDED = 30
+_MAX_NOTE = 240
 
 
 class MapRoute(BaseModel):
@@ -37,19 +39,25 @@ class Portrait(BaseModel):
     limits: list[str] = Field(default_factory=list, description="Money, family, time, place.")
     hunches: list[str] = Field(default_factory=list, description="Our guesses, not yet confirmed.")
 
+    added: list[str] = Field(
+        default_factory=list, description="Notes from a CV or anything else they added."
+    )
+
     @field_validator("*", mode="before")
     @classmethod
-    def _as_short_list(cls, value: Any) -> Any:
+    def _as_short_list(cls, value: Any, info: ValidationInfo) -> Any:
         """Accept a lone string or null, and keep the newest notes."""
         if value is None:
             return []
         items = [value] if isinstance(value, str) else value
-        return [i for i in items if i][-_MAX_PER_PART:] if isinstance(items, list) else items
+        most = _MAX_ADDED if info.field_name == "added" else _MAX_PER_PART
+        return [i for i in items if i][-most:] if isinstance(items, list) else items
 
     def missing(self) -> list[str]:
         """What we still need before suggesting anything, in plain words.
 
-        Hunches do not count: they are ours, not theirs.
+        Hunches do not count: they are ours, not theirs. Nor does what they added: a
+        CV says what someone did, not what they enjoy.
         """
         needed = {
             "what they enjoy": self.absorbs,
@@ -91,6 +99,9 @@ class MentorInput(BaseModel):
         default=None, description="Search results; None means nothing was looked up yet."
     )
     feedback: str | None = Field(default=None, description="Why the last draft was refused.")
+    just_added: list[str] = Field(
+        default_factory=list, description="Notes from a file they added with this message."
+    )
 
 
 class MentorDraft(BaseModel):
@@ -103,6 +114,9 @@ class MentorDraft(BaseModel):
     )
     asked_with: str = Field(
         default="", description="Their own words asking for ideas, or saying yes to an offer."
+    )
+    forget_added: bool = Field(
+        default=False, description="They asked us to stop using what they added."
     )
     search: list[str] = Field(default_factory=list)
     question: Question | None = None
@@ -145,11 +159,32 @@ class MentorOutput(BaseModel):
     fallback_reason: str | None = None
 
 
+AddedKind = Literal["cv", "linkedin", "portfolio", "grades", "other", "unusable"]
+
+
+class AddedNotes(BaseModel):
+    """What we keep from a document the person added. The document itself is dropped."""
+
+    kind: AddedKind = "other"
+    notes: list[str] = Field(default_factory=list)
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def _known_kind(cls, value: object) -> object:
+        return value if value in get_args(AddedKind) else "other"
+
+    @field_validator("notes", mode="after")
+    @classmethod
+    def _short(cls, value: list[str]) -> list[str]:
+        return [n.strip()[:_MAX_NOTE] for n in value if n.strip()][:15]
+
+
 class ReaderInput(BaseModel):
     """A reply about to be sent, and the chat it belongs to."""
 
     user_message: str
     reply: str
+    added: list[str] = Field(default_factory=list)
     recent_turns: list[TurnSummary] = Field(default_factory=list)
 
 

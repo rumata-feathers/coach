@@ -134,6 +134,25 @@ dialog h3 { margin-top: 16px; font-size: 15px; }
 dialog li { margin-left: 18px; }
 dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radius: 22px;
   background: var(--leaf); color: var(--on-leaf); font-weight: 650; }
+dialog .small { font-size: 14px; color: var(--quiet); }
+dialog label.small { display: block; margin-top: 12px; }
+#add { padding: 20px 24px; }
+#add p { margin-top: 8px; }
+#add button { margin-top: 12px; }
+dialog textarea { display: block; width: 100%; margin-top: 4px; border-radius: 10px; }
+dialog .bad { color: var(--bad); }
+dialog .row { display: flex; gap: 8px; }
+dialog button.plain { background: none; color: var(--leaf); }
+.pick { display: flex; align-items: center; margin-top: 16px; min-height: 48px; padding: 8px 16px; cursor: pointer;
+  border: 1.5px dashed var(--leaf); border-radius: 10px; color: var(--leaf); font-weight: 600; overflow-wrap: anywhere; }
+.pick:focus-within { outline: 3px solid var(--leaf); outline-offset: 2px; }
+.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#add-btn { flex: none; width: 48px; height: 48px; border: 1.5px solid var(--line); border-radius: 50%;
+  color: var(--leaf); font-size: 24px; line-height: 1; }
+#add-btn[hidden] { display: none; }
+.invite { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--quiet); font-size: 14px; }
+.invite button { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--leaf); border-radius: 22px;
+  color: var(--leaf); font-weight: 600; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -160,6 +179,7 @@ dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radi
   </div>
 
   <footer><div class="col">
+    <button id="add-btn" aria-label="Add a CV, LinkedIn or something else" title="Add a CV, LinkedIn or something else" hidden>+</button>
     <textarea id="msg-input" placeholder="Ask about a job or a field" aria-label="Your message" rows="1"></textarea>
     <button id="send-btn">Send</button>
   </div></footer>
@@ -170,6 +190,18 @@ dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radi
   <p>It shows you what exists in the job market, one branch at a time, and helps you think through decisions. It can be wrong, so check dates and pay on the official page before you rely on them.</p>
   <p>I, the developer, read every conversation to improve it. Your chats are tied to this browser. If you clear its data, you start as a new person.</p>
   <form method="dialog"><button>Got it</button></form>
+</dialog>
+
+<dialog id="add">
+  <h2>Add something about you</h2>
+  <p>A CV, your LinkedIn, grades, a portfolio, anything you've written. It means fewer basic questions, but you can skip it.</p>
+  <label class="pick" id="add-pick"><input type="file" id="add-file" accept=".pdf,.docx,.txt,.md" /><span id="add-name">Choose a file</span></label>
+  <p class="small">PDF, Word or text. For LinkedIn, open your profile on a computer, click Resources or More, then Save to PDF. The phone app can't do it.</p>
+  <label class="small" for="add-text">Or paste text</label>
+  <textarea id="add-text" rows="2"></textarea>
+  <p class="small">I keep short notes from it, not the file. Like the chat, the developer can read those notes.</p>
+  <p class="bad" id="add-error" role="alert" hidden></p>
+  <div class="row"><button id="add-send">Add it</button><button class="plain" id="add-close">Not now</button></div>
 </dialog>
 
 <dialog id="portrait">
@@ -186,9 +218,9 @@ dialog button { margin-top: 20px; min-height: 44px; padding: 0 20px; border-radi
 // the coach. It opens by talking, so the start screen is skipped.
 const MENTOR = new URLSearchParams(location.search).has('mentor');
 // Keep in step with config/prompts/mentor_opening.j2, which the model reads.
-const MENTOR_OPENING = "Hey. Before we get anywhere near jobs, I'd like to know who I'm talking to. What's something you've spent time on lately that nobody made you do? It can be small or a bit embarrassing.";
+const MENTOR_OPENING = "Hey. I'm an AI mentor for working out what to do with your life. We talk, I tell you what I notice about you, and once I know you well enough I show you kinds of work that could fit, including some you've probably never heard of.\n\nSo, who am I talking to? Tell me how old you are, what you're doing these days, and something you've spent time on lately that nobody made you do.";
 const PORTRAIT_PARTS = [['situation', 'Where you are'], ['absorbs', 'What pulls you in'], ['good_at', "What you're good at"],
-  ['drains', 'What drains you'], ['matters', 'What matters to you'], ['limits', 'What limits you'], ['hunches', 'My hunches, tell me if they are wrong']];
+  ['drains', 'What drains you'], ['matters', 'What matters to you'], ['limits', 'What limits you'], ['added', 'From what you added'], ['hunches', 'My hunches, tell me if they are wrong']];
 
 const STARTERS = [
   { name: "I don't know yet", line: 'Start with one easy question.', text: "I don't know what I want to do yet" },
@@ -237,12 +269,19 @@ if (log.length && sessionId) {
 
 if (MENTOR && !(log.length && sessionId)) {
   log = [];
-  show('coach', MENTOR_OPENING);
+  const invite = el('button', { textContent: 'Add a CV or LinkedIn' });
+  invite.addEventListener('click', openAdd);
+  show('coach', MENTOR_OPENING).append(el('div', { className: 'invite' }, invite, 'Optional. You can also just write.'));
   showChat();
   newBtn.hidden = true;
 }
 if (MENTOR) {
   msgInput.placeholder = 'Say anything';
+  $('add-btn').hidden = false;
+  $('add-btn').addEventListener('click', openAdd);
+  $('add-close').addEventListener('click', () => $('add').close());
+  $('add-send').addEventListener('click', addContext);
+  $('add-file').addEventListener('change', () => { $('add-name').textContent = $('add-file').files[0]?.name || 'Choose a file'; });
   setPortrait(log.findLast(m => m.portrait)?.portrait || {});
   $('portrait-btn').addEventListener('click', () => $('portrait').showModal());
 }
@@ -294,13 +333,62 @@ function resize() {
 
 function setLoading(on) {
   inFlight = on;
-  sendBtn.disabled = newBtn.disabled = on;
+  sendBtn.disabled = newBtn.disabled = $('add-btn').disabled = $('add-send').disabled = on;
+  document.querySelectorAll('.invite button').forEach(b => { b.disabled = on; });
   document.querySelectorAll('.branches button, .next button, #trail button')
     .forEach(b => { b.disabled = on; });
 }
 
+// ── Adding a CV, LinkedIn export or text ────────────────────────────────────
+const ADD_ERRORS = {
+  too_big: "That file is over 4 MB. Try a smaller one, or paste the text.",
+  locked: "That PDF has a password on it. Save a copy without one, or paste the text.",
+  no_text: "I can't find any text in that. If it's a scan or a photo, paste the text instead.",
+  unsupported: "That doesn't open as a PDF, Word (.docx) or text file. Save it again, or paste the text.",
+  not_about_you: "I read it but found nothing about you in it. Was it the right file?",
+  429: "That's a lot of files in a short time. Try again in an hour, or just tell me in the chat.",
+  other: "That didn't work on my side. Try once more, or just tell me in the chat.",
+};
+
+function openAdd() {
+  $('add-error').hidden = true;
+  $('add').showModal();
+}
+
+async function addContext() {
+  const file = $('add-file').files[0], text = $('add-text').value.trim();
+  const fail = key => { $('add-error').textContent = ADD_ERRORS[key] || ADD_ERRORS.other; $('add-error').hidden = false; $('add-send').scrollIntoView({ block: 'end' }); };
+  if (inFlight) return;
+  if (!file && !text) { $('add-error').textContent = 'Choose a file or paste some text first.'; $('add-error').hidden = false; return; }
+  if (file && file.size > 4_000_000) return fail('too_big');
+  $('add-error').hidden = true;
+  $('add-send').textContent = 'Reading it';
+  setLoading(true);
+  try {
+    await ensureUser();
+    const query = new URLSearchParams({ user_id: userId, ...(sessionId && { session_id: sessionId }) });
+    const res = await fetch('/added?' + query, { method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' }, body: file || text });
+    if (!res.ok) {
+      const detail = await res.json().then(d => d.detail, () => null);
+      return fail(res.status === 413 ? 'too_big' : ADD_ERRORS[res.status] ? res.status : detail);
+    }
+    $('add').close();
+    $('add-file').value = $('add-text').value = '';
+    $('add-name').textContent = 'Choose a file';
+    setLoading(false);
+    await send(file ? 'Added: ' + file.name : 'Added some text about me', { stream: res });
+  } catch (err) {
+    console.error('Add error', err);
+    fail('other');
+  } finally {
+    $('add-send').textContent = 'Add it';
+    setLoading(false);
+  }
+}
+
 // ── Send ───────────────────────────────────────────────────────────────────
-async function send(raw, { again = false } = {}) {
+async function send(raw, { again = false, stream = null } = {}) {
   const text = raw.trim();
   if (inFlight || !text) return;
   showChat();
@@ -308,7 +396,7 @@ async function send(raw, { again = false } = {}) {
     show('user', text);
     log.push({ role: 'user', text });
   }
-  msgInput.value = '';
+  if (!stream) msgInput.value = '';
   resize();
   const thinking = el('div', { className: 'msg thinking', textContent: 'Reading your message' });
   messagesEl.append(thinking);
@@ -317,7 +405,7 @@ async function send(raw, { again = false } = {}) {
 
   try {
     await ensureUser();
-    const data = await ask(text, label => { thinking.textContent = label; });
+    const data = await ask(text, label => { thinking.textContent = label; }, stream);
     thinking.remove();
     if (data.session_id) {
       sessionId = data.session_id;
@@ -340,7 +428,7 @@ async function send(raw, { again = false } = {}) {
       el('p', { textContent: limited ? "That's a lot of messages in a short time. Try again in a few minutes."
                                      : "That reply didn't arrive. Your message is saved here." }));
     const retry = el('button', { textContent: 'Try again' });
-    retry.addEventListener('click', () => { box.remove(); send(text, { again: true }); });
+    retry.addEventListener('click', () => { box.remove(); stream ? openAdd() : send(text, { again: true }); });
     box.append(el('div', { className: 'next' }, retry));
     messagesEl.append(box);
     scrollEl.scrollTop = scrollEl.scrollHeight;
@@ -353,8 +441,8 @@ async function send(raw, { again = false } = {}) {
 // lines keep the connection alive, and the bare "data:" block is the reply. The
 // server may hold the stream open afterwards for background work, so the reply
 // is returned as soon as it arrives and the rest is read without waiting.
-async function ask(text, onStep) {
-  const res = await fetch('/chat', {
+async function ask(text, onStep, started) {
+  const res = started || await fetch('/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user_id: userId, message: text, mentor: MENTOR, ...(sessionId && { session_id: sessionId }) }),

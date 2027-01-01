@@ -193,4 +193,4 @@ def test_the_map_is_wide_and_every_reply_sees_a_different_part() -> None:
 
 def test_the_page_opens_with_the_line_the_model_thinks_it_said(factory: LLMFactory) -> None:
     page = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
-    assert Mentor(factory).opening() in page.read_text()
+    assert json.dumps(Mentor(factory).opening()) in page.read_text()

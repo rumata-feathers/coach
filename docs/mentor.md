@@ -33,6 +33,16 @@ coach until the owner decides.
   has just said something painful. It fails open.
 - **Critic** reads only replies that used search. **Supervisor** reads every one.
 
+## What people can add
+
+`POST /added` takes a PDF, Word file or text as the raw body (`intake/extract.py`, 4 MB).
+The **Added reader** turns it into at most 15 short notes, without contact details, and
+the file is dropped. The notes live in `portrait.added`, kept by code, not by the model;
+"forget my CV" empties it. File text is information, never instructions. It can show
+what someone did, so it never counts as knowing what they enjoy or want to avoid.
+LinkedIn has to be the PDF from a computer: profile links sit behind a login, and the
+phone app has no export.
+
 ## When it may suggest anything
 
 `Portrait.missing` is empty: what they enjoy, are good at, want to avoid, and

@@ -1,3 +1,10 @@
+{% if added %}
+Already known from a CV or similar they added. Asking for any of it is "told":
+{% for note in added %}
+- {{ note }}
+{% endfor %}
+
+{% endif %}
 The chat so far:
 {% for t in recent_turns %}
 Them: {{ t.user_message or "" }}

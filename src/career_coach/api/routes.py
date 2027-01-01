@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 from career_coach.api.limiter import limiter
 from career_coach.config import get_settings
 from career_coach.db import get_pool, is_local_dsn
+from career_coach.intake.extract import MAX_BYTES, UnreadableFileError, text_from
 from career_coach.llm.factory import LLMFactory
 from career_coach.pipeline.mentor import MentorPipeline
 from career_coach.pipeline.progress import ProgressEvent, ProgressSink
@@ -119,6 +120,7 @@ class DistillResponse(BaseModel):
 router = APIRouter()
 
 _KEEPALIVE_S = 5.0
+_READ_LIMIT_S = 15.0
 
 
 @router.post("/users", response_model=CreateUserResponse, status_code=201, tags=["users"])
@@ -188,6 +190,52 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
             "Cache-Control": "no-cache",
             "X-Accel-Buffering": "no",
         },
+    )
+
+
+@router.post("/added", tags=["conversation"])
+@limiter.limit("10/hour")
+async def add_context(
+    request: Request, user_id: UUID, session_id: UUID | None = None
+) -> StreamingResponse:
+    """Read a CV, LinkedIn export or pasted text sent as the raw body, and reply to it.
+
+    The body is never stored: the mentor keeps short notes. The reply streams like
+    ``/chat``. What cannot be read is a 422 whose detail is the reason:
+    too_big, locked, no_text, unsupported, not_about_you; 503 when reading failed.
+    """
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        exists = await conn.fetchval(
+            "SELECT EXISTS(SELECT 1 FROM users WHERE user_id = $1)", user_id
+        )
+    if not exists:
+        raise HTTPException(status_code=404, detail=f"User {user_id} not found.")
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BYTES:
+            raise HTTPException(status_code=422, detail="too_big")
+    try:
+        text = await asyncio.wait_for(asyncio.to_thread(text_from, bytes(body)), _READ_LIMIT_S)
+    except UnreadableFileError as exc:
+        raise HTTPException(status_code=422, detail=exc.reason) from exc
+    except TimeoutError as exc:
+        raise HTTPException(status_code=422, detail="no_text") from exc
+    pipeline = MentorPipeline(_get_factory())
+    added = await pipeline.read_added(text, user_id)
+    if added is None:
+        raise HTTPException(status_code=503, detail="try_again")
+    if not added.notes:
+        raise HTTPException(status_code=422, detail="not_about_you")
+
+    def _run(sink: ProgressSink) -> Awaitable[TurnResult]:
+        return pipeline.process_added(user_id, added, text, session_id, on_progress=sink)
+
+    return StreamingResponse(
+        turn_event_stream(_run, user_id=user_id),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

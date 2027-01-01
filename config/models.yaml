@@ -227,3 +227,12 @@ reader:
   max_tokens: 400
   extra_body:
     reasoning_effort: none
+
+# Takes notes from a CV, LinkedIn export or pasted text (docs/mentor.md).
+added_reader:
+  provider: huggingface
+  model: Qwen/Qwen3.8-27B
+  temperature: 0.0
+  max_tokens: 1200
+  extra_body:
+    reasoning_effort: none
