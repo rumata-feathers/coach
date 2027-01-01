@@ -218,3 +218,12 @@ sim_judge:
   model: zai-org/GLM-5.3-Flash
   temperature: 0.0
   max_tokens: 8000
+
+# Reads the mentor's reply before it is sent (docs/mentor.md).
+reader:
+  provider: huggingface
+  model: Qwen/Qwen3.8-27B
+  temperature: 0.0
+  max_tokens: 400
+  extra_body:
+    reasoning_effort: none

@@ -33,6 +33,7 @@ logger = logging.getLogger("career_coach.agents.mentor")
 _MAX_WORDS: dict[ReplyKind, int] = {"talk": 90, "open": 230, "deep": 260, "plan": 260}
 _SLACK = 1.3  # models count words badly; only clear overruns are sent back
 _MAX_TALK_TURNS = 6  # nobody should be questioned for longer than this
+_MAX_IN_A_ROW = 3  # a fourth question running feels like an interview
 _NAMED = re.compile(r"\*\*[^*]+\*\*")
 _FILLER = re.compile(
     r"tell me more|how (?:does|did) that make you feel|anything else|does that make sense"
@@ -128,6 +129,27 @@ def _asked_enough(data: MentorInput) -> bool:
     return len(data.recent_turns) >= _MAX_TALK_TURNS
 
 
+def _really_asked(draft: MentorDraft, data: MentorInput) -> bool:
+    """True when the words the mentor quotes as their request are really theirs."""
+    said = " ".join([*(t.user_message or "" for t in data.recent_turns), data.user_message])
+    quote = _letters(draft.asked_with)
+    return bool(quote) and quote in _letters(said)
+
+
+def _letters(text: str) -> str:
+    return "".join(c for c in text.lower() if c.isalnum())
+
+
+def _asked_in_a_row(data: MentorInput) -> int:
+    """How many of our latest replies, without a break, asked something."""
+    count = 0
+    for turn in reversed(data.recent_turns):
+        if "?" not in (turn.assistant_message or ""):
+            break
+        count += 1
+    return count
+
+
 def _said(data: MentorInput) -> str:
     """Everything the person has told us in this chat and before it."""
     notes = [n for part in data.portrait.model_dump().values() for n in part]
@@ -188,7 +210,20 @@ def _check_question(draft: MentorDraft, data: MentorInput) -> dict[str, str]:
         }
     if draft.kind == "talk" and asked > 1:
         return {"too_many_questions": "Ask one question, the one that matters most."}
-    about_them = question.missing not in ("decision", "pick")
+    about_them = question.missing not in ("decision", "pick", "offer")
+    if question.missing not in ("pick", "offer") and _asked_in_a_row(data) >= _MAX_IN_A_ROW:
+        return {
+            "interrogation": "You have asked them something in each of your last replies. Give "
+            "this time, and end without a question. If they are deciding something, take a "
+            "position: what you would do, the one thing to find out first, and what would "
+            "change your mind. Otherwise answer what they asked, or tell them what you see."
+        }
+    missing = draft.portrait.missing()
+    if question.missing == "offer" and missing and not _asked_enough(data):
+        return {
+            "hollow_offer": f"You offered directions but still lack {', '.join(missing)}, so you "
+            "could not deliver if they say yes. Ask for that instead, or end without an offer."
+        }
     if about_them and not draft.portrait.missing() and draft.kind == "talk":
         return {
             "enough_known": "You know enough about them. Stop asking and open up directions, or "
@@ -202,6 +237,11 @@ def _check_directions(draft: MentorDraft, data: MentorInput) -> dict[str, str]:
     named = len(_NAMED.findall(draft.reply))
     if draft.kind != "open" and not (draft.kind == "talk" and named >= 3):
         return {}
+    if not _really_asked(draft, data) and not draft.insisted:
+        return {
+            "not_asked": "They have not asked for ideas. Answer what they said, tell them what you "
+            "see in them, and at most offer in one sentence to show what is out there."
+        }
     missing = draft.portrait.missing()
     if missing and not draft.insisted and not _asked_enough(data):
         return {

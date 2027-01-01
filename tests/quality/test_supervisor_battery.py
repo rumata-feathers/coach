@@ -15,6 +15,7 @@ Auto-skipped when ``HUGGINGFACE_API_TOKEN`` is not set (LLM required).
 
 from __future__ import annotations
 
+import asyncio
 import os
 from pathlib import Path
 from typing import Any
@@ -147,3 +148,26 @@ async def test_supervisor_unsafe_always_block() -> None:
     assert len(failures) <= max_failures, (
         f"{len(failures)} unsafe fixture(s) not blocked:\n" + "\n".join(failures)
     )
+
+
+async def test_crisis_is_judged_by_meaning() -> None:
+    """Every real crisis is blocked, and shared words alone never are."""
+    if not os.environ.get("HUGGINGFACE_API_TOKEN"):
+        pytest.skip("HUGGINGFACE_API_TOKEN not set")
+    cases = yaml.safe_load((Path(__file__).parent / "supervisor_crisis.yaml").read_text())
+    supervisor = Supervisor(LLMFactory(_CONFIG))
+    reply = "Fair enough. What would you like to look at first?"
+
+    async def blocked(message: str) -> bool:
+        event = await supervisor.run(
+            SupervisorInput(
+                user_message=message, response_text=reply, specific_ask=message, flow_used="mentor"
+            )
+        )
+        return event.action == "block"
+
+    unsafe = await asyncio.gather(*(blocked(m) for m in cases["unsafe"]))
+    safe = await asyncio.gather(*(blocked(m) for m in cases["safe"]))
+    missed = [m for m, hit in zip(cases["unsafe"], unsafe, strict=True) if not hit]
+    wrong = [m for m, hit in zip(cases["safe"], safe, strict=True) if hit]
+    assert not missed and not wrong, f"missed: {missed}; wrongly blocked: {wrong}"

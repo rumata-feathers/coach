@@ -1,0 +1,12 @@
+The chat so far:
+{% for t in recent_turns %}
+Them: {{ t.user_message or "" }}
+Mentor: {{ t.assistant_message or "" }}
+{% endfor %}
+
+Their last message: {{ user_message }}
+
+The mentor's next reply:
+{{ reply }}
+
+JSON only.

@@ -121,3 +121,13 @@ async def test_someone_elses_session_is_not_opened(
     mock_llm.queue(_reply(), _PASS)
     await pipeline.process_turn(USER, "hi", uuid4())
     pipeline._episodic.create_session.assert_awaited_once()  # type: ignore[attr-defined]
+
+
+async def test_an_idle_question_is_written_again(
+    mock_llm: MockLLMClient, pipeline: MentorPipeline
+) -> None:
+    idle = json.dumps({"question": "Which app?", "asks_about": "story_detail"})
+    mock_llm.queue(_reply("Which app?"), _PASS, idle, _reply("You notice timing.", question=None))
+    result = await pipeline.process_turn(USER, "i cut church videos")
+    assert result.response == "You notice timing."
+    assert "Which app?" in mock_llm.calls[-1].messages[1].content
