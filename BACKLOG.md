@@ -37,8 +37,10 @@ Rules for working through it: `docs/improvement_loop.md`.
   version, not for a launch.
 - Retire the parts the Explorer made unnecessary (v1 Orchestrator and onboarding
   flow) once two weeks of turns show they are unused.
-- Compare Claude Haiku with the current models on cost and score. *Adds a new
-  provider bill, so ask first.*
+- Compare Claude Haiku 5.5 with the current model. Three other models did not
+  beat it. *Needs an Anthropic key, so ask first.*
+- Search allowance: the free plan covers roughly 250 researched replies a month.
+  Keep results between visitors before paying for more.
 - Bring `README.md` up to date with the current architecture.
 
 ## Done

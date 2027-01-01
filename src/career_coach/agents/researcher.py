@@ -203,6 +203,14 @@ class Researcher(Agent):
 
         return plan
 
+    async def _search_or_nothing(self, query: str, *, turn_id: UUID | None) -> list[SearchResult]:
+        """Search, treating a failure as no results: it must not lose the reply."""
+        try:
+            return await self._web.search(query, max_results=5, turn_id=turn_id)
+        except Exception as exc:
+            logger.warning("Search failed for %r (%s); continuing without it.", query, exc)
+            return []
+
     async def _execute_and_synthesise(
         self,
         input_data: ResearcherInput,
@@ -214,9 +222,7 @@ class Researcher(Agent):
     ) -> ResearchBrief:
         """Phase 2: run searches + KB lookups in parallel, then synthesise."""
         # Run all searches and KB lookup concurrently
-        search_tasks = [
-            self._web.search(q, max_results=5, turn_id=turn_id) for q in plan.search_queries
-        ]
+        search_tasks = [self._search_or_nothing(q, turn_id=turn_id) for q in plan.search_queries]
         kb_task = asyncio.create_task(
             asyncio.to_thread(self._load_kb_careers, plan, max_kb_careers)
         )

@@ -11,6 +11,7 @@ See SPEC_v1.md §4.3.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import logging
 import re
@@ -31,6 +32,9 @@ _EXTRACT_URL = "https://api.tavily.com/extract"
 
 # Maximum characters to return from fetch() to avoid flooding the context window.
 _MAX_FETCH_CHARS: int = 8_000
+
+# A busy or failing Tavily gets one more try after this pause.
+_RETRY_DELAY_S: float = 1.0
 
 # Compiled HTML stripper patterns (module-level, no re-compile per call).
 _RE_SCRIPT_STYLE = re.compile(
@@ -117,6 +121,9 @@ class TavilyClient:
         latency_ms: int = 0
         try:
             resp = await self._http.post(_SEARCH_URL, json=payload)
+            if resp.status_code == 429 or resp.status_code >= 500:
+                await asyncio.sleep(_RETRY_DELAY_S)
+                resp = await self._http.post(_SEARCH_URL, json=payload)
             latency_ms = int((time.monotonic() - t0) * 1000)
             resp.raise_for_status()
             data = resp.json()
