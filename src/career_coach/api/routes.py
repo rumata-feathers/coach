@@ -20,6 +20,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from career_coach.api.limiter import limiter
+from career_coach.atlas.pipeline import AtlasPipeline
+from career_coach.atlas.repo import AtlasRepo
 from career_coach.config import get_settings
 from career_coach.db import get_pool, is_local_dsn
 from career_coach.intake.extract import MAX_BYTES, UnreadableFileError, text_from
@@ -82,6 +84,7 @@ class ChatRequest(BaseModel):
     message: str = Field(..., min_length=1)
     session_id: UUID | None = None
     mentor: bool = Field(default=False, description="Talk to the mentor (docs/mentor.md).")
+    atlas: bool = Field(default=False, description="Talk beside the map (docs/atlas.md).")
 
 
 class ChatResponse(BaseModel):
@@ -98,8 +101,9 @@ class ChatResponse(BaseModel):
         default_factory=list, description="Where this reply sits on the career tree."
     )
     more: bool = Field(default=False, description="The student can ask for different options.")
-    portrait: dict[str, list[str]] = Field(
-        default_factory=dict, description="Mentor only: what it has understood about the person."
+    portrait: dict[str, Any] = Field(
+        default_factory=dict,
+        description="What is understood about the person: the mentor's portrait or the map.",
     )
 
 
@@ -168,7 +172,11 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
         raise HTTPException(status_code=404, detail=f"User {body.user_id} not found.")
 
     factory = _get_factory()
-    pipeline = MentorPipeline(factory) if body.mentor else TurnPipeline(factory)
+    pipeline: TurnPipeline | MentorPipeline = TurnPipeline(factory)
+    if body.atlas:
+        pipeline = AtlasPipeline(factory)
+    elif body.mentor:
+        pipeline = MentorPipeline(factory)
 
     def _run(sink: ProgressSink) -> Awaitable[TurnResult]:
         return pipeline.process_turn(
@@ -196,7 +204,7 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
 @router.post("/added", tags=["conversation"])
 @limiter.limit("10/hour")
 async def add_context(
-    request: Request, user_id: UUID, session_id: UUID | None = None
+    request: Request, user_id: UUID, session_id: UUID | None = None, atlas: bool = False
 ) -> StreamingResponse:
     """Read a CV, LinkedIn export or pasted text sent as the raw body, and reply to it.
 
@@ -222,7 +230,8 @@ async def add_context(
         raise HTTPException(status_code=422, detail=exc.reason) from exc
     except TimeoutError as exc:
         raise HTTPException(status_code=422, detail="no_text") from exc
-    pipeline = MentorPipeline(_get_factory())
+    factory = _get_factory()
+    pipeline = AtlasPipeline(factory) if atlas else MentorPipeline(factory)
     added = await pipeline.read_added(text, user_id)
     if added is None:
         raise HTTPException(status_code=503, detail="try_again")
@@ -237,6 +246,15 @@ async def add_context(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@router.get("/atlas", tags=["conversation"])
+async def saved_atlas(user_id: UUID) -> dict[str, Any]:
+    """The person's map and latest chat, so that both are there when they come back."""
+    repo = AtlasRepo()
+    saved = await repo.load(user_id)
+    turns = await repo.chat(saved.session_id) if saved.session_id else []
+    return {"map": saved.map.model_dump(), "session_id": saved.session_id, "turns": turns}
 
 
 async def turn_event_stream(

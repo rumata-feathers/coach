@@ -156,15 +156,22 @@ class Agent:
         messages: Any,
         *,
         response_format: Any = "text",
+        think: bool = True,
     ) -> LLMResponse:
-        """Run an LLM call using this agent's configured model and defaults."""
+        """Run an LLM call using this agent's configured model and defaults.
+
+        ``think=False`` switches reasoning off for a model whose config limits it.
+        """
+        extra_body = self._llm_config.extra_body
+        if not think and extra_body and "reasoning_effort" in extra_body:
+            extra_body = {**extra_body, "reasoning_effort": "none"}
         return await self._client.complete(
             messages,
             model=self._llm_config.model,
             temperature=self._llm_config.temperature,
             max_tokens=self._llm_config.max_tokens,
             response_format=response_format,
-            extra_body=self._llm_config.extra_body,
+            extra_body=extra_body,
         )
 
     async def run_structured(
@@ -213,7 +220,10 @@ class Agent:
                 Message(role="assistant", content=response.text or "(empty response)"),
                 Message(role="user", content=reminder),
             ]
-            response = await self.complete(retry_messages, response_format="json")
+            # An empty answer means the reasoning used up every token: do not reason again.
+            response = await self.complete(
+                retry_messages, response_format="json", think=bool(response.text)
+            )
             tokens_in += response.tokens_in or 0
             tokens_out += response.tokens_out or 0
             try:

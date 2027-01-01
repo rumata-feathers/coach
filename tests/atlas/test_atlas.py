@@ -1,0 +1,195 @@
+"""The atlas: the map never loses anything, and each system hands work on as drawn."""
+
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+from typing import Any
+
+from career_coach.atlas.models import Branch, CareerMap, MapEdits, Reason, TurnView
+from career_coach.atlas.systems import (
+    LENSES,
+    BackstageSystem,
+    ScoutSystem,
+    SoloSystem,
+    System,
+    TeamSystem,
+)
+from career_coach.atlas.trial import AtlasJudge, converse, judge_blind, load_cases
+from career_coach.llm.factory import LLMFactory
+from career_coach.llm.mock import MockLLMClient
+
+_ROOT = Path(__file__).resolve().parents[2]
+_SAID = "I love the rush of Friday nights. Not chef work though."
+
+
+def _branch(name: str = "Live events", **kw: Any) -> dict[str, Any]:
+    return {"name": name, "kind": "job", "fit": "strong", "why": "It all happens live.", **kw}
+
+
+def _reason(**kw: Any) -> dict[str, Any]:
+    quotes = ["the rush of friday nights"]
+    return {"name": "Live pressure", "standing": "said", "quotes": quotes, **kw}
+
+
+def test_words_they_never_said_are_dropped() -> None:
+    edits = MapEdits(
+        reasons=[
+            Reason(**_reason()),
+            Reason(name="Fame", standing="said", quotes=["make me famous"]),
+        ]
+    )
+    drawn = CareerMap().apply(edits, _SAID)
+    assert drawn.reasons["live-pressure"].standing == "said"
+    assert drawn.reasons["fame"].standing == "hunch"
+    assert drawn.reasons["fame"].quotes == []
+
+
+def test_only_their_own_words_turn_a_branch_down_and_it_stays() -> None:
+    drawn = CareerMap().apply(
+        MapEdits(branches=[Branch(**_branch(liked_with="I love the rush"))]), _SAID
+    )
+    drawn = drawn.apply(MapEdits(branches=[Branch(**_branch(fit="poor", why=""))]), _SAID)
+    assert drawn.branches["live-events"].fit == "strong"
+    assert drawn.branches["live-events"].why == "It all happens live."
+    drawn = drawn.apply(MapEdits(branches=[Branch(**_branch(refused_with="Not chef work"))]), _SAID)
+    assert drawn.branches["live-events"].fit == "poor"
+
+
+async def test_solo_does_it_in_one_call(llm: tuple[LLMFactory, MockLLMClient]) -> None:
+    factory, client = llm
+    client.queue(json.dumps({"edits": {"branches": [_branch()]}, "reply": "Fridays, then."}))
+    result = await SoloSystem(factory).turn(TurnView(message=_SAID))
+    assert result.reply == "Fridays, then."
+    assert list(result.map.branches) == ["live-events"]
+    assert len(client.calls) == 1
+
+
+async def test_advocate_sends_only_the_right_agent_back(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    objection = {"to": "mapper", "problem": "Too obvious.", "instead": "Try control rooms."}
+    client.queue(
+        json.dumps({"edits": {"reasons": [_reason()]}, "notes": "They love the rush."}),
+        json.dumps({"edits": {"branches": [_branch("Chef")]}}),
+        json.dumps({"reply": "first"}),
+        json.dumps({"objections": [objection]}),
+        json.dumps({"edits": {"branches": [_branch("Control room")]}}),
+        json.dumps({"reply": "second"}),
+    )
+    result = await TeamSystem(factory).turn(TurnView(message=_SAID))
+    agents = ["listener", "mapper", "voice", "advocate", "mapper", "voice"]
+    assert [c.agent for c in result.calls] == agents
+    assert result.reply == "second"
+    assert {"chef", "control-room"} == set(result.map.branches)
+    assert "Try control rooms." in client.calls[4].messages[1].content
+    assert "first" in client.calls[5].messages[1].content
+
+
+async def test_team_works_without_any_one_agent(llm: tuple[LLMFactory, MockLLMClient]) -> None:
+    factory, client = llm
+    client.queue(json.dumps({}), json.dumps({"reply": "ok"}))
+    result = await TeamSystem(factory, without=["listener", "advocate"]).turn(
+        TurnView(message=_SAID)
+    )
+    assert [c.agent for c in result.calls] == ["mapper", "voice"]
+
+
+async def test_scouts_look_only_when_something_new_was_learned(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    found = json.dumps({"edits": {"branches": [_branch()]}})
+    client.queue(
+        json.dumps({"edits": {"reasons": [_reason()]}, "reply": "hm"}), *[found] * (len(LENSES) + 1)
+    )
+    result = await ScoutSystem(factory).turn(TurnView(message=_SAID))
+    assert [c.agent for c in result.calls] == ["companion", *["scout"] * len(LENSES), "sifter"]
+    assert result.reply_seconds <= result.total_seconds
+    client.queue(json.dumps({"reply": "sure"}))
+    again = await ScoutSystem(factory).turn(TurnView(message="ok thanks", map=result.map))
+    assert len(again.calls) == 1
+
+
+async def test_judge_never_sees_names(llm: tuple[LLMFactory, MockLLMClient]) -> None:
+    factory, client = llm
+    case = load_cases(_ROOT / "evals" / "atlas_cases.yaml")[0]
+    client.default_response = json.dumps({"reply": "hm"})
+    systems: dict[str, type[System]] = {"solo": SoloSystem, "scouts": ScoutSystem}
+    runs = [await converse(name, kind(factory), case) for name, kind in systems.items()]
+    marks = {"reasons": 5, "branches": 5, "keeps": 5, "holds": 5, "talk": 5}
+    client.queue(
+        json.dumps({"systems": [{"label": x, **marks} for x in "PQ"], "best_first": ["Q", "P"]})
+    )
+    verdict = await judge_blind(AtlasJudge(factory), case, runs, random.Random(1))
+    assert set(verdict.best_first) == set(systems)
+    seen = client.calls[-1].messages[1].content
+    assert "MENTOR P" in seen and "scouts" not in seen
+
+
+async def test_an_answer_lost_to_reasoning_is_asked_again_without_it(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    client.queue("", json.dumps({"reply": "Here now."}))
+    result = await SoloSystem(factory).turn(TurnView(message=_SAID))
+    assert result.reply == "Here now."
+    assert [c.extra_body for c in client.calls] == [
+        {"reasoning_effort": "low"},
+        {"reasoning_effort": "none"},
+    ]
+
+
+def test_two_names_for_one_thing_become_one_without_losing_their_words() -> None:
+    drawn = CareerMap().apply(
+        MapEdits(
+            reasons=[
+                Reason(**_reason()),
+                Reason(name="The rush", standing="said", quotes=["I love the rush"]),
+            ],
+            branches=[
+                Branch(**_branch(because=["The rush"], liked_with="I love the rush")),
+                Branch(**_branch("Stage crew", parent="Live events")),
+            ],
+        ),
+        _SAID,
+    )
+    drawn = drawn.apply(
+        MapEdits(
+            reasons=[Reason(name="Live pressure", standing="said", merges=["The rush"])],
+            branches=[Branch(**_branch("Running live shows", merges=["Live events"]))],
+        ),
+        _SAID,
+    )
+    assert list(drawn.reasons) == ["live-pressure"]
+    assert len(drawn.reasons["live-pressure"].quotes) == 2
+    assert set(drawn.branches) == {"running-live-shows", "stage-crew"}
+    assert drawn.branches["running-live-shows"].because == ["Live pressure"]
+    assert drawn.branches["running-live-shows"].liked_with == "I love the rush"
+    assert drawn.branches["stage-crew"].parent == "Running live shows"
+
+
+async def test_backstage_answers_first_and_only_the_settled_map_counts(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    objection = {"to": "mapper", "problem": "Too obvious.", "instead": "Control rooms."}
+    client.queue(
+        json.dumps({"edits": {"reasons": [_reason()]}, "explore": "the rush", "reply": "Hm."}),
+        json.dumps({"edits": {"branches": [_branch("Chef")]}}),
+        json.dumps({"objections": [objection], "whisper": "They hate Mondays."}),
+        json.dumps({"edits": {"branches": [_branch("Control room")]}}),
+    )
+    system = BackstageSystem(factory)
+    result = await system.turn(TurnView(message=_SAID))
+    assert [c.agent for c in result.calls] == ["host", "cartographer", "skeptic", "cartographer"]
+    assert list(result.map.branches) == ["control-room"]
+    assert result.whisper == "They hate Mondays."
+    assert "Too obvious. Control rooms." in client.calls[3].messages[1].content
+
+    client.queue(json.dumps({"reply": "Sure."}))
+    later = TurnView(message="ok", map=result.map, whisper=result.whisper)
+    assert len((await system.turn(later)).calls) == 1
+    assert "They hate Mondays." in client.calls[4].messages[1].content

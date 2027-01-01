@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your career map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="map.css">
+</head>
+<body>
+<div id="app">
+<section id="map" aria-label="Your map">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="top"><h1>Your map</h1><button id="back" hidden>Whole map</button></div>
+<div id="blobs"></div>
+<p id="hint">It starts empty and grows from what you say.</p>
+<div id="state" role="status" hidden></div>
+<div id="key" role="group" aria-label="Show by fit" hidden></div>
+</section>
+<details id="you" open hidden><summary id="yousum">What we learned about you</summary><h2>What we learned about you</h2><div id="notes"></div></details>
+<section id="chat" aria-label="Chat">
+<div id="bar"><b>Chat</b><button data-add>Add a CV</button><button data-new>New chat</button></div>
+<div id="log" aria-live="polite"></div>
+<form id="f"><button type="button" id="more-btn" aria-label="Add a CV or start a new chat">+</button><textarea id="say" rows="1" aria-label="Your message" placeholder="Say anything"></textarea><button id="send">Send</button></form>
+</section>
+</div>
+<dialog id="add" aria-labelledby="add-title">
+<h2 id="add-title">Add something about you</h2>
+<p>A CV, your LinkedIn as a PDF, or any text. I keep short notes from it, never the file.</p>
+<label>PDF, Word or text file, up to 4 MB<input type="file" id="add-file" accept=".pdf,.docx,.txt,.md"></label>
+<label>Or paste text<textarea id="add-text" rows="3"></textarea></label>
+<p class="bad" id="add-error" role="alert" hidden></p>
+<div class="row"><button id="add-send">Add it</button><button id="add-close">Not now</button></div>
+<div class="row" id="add-new"><button data-new>Start a new chat instead</button></div>
+</dialog>
+<script src="liquid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

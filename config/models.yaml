@@ -236,3 +236,43 @@ added_reader:
   max_tokens: 1200
   extra_body:
     reasoning_effort: none
+
+# ── Career atlas (docs/atlas.md), not live yet. One model for all. The specialists do
+# not reason first: splitting the work is the thinking, and reasoning cost them 30 s and
+# often every token they had. ──────────────────────────────────────────────────
+atlas_solo: &atlas_talks
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.8
+  max_tokens: 9000
+  extra_body:
+    reasoning_effort: low
+atlas_companion: *atlas_talks
+atlas_voice: *atlas_talks
+atlas_host: *atlas_talks
+atlas_mapper: &atlas_explores
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.8
+  max_tokens: 6000
+  extra_body:
+    reasoning_effort: none
+atlas_scout: *atlas_explores
+atlas_cartographer: *atlas_explores
+atlas_listener: &atlas_weighs
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.3
+  max_tokens: 6000
+  extra_body:
+    reasoning_effort: none
+atlas_advocate: *atlas_weighs
+atlas_sifter: *atlas_weighs
+atlas_skeptic: *atlas_weighs
+atlas_judge:
+  provider: huggingface
+  model: zai-org/GLM-5.4
+  temperature: 0.0
+  max_tokens: 8000
+  extra_body:
+    reasoning_effort: low

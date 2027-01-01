@@ -1,0 +1,84 @@
+"""The map's turn: what is sent first, what is saved, and what happens in a crisis."""
+
+from __future__ import annotations
+
+import json
+from unittest.mock import AsyncMock
+from uuid import uuid4
+
+import pytest
+
+from career_coach.atlas.models import CareerMap
+from career_coach.atlas.pipeline import AtlasPipeline
+from career_coach.atlas.repo import SavedAtlas
+from career_coach.llm.factory import LLMFactory
+from career_coach.llm.mock import MockLLMClient
+from career_coach.memory.episodic import Session
+from career_coach.pipeline.progress import ProgressEvent
+
+USER = uuid4()
+_SAID = "i fix old radios"
+_REASON = {"name": "Dead things live", "reading": "r", "standing": "said", "quotes": [_SAID]}
+_BRANCH = {"name": "Restorer", "kind": "job", "fit": "possible", "why": "w"}
+_PASS = json.dumps({"action": "pass"})
+
+
+@pytest.fixture
+def pipeline(llm: tuple[LLMFactory, MockLLMClient]) -> AtlasPipeline:
+    p = AtlasPipeline(llm[0], web=AsyncMock())
+    p._episodic = AsyncMock()
+    p._episodic.create_session.return_value = Session(uuid4(), USER, None)
+    p._episodic.get_recent.return_value = []
+    p._episodic.save_turn.return_value = uuid4()
+    repo = AsyncMock()
+    repo.load.return_value = SavedAtlas()
+    drawn = CareerMap()
+
+    async def grow(_user: object, edits: list, said: str, *, whisper: str = "") -> CareerMap:  # type: ignore[type-arg]
+        nonlocal drawn
+        drawn = drawn.apply_all(edits, said)
+        return drawn
+
+    repo.grow.side_effect = grow
+    p._repo = repo
+    return p
+
+
+async def test_the_reply_goes_out_before_the_map_grows(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    llm[1].queue(
+        json.dumps({"edits": {"reasons": [_REASON]}, "explore": "repair", "reply": "Nice."}),
+        _PASS,
+        json.dumps({"edits": {"branches": [_BRANCH]}}),
+        json.dumps({"objections": [], "whisper": "Ask about the cable."}),
+    )
+    seen: list[ProgressEvent] = []
+    result = await pipeline.process_turn(USER, _SAID, on_progress=seen.append)
+    early = next(e for e in seen if e.step == "reply").detail
+    assert early["response"] == result.response == "Nice."
+    assert not early["map"]["branches"]
+    assert list(result.portrait["branches"]) == ["restorer"]
+    grown = pipeline._repo.grow.await_args_list[-1]  # type: ignore[attr-defined]
+    assert grown.kwargs["whisper"] == "Ask about the cable."
+
+
+async def test_a_crisis_gets_the_safety_message_and_no_branches(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    block = {"action": "block", "event_type": "unsafe", "scripted_override": "Call 116 123."}
+    llm[1].queue(
+        json.dumps({"edits": {"reasons": [_REASON]}, "explore": "x", "reply": "Hm."}),
+        json.dumps(block),
+    )
+    result = await pipeline.process_turn(USER, "i want to end my life")
+    assert "116 123" in result.response
+    assert not result.portrait["branches"] and not result.portrait["reasons"]
+
+
+async def test_a_map_that_cannot_grow_does_not_lose_the_reply(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    llm[1].queue(json.dumps({"explore": "x", "reply": "Nice."}), _PASS)
+    pipeline._system.grow = AsyncMock(side_effect=RuntimeError("down"))  # type: ignore[method-assign]
+    assert (await pipeline.process_turn(USER, _SAID)).response == "Nice."

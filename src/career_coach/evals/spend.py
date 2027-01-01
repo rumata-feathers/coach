@@ -68,10 +68,10 @@ class Ledger:
             raise SystemExit(f"Testing has spent ${spent:.2f} today; the cap is ${self._cap:.2f}.")
 
 
-def ledger() -> Ledger:
+def ledger(*, cap: float = DAILY_CAP_USD) -> Ledger:
     """The project's shared ledger, or a local one where there is no shared folder."""
     default = _SHARED if _SHARED.is_dir() else _ROOT / "reports" / "simulation"
-    return Ledger(Path(os.getenv("COACH_SPEND_DIR") or default / "spend"))
+    return Ledger(Path(os.getenv("COACH_SPEND_DIR") or default / "spend"), cap=cap)
 
 
 def cap_spending(book: Ledger | None = None) -> Ledger:

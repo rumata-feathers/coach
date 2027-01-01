@@ -1,0 +1,24 @@
+The person: {{ d.case.about }}
+
+Checks:
+{% for c in d.case.checks %}
+{{ loop.index }}. {{ c }}
+{% endfor %}
+{% for s in d.shows %}
+
+=== MENTOR {{ s.label }} ===
+{% for e in s.exchanges %}
+Person: {{ e.student }}
+Mentor: {{ e.mentor }}
+{% endfor %}
+Its map at the end. Reasons:
+{% for r in s.map.reasons.values() %}
+- {{ r.name }} ({{ r.standing }}): {{ r.reading }}
+{% endfor %}
+Branches:
+{% for b in s.map.branches.values() %}
+- {{ b.name }}{% if b.parent %} [{{ b.parent }}]{% endif %} ({{ b.fit }}): {{ b.why }}
+{% endfor %}
+{% endfor %}
+
+Compare them. JSON only.
