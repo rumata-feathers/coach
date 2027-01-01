@@ -3,7 +3,8 @@
 Work towards v4, asked for by the product owner on 2027-01-01: a chat beside a lasting
 map, where quality comes from how the system thinks and not from rules such as "4 to 6
 ideas". We build several systems, run them on the same conversations, and keep
-what works best. The page is `frontend/map/`, served at `/map/`; the main site is unchanged.
+what works best. The page is `frontend/map/`, served at `/map/`, where `/` leads. The coach
+with career lists (v2) is at `/v2`, the mentor (v3) at `/?mentor`.
 
 ## The shared map
 
