@@ -1,0 +1,14 @@
+IDEAS
+{% for idea in ideas %}
+{{ loop.index }}. {{ idea.name | tojson }} ({{ idea.kind }}){% if idea.near %} Already in the atlas: {{ idea.near | tojson }}{% endif %}
+
+{% endfor %}
+
+LINKS
+{% for link in links %}
+{{ loop.index }}. {{ link.source | tojson }} {{ link.relation }} {{ link.target | tojson }}
+{% else %}
+none
+{% endfor %}
+
+JSON only.
