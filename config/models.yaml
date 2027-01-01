@@ -237,6 +237,15 @@ added_reader:
   extra_body:
     reasoning_effort: none
 
+# The gate in front of the shared job graph (docs/job_graph.md).
+graph_checker:
+  provider: huggingface
+  model: deepseek-ai/DeepSeek-V4.1-Flash
+  temperature: 0.0
+  max_tokens: 4000
+  extra_body:
+    reasoning_effort: none
+
 # ── Career atlas (docs/atlas.md), not live yet. One model for all. The specialists do
 # not reason first: splitting the work is the thinking, and reasoning cost them 30 s and
 # often every token they had. ──────────────────────────────────────────────────

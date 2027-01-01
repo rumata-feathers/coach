@@ -1,8 +1,7 @@
 """Embedding generation helper.
 
 Uses the Hugging Face Inference API's feature-extraction endpoint to produce
-dense vectors from text. The endpoint returns a nested list for batches, but
-we expose a single-string interface to keep call sites simple.
+dense vectors from text, for one string or for a batch.
 
 Dimension matches EMBEDDING_DIM in config (default 384 for MiniLM-L6-v2).
 """
@@ -14,7 +13,7 @@ import httpx
 from career_coach.config import get_settings
 
 _HF_FEATURE_EXTRACTION_URL = (
-    "https://api-inference.huggingface.co/pipeline/feature-extraction/{model}"
+    "https://router.huggingface.co/hf-inference/models/{model}/pipeline/feature-extraction"
 )
 
 
@@ -42,6 +41,16 @@ class EmbeddingsClient:
 
         We handle both and always return a flat list.
         """
+        return _flatten(await self._post(text))
+
+    async def embed_many(self, texts: list[str]) -> list[list[float]]:
+        """Return one vector per text, in order, from a single request."""
+        payload = await self._post(texts)
+        if not isinstance(payload, list) or len(payload) != len(texts):
+            raise ValueError("Embedding API did not return one vector per text.")
+        return [_flatten(item) for item in payload]
+
+    async def _post(self, inputs: str | list[str]) -> object:
         client = self._http or httpx.AsyncClient()
         close_after = self._http is None
         try:
@@ -51,16 +60,16 @@ class EmbeddingsClient:
                     "Authorization": f"Bearer {self._token}",
                     "Content-Type": "application/json",
                 },
-                json={"inputs": text, "options": {"wait_for_model": True}},
+                json={"inputs": inputs},
                 timeout=30.0,
             )
             response.raise_for_status()
-            payload = response.json()
+            payload: object = response.json()
         finally:
             if close_after:
                 await client.aclose()
 
-        return _flatten(payload)
+        return payload
 
 
 def _flatten(payload: object) -> list[float]:
