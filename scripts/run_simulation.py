@@ -29,6 +29,8 @@ from career_coach.evals.runner import (
     summarise,
 )
 from career_coach.llm.factory import LLMFactory
+from career_coach.web.factory import get_client, use_client
+from career_coach.web.saved import SavedSearchClient
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,6 +45,8 @@ async def _main(args: argparse.Namespace) -> None:
             raise SystemExit(f"Unknown persona(s) {sorted(unknown)}; choose from {sorted(known)}")
         personas = [p for p in personas if p.id in args.persona]
     prices = yaml.safe_load((_ROOT / "evals" / "prices.yaml").read_text())
+    live = get_client("researcher") if args.live_search else None
+    use_client(SavedSearchClient(args.out / "saved_searches.jsonl", live=live))
     factory = LLMFactory()
     try:
         results = await asyncio.gather(
@@ -83,6 +87,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--turns", type=int, default=4)
     parser.add_argument("--judges", type=int, default=2)
+    parser.add_argument(
+        "--live-search",
+        action="store_true",
+        help="spend real searches, and save what they find for later runs",
+    )
     parser.add_argument("--repeat", type=int, default=1, help="conversations per persona")
     parser.add_argument("--out", type=Path, default=_ROOT / "reports" / "simulation")
     logging.basicConfig(level=logging.WARNING)

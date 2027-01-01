@@ -76,3 +76,10 @@ there is no Anthropic key here.
 
 2027-01-01: about $4.10 in estimated model cost. Searches use Tavily's free plan (1,000 a month);
 one researched reply uses up to four.
+
+## Searches in test conversations
+
+`run_simulation.py` answers searches from `saved_searches.jsonl` in its output folder, so
+testing cannot use up the live coach's allowance. `--live-search` spends real searches
+and saves what they find. The file holds other people's page text: it stays out of the
+repository, with a copy in the project files under `simulation/`.

@@ -24,6 +24,13 @@ _CONFIG_PATH = Path(__file__).resolve().parents[3] / "config" / "web_search.yaml
 # Module-level singletons: one cache and one quota tracker per provider.
 _CACHES: dict[str, WebSearchCache] = {}
 _QUOTAS: dict[str, QuotaTracker] = {}
+_override: WebSearchClient | None = None
+
+
+def use_client(client: WebSearchClient | None) -> None:
+    """Make :func:`get_client` return ``client`` for every agent. For test runs only."""
+    global _override
+    _override = client
 
 
 class WebSearchConfig:
@@ -63,6 +70,8 @@ def get_client(
         KeyError: If *agent_name* is not present in the config.
         ValueError: If the configured provider is unsupported.
     """
+    if _override is not None:
+        return _override
     raw_config = yaml.safe_load(config_path.read_text())
     agent_cfg = WebSearchConfig(raw_config[agent_name])
     provider = agent_cfg.provider
