@@ -15,6 +15,7 @@ import json
 import os
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -506,3 +507,17 @@ async def test_researcher_live_integration() -> None:
     for finding in brief.findings:
         assert finding.citations, f"Finding has no citations: {finding.claim}"
     assert brief.web_sources_consulted or brief.used_kb_files, "Brief has no consulted sources"
+
+
+async def test_failed_search_does_not_lose_the_reply() -> None:
+    """A rate-limited search provider means no web results, not a crash."""
+    mock_llm = MockLLMClient()
+    mock_llm.queue(_plan_json(), _brief_json())
+    mock_web = MockWebSearchClient()
+    mock_web.search = AsyncMock(side_effect=RuntimeError("429 Too Many Requests"))  # type: ignore[method-assign]
+    researcher = _make_researcher(mock_llm, mock_web)
+
+    brief = await researcher.run(_make_input())
+
+    assert mock_web.search.await_count == 1
+    assert brief.findings

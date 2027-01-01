@@ -277,3 +277,16 @@ async def test_tavily_live_search() -> None:
         assert len(content) > 100, "Fetched content suspiciously short"
     finally:
         await client.aclose()
+
+
+async def test_tavily_search_retries_once_when_busy(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A 429 is usually two students at once; one short wait clears it."""
+    monkeypatch.setattr("career_coach.web.tavily._RETRY_DELAY_S", 0)
+    client = TavilyClient(api_key="k", cache=WebSearchCache(), quota=QuotaTracker())
+    http = _mock_http_response(_FIXTURE_PATH)
+    busy = MagicMock(status_code=429)
+    http.post = AsyncMock(side_effect=[busy, http.post.return_value])
+    client._http = http
+
+    assert await client.search("quant jobs")
+    assert http.post.await_count == 2
