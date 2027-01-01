@@ -89,7 +89,8 @@ class AtlasRepo:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 """
-                SELECT user_message, assistant_message, intent_packet->'citations' AS citations
+                SELECT user_message, assistant_message, intent_packet->'citations' AS citations,
+                       intent_packet->>'about' AS about
                 FROM turns WHERE session_id = $1 AND flow_used = $2
                 ORDER BY turn_index DESC LIMIT $3
                 """,
@@ -102,6 +103,7 @@ class AtlasRepo:
                 "student": r["user_message"],
                 "mentor": r["assistant_message"],
                 "citations": r["citations"] or [],
+                "about": r["about"] or "",
             }
             for r in reversed(rows)
         ]

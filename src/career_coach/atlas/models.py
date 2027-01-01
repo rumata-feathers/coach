@@ -31,7 +31,7 @@ def slug(name: str) -> str:
 # Buttons on the page that send a ready-made message. Curiosity is not liking, and the
 # words are ours, so they are never quoted as the person's own.
 _READY_MADE = re.compile(
-    r"^(?:Show me more in .+\.|Tell me about .+\. Why me\?|What is a day like in .+\?"
+    r"^(?:I answered a few things about me on the map\. What does that change\?|Show me more in .+\.|Tell me about .+\. Why me\?|What is a day like in .+\?"
     r"|What else is like .+\?|What other work is made of .+\?"
     r"|.+: what (?:is a day like|else is like it)\?)$"
 )

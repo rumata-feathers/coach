@@ -27,10 +27,30 @@ a branch down. There is no limit on how many branches there are.
   and the mentor's reading, and the mapper settles what goes on the map. The advocate's note
   on the reply reaches the mentor before the next one.
 
+  Beside the mentor a **lookout** reads the conversation from above: what the thing they named
+  is an example of (one step up, with other members of that kind), and whether the talk has
+  stayed in one corner. The mapper makes the kind the area and puts the named thing inside it.
+
 The prompts share the same listening, branching and talking parts, and all agents use the
 same model, so a test compares the systems and nothing else. In the product (`atlas/pipeline.py`) the
 talker can look facts up first; the Critic reads those replies and the Supervisor reads all.
 The map is saved with the newest turn, so there is no new table.
+
+## The page: two maps and a chat
+
+- **Place means something** (`layout.js`). The person is in the middle. Direction is the reason
+  a branch serves, distance is how well it fits. Two other groupings were tried on a real map: reasons
+  as separate islands lost the fit, and areas packed by size lost the why.
+- **Fit** is 0 to 5, or null while there is too little to judge; null is drawn as an open
+  outline, and the number stands beside the colour. Maps saved with the older words still load.
+- **The chat is about the selected blob**, or the whole map. `about` goes with the message.
+- **Scrolling** changes distance faster than size: out, blobs run into one drop; in, they part
+  and open. Dragging moves, pinching zooms, one tap opens, two taps branch.
+- **Branching** (`POST /atlas/branch`) is one quick call without the advocate. What grows is open
+  and usually unrated. `reach`, 0 to 1, says how near to stay. It only adds.
+- **The map of you** shows reasons, what puts them off and their situation. Branching there brings
+  statements (`Offer`) to answer yes or no (`POST /atlas/answer`, no model call). A yes becomes
+  something they said; a no is kept so that it is not asked again.
 
 ## The trial (`scripts/atlas_trial.py`)
 
