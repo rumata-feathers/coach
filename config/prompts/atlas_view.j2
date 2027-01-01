@@ -33,11 +33,23 @@ none yet
 {% endfor %}
 
 THE CONVERSATION
+{% if t.view.history | length < 3 %}
+Mentor, before they wrote anything: {% include "atlas_opening.j2" %}
+{% endif %}
 {% for e in t.view.history %}
 Person: {{ e.student }}
 Mentor: {{ e.mentor }}
 {% endfor %}
 Person, just now: {{ t.view.message }}
+{% if t.findings is not none %}
+
+WHAT THE WEB SEARCH FOUND
+{% for f in t.findings %}
+[{{ loop.index }}] {{ f.claim }} ({{ f.citations[0].title or f.citations[0].url }})
+{% else %}
+Nothing useful.
+{% endfor %}
+{% endif %}
 {% if t.notes %}
 
 NOTES FROM YOUR COLLEAGUES

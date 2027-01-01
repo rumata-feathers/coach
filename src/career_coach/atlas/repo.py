@@ -19,7 +19,11 @@ FLOW = "atlas"
 
 _LATEST = """
     SELECT turn_id, session_id, intent_packet FROM turns
-    WHERE user_id = $1 AND flow_used = $2
+    WHERE user_id = $1 AND flow_used = $2 AND intent_packet ? 'map'
+    ORDER BY created_at DESC LIMIT 1
+"""
+_NEWEST = """
+    SELECT turn_id FROM turns WHERE user_id = $1 AND flow_used = $2
     ORDER BY created_at DESC LIMIT 1
 """
 # Held until the transaction ends, one person at a time.
@@ -31,6 +35,7 @@ class SavedAtlas(BaseModel):
 
     map: CareerMap = Field(default_factory=CareerMap)
     added: list[str] = Field(default_factory=list, description="Notes from a CV.")
+    whisper: str = Field(default="", description="The advocate's note for the next reply.")
     session_id: UUID | None = None
 
 
@@ -44,22 +49,25 @@ class AtlasRepo:
             return _saved(await conn.fetchrow(_LATEST, user_id, FLOW))
 
     async def grow(
-        self, user_id: UUID, turn_id: UUID, edits: list[MapEdits], said: str
+        self, user_id: UUID, edits: list[MapEdits], said: str, *, whisper: str = ""
     ) -> CareerMap:
-        """Merge ``edits`` into the newest map. ``turn_id`` is used when it is the first."""
+        """Merge ``edits`` into the newest map and keep it with the newest turn.
+
+        A turn is saved without a map, so the map it gets here includes whatever was
+        found for the turn before while the person was typing.
+        """
         pool = await get_pool()
         async with pool.acquire() as conn, conn.transaction():
             await conn.execute(_LOCK, str(user_id))
-            row = await conn.fetchrow(_LATEST, user_id, FLOW)
-            drawn = _saved(row).map.apply_all(edits, said)
+            drawn = _saved(await conn.fetchrow(_LATEST, user_id, FLOW)).map
+            drawn = drawn.apply_all(edits, said)
             await conn.execute(
                 """
-                UPDATE turns SET intent_packet = jsonb_set(
-                    COALESCE(intent_packet, '{}'::jsonb), '{map}', $2::jsonb
-                ) WHERE turn_id = $1
+                UPDATE turns SET intent_packet = COALESCE(intent_packet, '{}'::jsonb) || $2::jsonb
+                WHERE turn_id = $1
                 """,
-                row["turn_id"] if row else turn_id,
-                drawn.model_dump(),
+                await conn.fetchval(_NEWEST, user_id, FLOW),
+                {"map": drawn.model_dump(), "whisper": whisper},
             )
         return drawn
 
@@ -94,5 +102,6 @@ def _saved(row: Any) -> SavedAtlas:
     return SavedAtlas(
         map=CareerMap.model_validate(packet.get("map") or {}),
         added=packet.get("added") or [],
+        whisper=packet.get("whisper") or "",
         session_id=row["session_id"],
     )

@@ -134,7 +134,8 @@ async def _judge(
             for name in _SCORES:
                 scores[m.label][name].append(getattr(m, name))
             scores[m.label]["checks"].append(mean(c.passed for c in m.checks))
-            scores[m.label]["place"].append(verdict.best_first.index(m.label) + 1)
+            if m.label in verdict.best_first:
+                scores[m.label]["place"].append(verdict.best_first.index(m.label) + 1)
             print(f"   {m.label}: {m.worst}")
     for label, table in scores.items():
         print(f"{label:20} " + "  ".join(f"{k} {mean(v):.2f}" for k, v in table.items()))

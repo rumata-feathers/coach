@@ -104,3 +104,12 @@ dialog .row button{min-height:48px;padding:0 22px;border-radius:24px;font-weight
 @media(max-width:760px){#key{right:10px;bottom:6px}#key button{padding:0 9px;min-height:32px;font-size:13px}#state{left:14px;top:44px;bottom:auto;font-size:13px}#bar{display:none}#hint{top:74%}
 form textarea{min-height:44px;padding:9px 16px}#more-btn{display:block!important}}
 #more-btn{display:none;width:44px;padding:0;background:none;border:1.5px solid var(--line);color:var(--ink);font-size:22px;font-weight:500}
+
+.b.tight small{display:none}
+.n{max-height:200px}.n p{overflow-y:auto}
+.b span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;padding-bottom:1px}.b.job span{-webkit-line-clamp:3;max-width:88%}
+@media(max-width:760px){.b{font-weight:600}}
+.b[aria-pressed=true]::after{content:"";position:absolute;inset:-7px;border-radius:inherit;border:4px solid var(--ink)}
+.note button{padding:0}
+#hint{top:78%}
+@media(max-width:760px){#state{background:var(--bg);padding:3px 10px 3px 6px;border-radius:14px;left:10px}}

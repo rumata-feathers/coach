@@ -7,9 +7,6 @@ import random
 from pathlib import Path
 from typing import Any
 
-import pytest
-
-from career_coach.agents import base
 from career_coach.atlas.models import Branch, CareerMap, MapEdits, Reason, TurnView
 from career_coach.atlas.systems import (
     LENSES,
@@ -34,20 +31,6 @@ def _branch(name: str = "Live events", **kw: Any) -> dict[str, Any]:
 def _reason(**kw: Any) -> dict[str, Any]:
     quotes = ["the rush of friday nights"]
     return {"name": "Live pressure", "standing": "said", "quotes": quotes, **kw}
-
-
-@pytest.fixture
-def llm(monkeypatch: pytest.MonkeyPatch) -> tuple[LLMFactory, MockLLMClient]:
-    """A factory whose agents all share one scripted client, without a database."""
-
-    async def no_log(**_: Any) -> None:
-        return None
-
-    monkeypatch.setattr(base, "log_agent_call", no_log)
-    factory = LLMFactory(_ROOT / "config" / "models.yaml")
-    client = MockLLMClient()
-    monkeypatch.setattr(factory, "client_for", lambda name: client)
-    return factory, client
 
 
 def test_words_they_never_said_are_dropped() -> None:

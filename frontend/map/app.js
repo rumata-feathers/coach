@@ -42,7 +42,10 @@ function drivesOf(key) {
   return Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([r]) => r);
 }
 
+// Alone on an empty map, so there is something to grow from.
+const START = 'you';
 function blobFor(key) {
+  if (key === START) return { key, name: 'You', look: 'drive', shape: 0, size: 1.3, sub: 'Say hello' };
   const [type, id] = [key[0], key.slice(2)];
   if (type === 'r') {
     const r = map.reasons[id];
@@ -73,17 +76,24 @@ function visible() {
 }
 
 /* ---- layout ---- */
-let W = 1, H = 1, dpr = 1, more = 0;
+// On a phone a full map is wider than the screen: world is its width, cam how far it is swiped.
+let W = 1, H = 1, dpr = 1, more = 0, world = 1, cam = 0;
+const wide = () => world > W + 1;
+const look = x => { cam = Math.max(0, Math.min(world - W, x)); };
 const halfW = b => b.tr * (b.job ? 1.25 : 1), halfH = b => b.tr * (b.job ? 0.74 : 1);
 
 function layout() {
   const v = visible(), slim = W < 560;
   const keys = [...new Set([...v.main, ...v.left, ...v.right])];
+  if (!keys.length) keys.push(START);
   const next = new Map();
   for (const key of keys) next.set(key, Object.assign(blobs.get(key) || {}, blobFor(key), { dot: false, off: false }));
   blobs = next;
   links = v.pairs;
+  const middle = wide() ? (cam + W / 2) / world : 0.5;
+  world = W;
   if (focus) focused(v, slim); else overview(slim);
+  look(middle * world - W / 2);
   for (const b of blobs.values()) {
     if (b.x === undefined) {
       const from = links.map(([a, c]) => (c === b.key ? blobs.get(a) : a === b.key ? blobs.get(c) : null)).find(n => n && n.x !== undefined);
@@ -99,18 +109,20 @@ function layout() {
 function overview(slim) {
   const all = [...blobs.values()], top = slim ? 46 : 74, foot = slim ? 40 : 58, side = slim ? 6 : 18;
   const area = all.reduce((sum, b) => sum + (b.job ? 3.7 : 4) * b.size * b.size, 0) || 1;
-  const unit = Math.min(slim ? 40 : 70, Math.sqrt((W - side * 2) * (H - top - foot) * (slim ? 0.66 : 0.52) / area));
+  const room = H - top - foot;
+  if (slim) world = Math.max(W, 41 * 41 * area / 0.62 / room);
+  const unit = Math.min(slim ? 44 : 88, Math.sqrt((world - side * 2) * room * (slim ? 0.66 : 0.52) / area));
   const gap = slim ? 5 : 14;
-  const mid = { x: W / 2, y: top + (H - top - foot) / 2 };
+  const mid = { x: world / 2, y: top + (H - top - foot) / 2 };
   all.forEach((b, i) => {
     b.tr = unit * b.size;
-    if (b.hx !== undefined) { b.px = b.hx * W; b.py = b.hy * H; return; }
+    if (b.hx !== undefined) { b.px = b.hx * world; b.py = b.hy * H; return; }
     const near = links.flatMap(([a, c]) => (c === b.key ? [blobs.get(a)] : a === b.key ? [blobs.get(c)] : [])).filter(n => n.px !== undefined);
     const turn = i * 2.4, out = b.look === 'drive' ? 0.16 : 0.36;
-    b.px = near.length ? near.reduce((s, n) => s + n.px, 0) / near.length + Math.cos(turn) * unit * 2 : mid.x + Math.cos(turn) * W * out;
+    b.px = near.length ? near.reduce((s, n) => s + n.px, 0) / near.length + Math.cos(turn) * unit * 2 : mid.x + Math.cos(turn) * world * out;
     b.py = near.length ? near.reduce((s, n) => s + n.py, 0) / near.length + Math.sin(turn) * unit * 2 : mid.y + Math.sin(turn) * H * out;
   });
-  const shape = (W / H) ** 0.5;
+  const shape = (world / H) ** 0.5;
   for (let round = 0; round < 420; round++) {
     const heat = Math.max(0, 1 - round / 300);
     for (const b of all) {
@@ -129,17 +141,17 @@ function overview(slim) {
       if (d < 1) { const k = (1 / Math.max(d, 0.05) - 1) * 0.5, cap = Math.min(k, 1); a.px -= dx * cap; a.py -= dy * cap; c.px += dx * cap; c.py += dy * cap; }
     }
     for (const b of all) {
-      b.px = Math.min(W - side - halfW(b), Math.max(side + halfW(b), b.px));
+      b.px = Math.min(world - side - halfW(b), Math.max(side + halfW(b), b.px));
       b.py = Math.min(H - foot - halfH(b), Math.max(top + halfH(b), b.py));
     }
   }
-  for (const b of all) { b.tx = b.px; b.ty = b.py; b.hx = b.px / W; b.hy = b.py / H; }
+  for (const b of all) { b.tx = b.px; b.ty = b.py; b.hx = b.px / world; b.hy = b.py / H; }
 }
 
 // One blob opened up: what drives it on the left, what is inside on the right, the rest waiting below.
 function focused(v, slim) {
-  const main = blobs.get(focus), top = slim ? 50 : 84, foot = slim ? 30 : 70, tall = H - top - foot;
-  const unit = slim ? Math.min(40, tall / 6.4) : Math.min(66, tall / 6.6);
+  const main = blobs.get(focus), top = slim ? 66 : 84, foot = slim ? 30 : 70, tall = H - top - foot;
+  const unit = slim ? Math.min(54, tall / 6.4) : Math.min(66, tall / 6.6);
   const perColumn = Math.max(1, Math.floor(tall / (slim ? 50 : 84))), room = perColumn * 2;
   const pages = Math.max(1, Math.ceil(v.right.length / room));
   page %= pages;
@@ -156,10 +168,10 @@ function focused(v, slim) {
     const b = blobs.get(key);
     b.tx = x * W;
     b.ty = top + (i + 0.5) * tall / list.length;
-    b.tr = Math.min(size * (b.job ? 0.86 : 1), tall / list.length / (b.job ? 1.62 : 2.14));
+    b.tr = Math.min(size * (b.job ? 0.86 : 1), tall / list.length / (b.job ? 1.55 : 2.14));
   });
   put(v.left, slim ? 0.13 : 0.13, slim ? Math.min(unit, W * 0.115) : unit);
-  const size = slim ? Math.min(unit, W * (two ? 0.098 : 0.135)) : Math.min(unit, W * (two ? 0.078 : 0.1));
+  const size = slim ? Math.min(unit, W * (two ? 0.098 : 0.155)) : Math.min(unit, W * (two ? 0.078 : 0.1));
   columns.forEach((list, i) => put(list, two ? [slim ? 0.63 : 0.65, slim ? 0.87 : 0.88][i] : slim ? 0.81 : 0.78, size));
   const step = Math.min(slim ? 20 : 30, W * 0.5 / Math.max(1, v.rest.length));
   v.rest.forEach((key, i) => Object.assign(blobs.get(key), { dot: true, tr: Math.min(slim ? 6 : 9, step * 0.4), tx: W * (slim ? 0.5 : 0.42) + (i - (v.rest.length - 1) / 2) * step, ty: H - (slim ? 12 : 30) }));
@@ -180,10 +192,10 @@ function buttons() {
       e.onpointermove = v => {
         if (!drag || drag.key !== key) return;
         if (Math.hypot(v.clientX - drag.x, v.clientY - drag.y) > 6) e.moved = true;
-        if (e.moved) { const m = $('map').getBoundingClientRect(); drag.at = [v.clientX - m.left, v.clientY - m.top]; kick(); }
+        if (e.moved && !wide()) { const m = $('map').getBoundingClientRect(); drag.at = [v.clientX - m.left + cam, v.clientY - m.top]; kick(); }
       };
       e.onpointerup = e.onpointercancel = () => {
-        if (drag?.at && !focus) Object.assign(b, { tx: drag.at[0], ty: drag.at[1], hx: drag.at[0] / W, hy: drag.at[1] / H });
+        if (drag?.at && !focus) Object.assign(b, { tx: drag.at[0], ty: drag.at[1], hx: drag.at[0] / world, hy: drag.at[1] / H });
         drag = null;
         kick();
       };
@@ -195,7 +207,7 @@ function buttons() {
     e.setAttribute('aria-pressed', String(selected === key));
   }
   $('back').hidden = !focus;
-  $('hint').hidden = blobs.size > 0;
+  $('hint').hidden = !blobs.has(START);
   const fits = Object.values(map.branches).map(b => b.fit);
   $('key').hidden = focus ? !more : !fits.length;
   if (focus) {
@@ -236,26 +248,28 @@ function draw() {
     const w = Math.max(b.r * (b.job ? 2.5 : 2), b.dot ? 24 : 0), h = Math.max(b.r * (b.job ? 1.48 : 2), b.dot ? 24 : 0);
     e.style.width = w + 'px';
     e.style.height = h + 'px';
-    e.style.transform = `translate(${b.x - w / 2}px,${b.y - h / 2}px)`;
+    e.style.transform = `translate(${b.x - cam - w / 2}px,${b.y - h / 2}px)`;
     // The name has to fit its blob: the longest word decides the size, 11px is the floor.
     const longest = Math.max(...b.name.split(/[\s-]+/).map(x => x.length), Math.sqrt(b.name.length * 3.4));
     const size = Math.max(11, Math.min(b.job ? 16 : 22, w * (b.look === 'drive' ? 0.72 : 0.8) / (longest * 0.56)));
     e.style.fontSize = size + 'px';
-    e.classList.toggle('tight', b.r < 46);
+    e.classList.toggle('tight', b.r < (b.job ? 58 : b.look === 'drive' ? 52 : b.name.length > 16 ? 74 : 54));
   }
+  const near = b => b.x - cam > -140 && b.x - cam < W + 140;
+  const at = b => ({ ...b, x: b.x - cam });
   const fade = (c, off) => (off ? c.map((v, i) => v + (ink.poor[i] - v) * 0.72) : c);
   for (const b of shown) {
     const to = fade(ink[b.look], b.off);
     b.colour = b.colour && !calm.matches ? b.colour.map((v, i) => v + (to[i] - v) * 0.1) : [...to];
     b.ring = b.look === 'poor' ? 2 : b.look === 'possible' || b.look === 'unsure' ? 1 : 0;
   }
-  const lines = links.map(([a, c]) => {
+  const lines = links.filter(([a, c]) => near(blobs.get(a)) || near(blobs.get(c))).map(([a, c]) => {
     const k = a + c, x = blobs.get(a), y = blobs.get(c);
     const to = x.dot || y.dot ? 0 : y.look === 'poor' || y.off ? 0.8 : selected && (a === selected || c === selected) ? 4 : 1.7;
     widths[k] = calm.matches ? to : (widths[k] ?? 0) + (to - (widths[k] ?? 0)) * 0.1;
-    return { a: x, b: y, w: widths[k] };
+    return { a: at(x), b: at(y), w: widths[k] };
   });
-  liquid.draw(shown, lines, { time: clock, dpr, ink: ink.drive, ground: ink.poor });
+  liquid.draw(shown.filter(near).map(at), lines, { time: clock, dpr, ink: ink.drive, ground: ink.poor });
 }
 function step(dt) {
   const all = [...blobs.values()];
@@ -276,6 +290,15 @@ function step(dt) {
     if (over > 0) { b.x += x / d * over * 0.4; b.y += y / d * over * 0.4; }
   }
 }
+// Swiping a wide map moves it, also when the finger lands on a blob.
+let swipe = null;
+$('map').addEventListener('pointerdown', v => { swipe = wide() ? { x: v.clientX, cam } : null; });
+$('map').addEventListener('pointermove', v => { if (swipe) { look(swipe.cam + swipe.x - v.clientX); kick(); } });
+for (const end of ['pointerup', 'pointercancel']) $('map').addEventListener(end, () => { swipe = null; });
+$('blobs').addEventListener('focusin', v => {
+  const b = Object.entries(made).find(([, e]) => e === v.target)?.[0];
+  if (wide() && !swipe && blobs.has(b)) { look(blobs.get(b).tx - W / 2); kick(); }
+});
 let frame = 0, last = 0;
 function tick(now) {
   frame = 0;
@@ -338,6 +361,7 @@ function chips(...list) {
 
 // A blob was tapped: open it on the map and say, in the chat, what it is and why it is there.
 function open(key) {
+  if (key === START) return $('say').focus();
   const type = key[0], id = key.slice(2), thing = type === 'r' ? map.reasons[id] : map.branches[id];
   if (!thing) return;
   const parent = type === 'b' && !isTop(id, thing) ? 'b:' + areaOf(thing) : key;
@@ -369,7 +393,7 @@ function card(key, thing, type, id) {
     ? [["That's right", say(`Yes, “${name}” is right about me.`)], ['Not quite', () => begin(`“${name}” isn't quite right. `)], ['What else is made of this?', say(`What other work is made of “${name}”?`)]]
     : thing.kind === 'area'
       ? [['Tell me about it', say(`Tell me about ${name}. Why me?`)], ['Branch out from here', say(`Show me more in ${name}.`)], !thing.refused_with && ['Not for me', () => begin(`${name} isn't for me, because `)]]
-      : [["What's a day like?", say(`What is a day like in ${name}?`)], ['More like this', say(`What else is like ${name}?`)], !thing.refused_with && ['Not for me', () => begin(`${name} isn't for me, because `)]];
+      : [["What's a day like?", say(`${name}: what is a day like?`)], ['More like this', say(`${name}: what else is like it?`)], !thing.refused_with && ['Not for me', () => begin(`${name} isn't for me, because `)]];
   box.append(chips(...acts));
   put(box, { top: true });
 }

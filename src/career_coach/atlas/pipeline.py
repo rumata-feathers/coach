@@ -37,7 +37,7 @@ logger = logging.getLogger("career_coach.atlas.pipeline")
 
 _HISTORY = 40
 _SAFETY_CHARS = 6000
-WINNER = "scouts"
+WINNER = "backstage"
 
 
 class AtlasPipeline(MentorPipeline):
@@ -79,6 +79,7 @@ class AtlasPipeline(MentorPipeline):
             ],
             map=saved.map,
             added=notes,
+            whisper=saved.whisper,
         )
         calls: Calls = []
         emit("coach")
@@ -109,7 +110,6 @@ class AtlasPipeline(MentorPipeline):
             user_message=message,
             assistant_message=text,
             intent_packet={
-                "map": saved.map.model_dump(),
                 "added": notes,
                 "notes": step.notes,
                 "citations": citations,
@@ -122,11 +122,7 @@ class AtlasPipeline(MentorPipeline):
             },
             deployment_version=get_settings().deployment_version,
         )
-        drawn = (
-            saved.map
-            if blocked
-            else await self._repo.grow(user_id, turn_id, step.edits, view.said())
-        )
+        drawn = await self._repo.grow(user_id, [] if blocked else step.edits, view.said())
         result = TurnResult(
             response=text,
             turn_id=turn_id,
@@ -144,9 +140,8 @@ class AtlasPipeline(MentorPipeline):
             },
         )
         if not blocked:
-            result.portrait = (
-                await self._widen(view, saved.map, drawn, step, turn_id, user_id)
-            ).model_dump()
+            settled = await self._widen(view, saved.map, drawn, step, user_id)
+            result.portrait = settled.model_dump()
         return result
 
     async def _widen(
@@ -155,18 +150,17 @@ class AtlasPipeline(MentorPipeline):
         before: CareerMap,
         drawn: CareerMap,
         step: Step,
-        turn_id: UUID,
         user_id: UUID,
     ) -> CareerMap:
         """Grow the map after the reply. The reply is out, so a failure only costs branches."""
         try:
             seen = view.model_copy(update={"map": drawn})
             more = await self._system.grow(seen, before, step.explore, [])
-            if not more.edits:
+            if not more.edits and not more.whisper:
                 return drawn
-            return await self._repo.grow(user_id, turn_id, more.edits, view.said())
+            return await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)
         except Exception:
-            logger.exception("The map did not grow after turn %s.", turn_id)
+            logger.exception("The map did not grow.")
             return drawn
 
     def _sourced(self, view: TurnView, step: Step) -> tuple[str, list[dict[str, object]]]:
