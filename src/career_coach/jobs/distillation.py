@@ -93,7 +93,8 @@ async def run_distillation(
         messages,
         model=model,
         temperature=0.1,
-        max_tokens=2000,
+        max_tokens=4000,
+        extra_body=_get_extra_body(factory),
     )
 
     try:
@@ -167,7 +168,7 @@ async def run_distillation(
             # Cross-run dedup: ask the LLM if any active hypothesis covers the same trait
             if all_active_hypotheses:
                 existing_id = await _check_duplicate(
-                    statement, all_active_hypotheses, client, model
+                    statement, all_active_hypotheses, client, model, _get_extra_body(factory)
                 )
                 if existing_id is not None:
                     logger.info(
@@ -231,6 +232,7 @@ async def _check_duplicate(
     existing_hypotheses: list[Hypothesis],
     client: LLMClient,
     model: str,
+    extra_body: dict[str, Any] | None = None,
 ) -> UUID | None:
     """Ask a cheap LLM call whether ``proposed_statement`` duplicates an existing hypothesis.
 
@@ -247,7 +249,8 @@ async def _check_duplicate(
             [Message(role="user", content=prompt)],
             model=model,
             temperature=0.0,
-            max_tokens=300,  # was 200 — dedup response fits in ~150 tokens but give headroom
+            max_tokens=300,  # the dedup response fits in ~150 tokens
+            extra_body=extra_body,
         )
         data = _parse_response(response.text)
         if data.get("duplicate") is True:
@@ -301,3 +304,9 @@ async def _main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(_main())
+
+
+def _get_extra_body(factory: LLMFactory | None) -> dict[str, Any] | None:
+    """The profiler's provider options. Without them the model spends its tokens reasoning."""
+    f = factory or LLMFactory()
+    return f.config_for("profiler").extra_body

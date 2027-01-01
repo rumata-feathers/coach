@@ -7,6 +7,7 @@ snapshot per turn (principle 10).
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal
 from uuid import UUID
 
@@ -160,9 +161,32 @@ class UserView(BaseModel):
         )
         return ranked[:n]
 
+    def without_asked(self, replies: list[str]) -> UserView:
+        """Drop open questions the coach already put to the student in ``replies``."""
+        asked = [_question_words(q) for text in replies for q in _QUESTION.findall(text)]
+        kept = [
+            q
+            for q in self.open_questions_queue
+            if not any(_same_question(_question_words(q.question), a) for a in asked)
+        ]
+        return self.model_copy(update={"open_questions_queue": kept})
+
     def reactive_cards(self) -> list[OpenQuestion]:
         """Open questions raised by a contradiction (Navigator rule 2)."""
         return [q for q in self.open_questions_queue if q.source == "reactive"]
+
+
+_QUESTION = re.compile(r"[^.!?\n]*\?")
+_SAME_QUESTION = 0.6
+
+
+def _question_words(text: str) -> frozenset[str]:
+    return frozenset(re.findall(r"[a-z']+", text.lower().replace("\u2019", "'")))
+
+
+def _same_question(a: frozenset[str], b: frozenset[str]) -> bool:
+    """True when two questions share most of their words (Jaccard overlap)."""
+    return bool(a and b) and len(a & b) / len(a | b) >= _SAME_QUESTION
 
 
 class SessionTheory(BaseModel):

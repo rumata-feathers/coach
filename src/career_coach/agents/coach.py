@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from typing import Any
 from uuid import UUID
 
@@ -139,6 +140,7 @@ class Coach(Agent):
             recent_turns=data.recent_turns,
             intent=data.intent_packet,
             critic_feedback=data.critic_feedback,
+            current_date=date.today().strftime("%-d %B %Y"),
         )
         return [
             Message(role="system", content=self.render_prompt("coach_v2_system.j2")),
@@ -190,7 +192,20 @@ def _parse_coach_output(raw: str) -> CoachOutput:
     # Pydantic coerces proposed_challenge from a dict if present.
     if data.get("proposed_challenge") and isinstance(data["proposed_challenge"], dict):
         data["proposed_challenge"] = Challenge(**data["proposed_challenge"])
+    # A reply is not worth discarding because the model cited a hypothesis by
+    # its text instead of its id.
+    data["referenced_hypotheses"] = [
+        h for h in data.get("referenced_hypotheses") or [] if _is_uuid(h)
+    ]
     return CoachOutput(**data)
+
+
+def _is_uuid(value: object) -> bool:
+    try:
+        UUID(str(value))
+    except ValueError:
+        return False
+    return True
 
 
 def _error_output(reason: str) -> CoachOutput:

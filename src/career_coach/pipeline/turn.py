@@ -93,6 +93,7 @@ from career_coach.models.cognition_io import (
 )
 from career_coach.models.directive import Directive, Mode
 from career_coach.models.intent import IntentPacket
+from career_coach.models.user_model import TurnSummary
 from career_coach.pipeline.onboarding import OnboardingPipeline, OnboardingPolicy
 from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_sink, tracked
 from career_coach.production.prechecks import run_prechecks
@@ -101,6 +102,7 @@ logger = logging.getLogger("career_coach.pipeline.turn")
 
 _MAX_COACH_RETRIES = 3  # Flow B: 1 attempt + 2 retries
 _MAX_SYNTH_RETRIES = 2  # Flow C Synthesizer loop: 1 attempt + 1 retry
+_ASKED_LOOKBACK = 40  # turns searched for questions already asked
 _FLOW_C_BUDGET_S = 25.0  # §7.2 latency budget
 
 # v2 move → flow. calibrated_partial and answer_grounded use the Coach (Flow B)
@@ -573,6 +575,10 @@ class TurnPipeline:
         if view is not None:
             view = await self._save_cards(user_id, view, state.get("new_contradictions", []))
 
+            view = view.without_asked(
+                [t.assistant_message or "" for t in await self._session_turns(session)]
+            )
+
         if error is not None or view is None or theory is None:
             directive = fallback_directive(
                 reason=error or "cognition produced no state",
@@ -617,6 +623,14 @@ class TurnPipeline:
             "flow": flow,
             "is_flow_c": flow == "C",
         }
+
+    async def _session_turns(self, session: Session) -> list[TurnSummary]:
+        """This session's turns, further back than the prompts see; [] on failure."""
+        try:
+            return await self._episodic.get_recent(session.session_id, limit=_ASKED_LOOKBACK)
+        except Exception:
+            logger.exception("Could not load earlier turns; questions may repeat.")
+            return []
 
     async def _save_cards(
         self, user_id: UUID, view: UserView, contradictions: list[Contradiction]

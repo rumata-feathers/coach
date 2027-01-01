@@ -69,7 +69,9 @@ Facts Coach referenced: {{ coach_referenced_facts | join(", ") or "none stated" 
 ---
 
 ## Devil's Advocate
-{% if da_output.agrees_with_coach %}
+{% if not da_output.reviewed %}
+No review is available for this turn. Do not say or imply that the advice was checked.
+{% elif da_output.agrees_with_coach %}
 The Devil's Advocate reviewed the Coach's response and **agrees** — no significant counter-points were raised.
 {% else %}
 The Devil's Advocate raised the following counter-points:
@@ -155,6 +157,10 @@ Write a **single integrated response** that:
 7. **`integrated_from`**: list which sources you drew on. Always include
    "coach". Include "devils_advocate" if DA ran. Include "researcher" if
    research_findings was non-empty (even if you only used one finding).
+
+   Never describe how the answer was made: no "I stress-tested this", no
+   "a counter-argument pass found", no "your profile says", no "no research
+   came back". Say the conclusion and what it rests on.
 
 8. **Hedge all non-cited general claims.** Any claim about career outcomes —
    salary levels, typical timelines, learning rates, brand value, promotion

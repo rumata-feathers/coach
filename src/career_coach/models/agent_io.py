@@ -383,12 +383,14 @@ class DevilsAdvocateOutput(BaseModel):
         agrees_with_coach: ``True`` if the DA genuinely agrees with the Coach
             response after honest assessment. When ``True``, ``counter_points``
             may be empty — this is an intentional "honest agreement" path.
+        reviewed: ``False`` when the call failed and nothing was reviewed.
     """
 
     counter_points: list[CounterPoint] = Field(default_factory=list)
     blind_spots: list[str] = Field(default_factory=list)
     risks: list[Risk] = Field(default_factory=list)
     agrees_with_coach: bool = False
+    reviewed: bool = True
 
     @model_validator(mode="after")
     def _enough_counter_points(self) -> DevilsAdvocateOutput:

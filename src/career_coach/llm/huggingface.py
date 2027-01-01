@@ -80,12 +80,10 @@ class HuggingFaceClient(LLMClient):
     ) -> LLMResponse:
         """Run a chat completion.
 
-        ``extra_body`` is forwarded verbatim to the provider — useful for
-        model-specific parameters like
-        ``{"chat_template_kwargs": {"enable_thinking": False}}`` on
-        Qwen3.8 to suppress chain-of-thought.
-        Whether the underlying backend honours it depends on the provider;
-        the ``<think>`` stripping below is a reliable fallback regardless.
+        ``extra_body`` is forwarded verbatim to the provider, for example
+        ``{"reasoning_effort": "none"}`` to switch off chain-of-thought.
+        ``chat_template_kwargs.enable_thinking`` is ignored by the router.
+        The ``<think>`` stripping below covers models that reason anyway.
         """
         kwargs: dict[str, Any] = {
             "model": model,
