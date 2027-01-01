@@ -20,9 +20,11 @@ They can always go back down. What they name is usually an example: answer the t
 said, and say what you think it stands for.
 
 explore tells the mapper what to look for now, in a sentence or two: which reasons, and what
-the person asked for. Leave it empty until you know what they enjoy, why, and something that
-puts them off, unless they ask what is out there: one or two messages are rarely enough. Leave
-it empty too when this message changes nothing.
+the person asked for. When they ask to branch, for more, or what else there is, always fill it in and say from
+where: new options are on their way, so never tell them there is nothing more. Otherwise
+leave it empty until you know what they enjoy, why, and something that
+puts them off: one or two messages are rarely enough. Leave it empty too when this message
+changes nothing.
 
 Answer with JSON only: {{ "{" }}{% if t.can_search %}"search": [], {% endif %}"edits": {"facts": [], "reasons": [], "branches": []}, "explore": "...", "reply": "what the person reads"}
 In branches, send only what they said they like or turned down, and any you name in the

@@ -26,6 +26,16 @@ def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
 
+# Buttons on the page that send a ready-made message. Curiosity is not liking, and the
+# words are ours, so they are never quoted as the person's own.
+_READY_MADE = re.compile(
+    r"^(?:Show me more in .+\.|Tell me about .+\. Why me\?|What is a day like in .+\?"
+    r"|What else is like .+\?|What other work is made of .+\?"
+    r"|.+: what (?:is a day like|else is like it)\?)$"
+)
+_MARKER = re.compile(r"\s*\[\d+\]")
+
+
 def _letters(text: str) -> str:
     return "".join(c for c in text.lower() if c.isalnum())
 
@@ -74,6 +84,12 @@ class Branch(BaseModel):
     @classmethod
     def _null_is_empty(cls, value: Any) -> Any:
         return "" if value is None else value
+
+    @field_validator("why", "doubt")
+    @classmethod
+    def _no_source_numbers(cls, value: str) -> str:
+        """Source numbers mean something under a reply, and nothing on the map."""
+        return _MARKER.sub("", value)
 
 
 class MapEdits(BaseModel):
@@ -190,7 +206,8 @@ class TurnView(BaseModel):
 
     def said(self) -> str:
         """Everything the person wrote, for checking quotes."""
-        return "\n".join([*(e.student for e in self.history), self.message])
+        words = [*(e.student for e in self.history), self.message]
+        return "\n".join(w for w in words if not _READY_MADE.match(w.strip()))
 
 
 class Clue(BaseModel):

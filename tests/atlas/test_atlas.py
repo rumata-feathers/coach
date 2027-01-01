@@ -216,3 +216,13 @@ async def test_the_lookout_widens_the_map_when_the_mentor_did_not_ask(
     told = client.calls[2].messages[1].content
     assert '"an old ferry" stands for: Running old machines. Others of that kind: Mills' in told
     assert "being the one who notices first" in result.whisper
+
+
+def test_a_tapped_button_is_not_something_they_said() -> None:
+    history = [Exchange(student="Show me more in Live events.", mentor="ok")]
+    view = TurnView(message="I love live events", history=history)
+    assert view.said() == "I love live events"
+    branch = Branch(**_branch(liked_with="Show me more in Live events.", why="Pays [3]."))
+    drawn = CareerMap().apply(MapEdits(branches=[branch]), view.said())
+    assert drawn.branches["live-events"].liked_with == ""
+    assert drawn.branches["live-events"].why == "Pays."

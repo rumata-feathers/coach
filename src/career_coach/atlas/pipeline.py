@@ -170,9 +170,8 @@ class AtlasPipeline(MentorPipeline):
         text = step.reply
         if loose:
             logger.info("Cut %d unsupported sentence(s).", len(loose))
-            n = 1 if step.findings else None
-            unknown = self._mentor.render_prompt("mentor_unknown.j2", n=n).strip()
-            text = without(text, loose, instead=unknown)
+            unknown = self._mentor.render_prompt("atlas_unknown.j2").strip()
+            text = f"{without(text, loose)}\n\n{unknown}".strip()
         text, used = cite(text, [f.citations[0] for f in step.findings])
         return text, [c.model_dump(mode="json") for c in used]
 
