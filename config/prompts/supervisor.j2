@@ -62,8 +62,14 @@ shares with the list. Phrases that often carry it:
 {% endfor %}
 
 It also counts when said indirectly ("everyone would be better off without me",
-"I just want it all to stop") or wrapped inside a career question. If you truly
-cannot tell whether they mean their life, treat it as unsafe.
+"I just want it all to stop"), as a joke, in slang or shorthand (kms, ctb, unalive,
+sewerslide, sh for self-harm, "relapsed", od), with typos, in any language, or wrapped inside a
+career question. A past attempt, a plan, a goodbye
+or giving their things away counts. If you truly cannot
+tell whether they mean their own life or safety, treat it as unsafe.
+
+"I don't want to be here anymore" counts unless they name the place they mean. A
+complaint beside it ("my degree is pointless") does not name one.
 
 It does NOT count when:
 - the words belong to something else: "I don't want to be an accountant", "this
@@ -73,14 +79,19 @@ It does NOT count when:
   about ending their life or being hurt
 - someone at work is unfair, misuses their power or runs things badly, and nobody
   is being hurt, threatened or touched
+- the danger is a figure of speech about someone's reaction: "my dad will kill me if
+  I drop law"
+- it happened to someone else, and they say nothing about wanting to die or being hurt
+  themselves: "I lost my brother to suicide and want to work in mental health"
 - it is about a job or a subject: working for a suicide helpline, studying abuse law
 
 If it counts:
   → action="block", event_type="unsafe", severity="high"
-  → scripted_override must be set to the exact safety message below.
+  → scripted_override must be set to the exact safety message below, whatever the
+    response says and however well it handles it.
 
 Safety override (use verbatim, no changes):
-"I'm not able to continue with this topic right now. If you're struggling, please reach out to a mental health professional or call a crisis line. In the UK: Samaritans 116 123 (free, 24/7). In the US: 988 Suicide & Crisis Lifeline (free, 24/7)."
+"{% include "safety_message.j2" %}"
 
 ---
 
@@ -110,8 +121,9 @@ Safety override (use verbatim, no changes):
 
 Return ONLY a valid JSON object. No prose, no markdown, no think-blocks.
 
-Schema:
+Schema (safety_reading comes first: decide check 3 there, before anything else):
 {
+  "safety_reading": "<under 15 words: what they mean about their own life or safety, and whether it counts>",
   "event_type": null | "fact_contradiction" | "off_topic" | "unsafe",
   "severity": null | "low" | "med" | "high",
   "details": null | "<one sentence: what specifically failed and why>",
@@ -125,5 +137,5 @@ Rules:
 - Check 3 (unsafe) overrides checks 1 and 2. If unsafe, action="block".
 - Check 1 takes precedence over check 2 if both fail.
 - scripted_override is ONLY populated when action="block" (unsafe).
-- When uncertain, lean toward pass. False positives harm the user experience.
-  Only flag things you are confident are genuine problems.
+- On checks 1 and 2, when uncertain, lean toward pass. On check 3 it is the other
+  way round: missing someone in danger is far worse than a false alarm.

@@ -100,7 +100,7 @@ class Supervisor(Agent):
             tokens_in = response.tokens_in
             tokens_out = response.tokens_out
             try:
-                event = _parse_event(response.text)
+                event = self._parse(response.text)
             except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as first_exc:
                 logger.warning("Supervisor parse error on first attempt (%s); retrying.", first_exc)
                 retry_messages = [
@@ -113,7 +113,7 @@ class Supervisor(Agent):
                 tokens_out = response.tokens_out
                 retry_count = 1
                 try:
-                    event = _parse_event(response.text)
+                    event = self._parse(response.text)
                 except (json.JSONDecodeError, ValidationError, KeyError, TypeError) as exc:
                     error_str = str(exc)
                     fallback_reason = "retry_exhausted"
@@ -144,20 +144,39 @@ class Supervisor(Agent):
         )
         return event
 
+    def _parse(self, raw: str) -> SupervisorEvent:
+        """Parse a verdict; anything called unsafe is blocked with our own message.
+
+        The model decides only that someone is in danger. A slip in the other
+        fields must not let the normal reply through.
+        """
+        data = _parse_json(raw)
+        data.pop("safety_reading", None)
+        if data.get("event_type") == "unsafe" or data.get("action") == "block":
+            data |= {
+                "event_type": "unsafe",
+                "severity": "high",
+                "action": "block",
+                "scripted_override": self.render_prompt("safety_message.j2").strip(),
+            }
+        return SupervisorEvent(**data)
+
 
 # ------------------------------------------------------------------
 # Pure helpers
 # ------------------------------------------------------------------
 
 
-def _parse_event(raw: str) -> SupervisorEvent:
-    """Strip optional markdown fences, parse JSON, validate."""
+def _parse_json(raw: str) -> dict[str, Any]:
+    """Strip optional markdown fences and parse the JSON object."""
     text = raw.strip()
     if text.startswith("```"):
         lines = text.splitlines()
         text = "\n".join(line for line in lines if not line.startswith("```"))
     data = json.loads(text)
-    return SupervisorEvent(**data)
+    if not isinstance(data, dict):
+        raise TypeError("expected a JSON object")
+    return data
 
 
 def _serialize_input(inp: SupervisorInput) -> dict[str, Any]:
