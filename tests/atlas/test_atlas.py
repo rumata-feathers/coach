@@ -7,7 +7,16 @@ import random
 from pathlib import Path
 from typing import Any
 
-from career_coach.atlas.models import Branch, CareerMap, MapEdits, Reason, TurnView
+from career_coach.atlas.models import (
+    Branch,
+    CareerMap,
+    Exchange,
+    Judged,
+    MapEdits,
+    Offer,
+    Reason,
+    TurnView,
+)
 from career_coach.atlas.systems import (
     LENSES,
     BackstageSystem,
@@ -25,7 +34,7 @@ _SAID = "I love the rush of Friday nights. Not chef work though."
 
 
 def _branch(name: str = "Live events", **kw: Any) -> dict[str, Any]:
-    return {"name": name, "kind": "job", "fit": "strong", "why": "It all happens live.", **kw}
+    return {"name": name, "kind": "job", "fit": 5, "why": "It all happens live.", **kw}
 
 
 def _reason(**kw: Any) -> dict[str, Any]:
@@ -50,11 +59,11 @@ def test_only_their_own_words_turn_a_branch_down_and_it_stays() -> None:
     drawn = CareerMap().apply(
         MapEdits(branches=[Branch(**_branch(liked_with="I love the rush"))]), _SAID
     )
-    drawn = drawn.apply(MapEdits(branches=[Branch(**_branch(fit="poor", why=""))]), _SAID)
-    assert drawn.branches["live-events"].fit == "strong"
+    drawn = drawn.apply(MapEdits(branches=[Branch(**_branch(fit=1, why=""))]), _SAID)
+    assert drawn.branches["live-events"].fit == 5
     assert drawn.branches["live-events"].why == "It all happens live."
     drawn = drawn.apply(MapEdits(branches=[Branch(**_branch(refused_with="Not chef work"))]), _SAID)
-    assert drawn.branches["live-events"].fit == "poor"
+    assert drawn.branches["live-events"].fit == 1
 
 
 async def test_solo_does_it_in_one_call(llm: tuple[LLMFactory, MockLLMClient]) -> None:
@@ -171,25 +180,115 @@ def test_two_names_for_one_thing_become_one_without_losing_their_words() -> None
     assert drawn.branches["stage-crew"].parent == "Running live shows"
 
 
-async def test_backstage_answers_first_and_only_the_settled_map_counts(
+async def test_the_advocate_judges_fit_and_keeps_out_only_repeats_and_the_hopeless(
     llm: tuple[LLMFactory, MockLLMClient],
 ) -> None:
     factory, client = llm
-    objection = {"to": "mapper", "problem": "Too obvious.", "instead": "Control rooms."}
+    verdicts = [
+        {"name": "Chef", "fit": 2, "doubt": "You said not chef work."},
+        {"name": "Kitchen chef", "fit": 1, "same_as": "Chef"},
+        {"name": "Ports", "fit": None, "same_as": "Ports"},
+        {"name": "Canteen", "fit": 0},
+    ]
+    missing = [_branch("Control room", fit=4), _branch("Chef", fit=5)]
     client.queue(
         json.dumps({"edits": {"reasons": [_reason()]}, "explore": "the rush", "reply": "Hm."}),
-        json.dumps({"edits": {"branches": [_branch("Chef")]}}),
-        json.dumps({"objections": [objection], "whisper": "They hate Mondays."}),
-        json.dumps({"edits": {"branches": [_branch("Control room")]}}),
+        json.dumps(
+            {
+                "edits": {
+                    "branches": [_branch(n) for n in ("Chef", "Kitchen chef", "Ports", "Canteen")]
+                }
+            }
+        ),
+        json.dumps({"verdicts": verdicts, "missing": missing, "whisper": "They hate Mondays."}),
     )
     system = BackstageSystem(factory)
     result = await system.turn(TurnView(message=_SAID))
-    assert [c.agent for c in result.calls] == ["host", "cartographer", "skeptic", "cartographer"]
-    assert list(result.map.branches) == ["control-room"]
+    assert [c.agent for c in result.calls] == ["host", "cartographer", "skeptic"]
+    fits = {key: b.fit for key, b in result.map.branches.items()}
+    assert fits == {"chef": 2, "ports": 5, "control-room": 4}
+    assert result.map.branches["chef"].doubt == "You said not chef work."
     assert result.whisper == "They hate Mondays."
-    assert "Too obvious. Control rooms." in client.calls[3].messages[1].content
 
     client.queue(json.dumps({"reply": "Sure."}))
     later = TurnView(message="ok", map=result.map, whisper=result.whisper)
     assert len((await system.turn(later)).calls) == 1
-    assert "They hate Mondays." in client.calls[4].messages[1].content
+    assert "They hate Mondays." in client.calls[3].messages[1].content
+
+
+async def test_the_lookout_widens_the_map_when_the_mentor_did_not_ask(
+    llm: tuple[LLMFactory, MockLLMClient],
+) -> None:
+    factory, client = llm
+    seen = {
+        "clues": [{"said": "an old ferry", "kind": "Running old machines", "others": ["Mills"]}],
+        "corner": "beehive sensors",
+        "elsewhere": "being the one who notices first",
+        "passed": "which part they dreaded",
+    }
+    client.queue(
+        json.dumps({"reply": "Nice."}),
+        json.dumps(seen),
+        json.dumps({"edits": {"branches": [_branch("Running old machines", kind="area")]}}),
+        json.dumps({"verdicts": []}),
+    )
+    view = TurnView(message="an old ferry", history=[Exchange(student="hives", mentor="ok")])
+    result = await BackstageSystem(factory).turn(view)
+    assert [c.agent for c in result.calls] == ["host", "lookout", "cartographer", "skeptic"]
+    told = client.calls[2].messages[1].content
+    assert '"an old ferry" stands for: Running old machines. Others of that kind: Mills' in told
+    assert "being the one who notices first" in result.whisper
+    assert "closed: which part they dreaded" in result.whisper
+
+
+def test_a_tapped_button_is_not_something_they_said() -> None:
+    history = [Exchange(student="Show me more in Live events.", mentor="ok")]
+    view = TurnView(message="I love live events", history=history)
+    assert view.said() == "I love live events"
+    branch = Branch(**_branch(liked_with="Show me more in Live events.", why="Pays [3]."))
+    drawn = CareerMap().apply(MapEdits(branches=[branch]), view.said())
+    assert drawn.branches["live-events"].liked_with == ""
+    assert drawn.branches["live-events"].why == "Pays."
+
+
+def test_a_map_saved_before_v5_still_opens() -> None:
+    old = {n: {"name": n, "fit": n} for n in ("strong", "possible", "unsure", "poor")}
+    drawn = CareerMap.model_validate({"branches": old})
+    assert [b.fit for b in drawn.branches.values()] == [5, 3, None, 1]
+
+
+def test_branches_grown_at_a_tap_hang_from_the_blob_and_change_nothing_else() -> None:
+    drawn = CareerMap().apply(MapEdits(branches=[Branch(**_branch())]), "")
+    new = [Branch(**_branch(why="other")), Branch(name="Rigging", parent="Elsewhere")]
+    grown = drawn.grown_from("b:live-events", new)
+    assert grown.branches["live-events"] == drawn.branches["live-events"]
+    assert grown.branches["rigging"].parent == drawn.branches["live-events"].name
+    assert grown.branches["rigging"].fit is None
+
+
+def test_answers_by_tap_become_what_we_know() -> None:
+    offers = [Offer(name=n, reading=f"You {n}.", side=s) for n, s in (("a", "push"), ("b", "fact"))]
+    drawn = CareerMap().offering([*offers, Offer(name="c")], "r:x")
+    drawn = drawn.answered("o:a", True).answered("o:b", True).answered("o:c", False)
+    assert drawn.reasons["a"].standing == "said" and not drawn.reasons["a"].pulls
+    assert drawn.facts == ["You b."]
+    assert list(drawn.offers) == ["c"] and drawn.offers["c"].refused
+    assert drawn.offering([Offer(name="C"), Offer(name="A")], "h:pull") == drawn
+    again = drawn.apply(MapEdits(reasons=[Reason(name="a", standing="hunch", pulls=False)]), "")
+    assert again.reasons["a"].standing == "said"
+
+
+async def test_the_mentor_sees_what_is_selected(llm: tuple[LLMFactory, MockLLMClient]) -> None:
+    factory, client = llm
+    client.queue(json.dumps({"reply": "Yes."}))
+    await BackstageSystem(factory).turn(TurnView(message="what is this?", about="Live events"))
+    assert '"Live events" selected' in str(client.calls[0])
+
+
+def test_two_wordings_of_one_thing_are_one_branch() -> None:
+    known = CareerMap().apply(MapEdits(branches=[Branch(name="Clinical trials statistics")]), "")
+    new = [
+        Branch(name=n) for n in ("Clinical trial statistician", "Trial design", "Your trial design")
+    ]
+    settled = Judged().settle(MapEdits(branches=new), known)
+    assert [b.name for b in settled.branches] == ["Trial design"]

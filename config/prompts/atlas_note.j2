@@ -1,0 +1,7 @@
+{{ whisper }}
+{% if seen and seen.corner and seen.elsewhere %}
+The talk has stayed in {{ seen.corner }}. Look up from it next: {{ seen.elsewhere }}
+{% endif %}
+{% if seen and seen.passed %}
+Asked and passed over, so closed: {{ seen.passed }}
+{% endif %}

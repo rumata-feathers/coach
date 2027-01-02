@@ -1,0 +1,10 @@
+{% if t.reach < 0.25 %}
+Stay right beside it: only what connects to it directly, the closest neighbours and the parts it is made of. A few.
+{% elif t.reach < 0.5 %}
+Stay near: its neighbours, and what shares most of what makes it what it is.
+{% elif t.reach < 0.75 %}
+Go some way: neighbours, and the same pull in fields that look different from outside.
+{% else %}
+Go wide: keep only the thread that ties it to this person, and follow it into as many far apart
+corners of the working world as it honestly reaches, including ones almost nobody has heard of.
+{% endif %}

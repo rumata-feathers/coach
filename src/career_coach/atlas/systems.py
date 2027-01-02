@@ -17,6 +17,7 @@ from career_coach.atlas.agents import (
     Companion,
     Host,
     Listener,
+    Lookout,
     Mapper,
     Scout,
     Sifter,
@@ -30,6 +31,7 @@ from career_coach.atlas.models import (
     Branch,
     CareerMap,
     MapEdits,
+    Overview,
     Role,
     Step,
     Task,
@@ -79,13 +81,13 @@ class System(ABC):
         better = await self._talker(calls).run(task)
         return step.model_copy(update={"reply": better.reply or step.reply})
 
-    async def grow(self, view: TurnView, before: CareerMap, explore: str, calls: Calls) -> Step:
+    async def grow(self, view: TurnView, before: CareerMap, step: Step, calls: Calls) -> Step:
         """Widen the map after the reply.
 
         Args:
             view: The view, with the reply's edits already on the map.
             before: The map before this message, to see whether anything was learned.
-            explore: What the talker wants looked at, if anything.
+            step: The reply's step, with what the talker wants looked at.
             calls: Collects every model call.
         """
         return Step()
@@ -98,7 +100,7 @@ class System(ABC):
         reply_seconds = time.perf_counter() - started
         drawn = view.map.apply_all(step.edits, view.said())
         seen = view.model_copy(update={"map": drawn})
-        more = await self.grow(seen, view.map, step.explore, calls)
+        more = await self.grow(seen, view.map, step, calls)
         return TurnResult(
             reply=step.reply,
             map=drawn.apply_all(more.edits, view.said()),
@@ -226,8 +228,9 @@ class ScoutSystem(System):
         out, found = await self._talk(self._talker(calls), Task(view=view))
         return Step(reply=out.reply, edits=[out.edits], findings=found, explore=out.explore)
 
-    async def grow(self, view: TurnView, before: CareerMap, explore: str, calls: Calls) -> Step:
+    async def grow(self, view: TurnView, before: CareerMap, step: Step, calls: Calls) -> Step:
         """Send the scouts out, and sift what they bring back."""
+        explore = step.explore
         learned = view.map.reasons != before.reasons or view.map.facts != before.facts
         if not learned and not explore:
             return Step()
@@ -250,8 +253,12 @@ class BackstageSystem(System):
 
     The team argued well but made people wait and its replies swelled; the scouts kept
     replies quick but flooded the map. Here the mentor answers at once, and while the
-    person reads, a mapper and a devil's advocate argue about the map. What the advocate
-    thinks of the reply reaches the mentor before the next one.
+    person reads, a mapper widens the map and a devil's advocate judges what it brings. What
+    the advocate thinks of the reply reaches the mentor before the next one.
+
+    A lookout works beside the mentor. It sees the whole conversation from above: what the
+    thing they named is an example of, and whether the talk has been in one corner. Being
+    inside the newest message, the mentor misses both.
     """
 
     def _talker(self, calls: Calls) -> Talker:
@@ -259,27 +266,45 @@ class BackstageSystem(System):
 
     async def reply(self, view: TurnView, calls: Calls) -> Step:
         """Answer now, and say what is worth exploring."""
-        out, found = await self._talk(self._talker(calls), Task(view=view))
-        return Step(reply=out.reply, edits=[out.edits], findings=found, explore=out.explore)
+        task = Task(view=view)
+        (out, found), overview = await asyncio.gather(
+            self._talk(self._talker(calls), task), self._look_over(task, calls)
+        )
+        return Step(
+            reply=out.reply,
+            edits=[out.edits],
+            findings=found,
+            explore=out.explore,
+            overview=overview,
+        )
 
-    async def grow(self, view: TurnView, before: CareerMap, explore: str, calls: Calls) -> Step:
-        """Mapper proposes, advocate attacks, mapper settles it."""
-        if not explore.strip():
-            return Step()
+    async def _look_over(self, task: Task, calls: Calls) -> Overview | None:
+        if "lookout" in self._without or not task.view.history:
+            return None
+        return await Lookout(self._factory, calls).run(task)
+
+    async def grow(self, view: TurnView, before: CareerMap, step: Step, calls: Calls) -> Step:
+        """Mapper proposes, and the advocate judges how well each proposal holds up."""
+        overview = step.overview
+        if not step.explore.strip() and not (overview and overview.worth_exploring()):
+            return Step(whisper=self._note("", overview, calls))
         mapper = Cartographer(self._factory, calls)
-        task = Task(view=view, notes=explore)
+        task = Task(view=view, notes=step.explore, overview=overview)
         first = await mapper.run(task)
         if "skeptic" in self._without:
             return Step(edits=[first.edits])
         task = task.model_copy(update={"proposals": first.edits.branches})
-        review = await Skeptic(self._factory, calls).run(task)
-        told = [f"{o.problem} {o.instead}".strip() for o in review.objections]
-        settled = first
-        if told:
-            settled = await mapper.run(task.model_copy(update={"objections": told}))
-            if settled.edits == MapEdits():
-                settled = first
-        return Step(edits=[settled.edits], notes=told, whisper=review.whisper)
+        judged = await Skeptic(self._factory, calls).run(task)
+        return Step(
+            edits=[judged.settle(first.edits, view.map)],
+            notes=[f"{v.name}: {v.same_as or v.fit} {v.doubt}".strip() for v in judged.verdicts],
+            whisper=self._note(judged.whisper, overview, calls),
+        )
+
+    def _note(self, whisper: str, seen: Overview | None, calls: Calls) -> str:
+        """What the mentor should know before the next reply."""
+        host = self._talker(calls)
+        return host.render_prompt("atlas_note.j2", whisper=whisper, seen=seen).strip()
 
 
 SYSTEMS: dict[str, type[System]] = {

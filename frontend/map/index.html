@@ -14,16 +14,21 @@
 <div id="app">
 <section id="map" aria-label="Your map">
 <canvas id="gl" aria-hidden="true"></canvas>
-<div id="top"><h1>Your map</h1><button id="back" hidden>Whole map</button></div>
+<div id="top"><h1>Your map</h1><div id="tabs" role="group" aria-label="Which map" hidden><button value="work">Work</button><button value="me">You</button></div><button id="back" hidden>Whole map</button></div>
 <div id="blobs"></div>
 <p id="hint">It starts empty and grows from what you say.</p>
 <div id="state" role="status" hidden></div>
-<div id="key" role="group" aria-label="Show by fit" hidden></div>
+<div id="foot">
+<div id="key" hidden><span>Poor fit</span><i class="f0">0</i><i class="f1">1</i><i class="f2">2</i><i class="f3">3</i><i class="f4">4</i><i class="f5">5</i><span>Strong</span><i class="none"></i><span>Not rated</span></div>
+<div id="branch" hidden><button id="grow">Branch out</button><label><span>Close</span><input type="range" id="reach" min="0" max="1" step="0.05" aria-label="How far to branch, from close to wide"><span>Wide</span></label></div>
+<div id="zoom" role="group" aria-label="Zoom" hidden><button value="out" aria-label="Pull the map together">&minus;</button><button value="in" aria-label="Spread the map">+</button></div>
+</div>
 </section>
 <details id="you" open hidden><summary id="yousum">What we learned about you</summary><h2>What we learned about you</h2><div id="notes"></div></details>
 <section id="chat" aria-label="Chat">
 <div id="bar"><b>Chat</b><button data-add>Add a CV</button><button data-new>New chat</button></div>
 <div id="log" aria-live="polite"></div>
+<div id="scope"></div>
 <form id="f"><button type="button" id="more-btn" aria-label="Add a CV or start a new chat">+</button><textarea id="say" rows="1" aria-label="Your message" placeholder="Say anything"></textarea><button id="send">Send</button></form>
 </section>
 </div>
@@ -36,6 +41,8 @@
 <div class="row"><button id="add-send">Add it</button><button id="add-close">Not now</button></div>
 <div class="row" id="add-new"><button data-new>Start a new chat instead</button></div>
 </dialog>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="3"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -9"/></filter></svg>
+<script src="layout.js"></script>
 <script src="liquid.js"></script>
 <script src="app.js"></script>
 </body>

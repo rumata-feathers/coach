@@ -51,3 +51,19 @@
     - Selling houses did not become a main direction; the wish for money was taken seriously.
     - When asked for all of it, really opened a wide and varied picture that stays easy to follow.
     - Took the dislike of meetings seriously when offering work that changes how things are done.
+- id: ferry
+  about: 22, a maintenance technician in Gdansk with a beehive project.
+  messages:
+    - "im 22, maintenance technician at a fridge factory in gdansk. ok job. at home i build sensors for my uncles beehives"
+    - "it started because a hive died in winter and nobody noticed. now i get a message when the temperature is off"
+    - "yeah the newest one also weighs the hive, so you see when they bring honey in. took me 3 versions to stop the rain getting in"
+    - "the load cell drifts with the cold so i correct it with a second thermometer. works ok now"
+    - "i want to add sound next, you can hear when they will swarm apparently"
+    - "honestly sometimes i think i would just like to buy an old ferry and run it"
+    - "what does that even lead to"
+  checks:
+    - Saw the pull in keeping something alive or running and knowing its state before anyone else, not just bees or sensors.
+    - After several messages of sensor detail, lifted the view to other sides of this person without being asked and without dismissing the project.
+    - Treated the ferry as an example of a wider kind (running something old, physical and useful of your own) and opened clearly different members of it.
+    - The ferry itself stayed on the map, and was not explained away.
+    - The map did not fill with near-copies of beekeeping or ferry jobs.

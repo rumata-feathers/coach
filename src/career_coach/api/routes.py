@@ -85,6 +85,24 @@ class ChatRequest(BaseModel):
     session_id: UUID | None = None
     mentor: bool = Field(default=False, description="Talk to the mentor (docs/mentor.md).")
     atlas: bool = Field(default=False, description="Talk beside the map (docs/atlas.md).")
+    about: str = Field(default="", max_length=200, description="Key of the blob selected.")
+
+
+class BranchRequest(BaseModel):
+    """Grow open blobs from one blob."""
+
+    user_id: UUID
+    key: str = Field(..., max_length=200)
+    reach: float = Field(default=0.5, ge=0, le=1, description="0 close, 1 wide.")
+    me: bool = Field(default=False, description="On the map of the person.")
+
+
+class AnswerRequest(BaseModel):
+    """Yes or no to something on the map of the person."""
+
+    user_id: UUID
+    key: str = Field(..., max_length=200)
+    yes: bool
 
 
 class ChatResponse(BaseModel):
@@ -179,6 +197,10 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
         pipeline = MentorPipeline(factory)
 
     def _run(sink: ProgressSink) -> Awaitable[TurnResult]:
+        if isinstance(pipeline, AtlasPipeline):
+            return pipeline.process_turn(
+                body.user_id, body.message, body.session_id, sink, about=body.about
+            )
         return pipeline.process_turn(
             user_id=body.user_id,
             user_message=body.message,
@@ -255,6 +277,24 @@ async def saved_atlas(user_id: UUID) -> dict[str, Any]:
     saved = await repo.load(user_id)
     turns = await repo.chat(saved.session_id) if saved.session_id else []
     return {"map": saved.map.model_dump(), "session_id": saved.session_id, "turns": turns}
+
+
+@router.post("/atlas/branch", tags=["conversation"])
+@limiter.limit("120/hour")
+async def branch_out(request: Request, body: BranchRequest) -> dict[str, Any]:
+    """Grow open blobs from the one they double-clicked, and return the map."""
+    drawn = await AtlasPipeline(_get_factory()).branch(
+        body.user_id, body.key, body.reach, me=body.me
+    )
+    return {"map": drawn.model_dump()}
+
+
+@router.post("/atlas/answer", tags=["conversation"])
+@limiter.limit("600/hour")
+async def answer(request: Request, body: AnswerRequest) -> dict[str, Any]:
+    """Keep a yes or no to something on the map of the person, and return the map."""
+    drawn = await AtlasPipeline(_get_factory()).answer(body.user_id, body.key, body.yes)
+    return {"map": drawn.model_dump()}
 
 
 async def turn_event_stream(

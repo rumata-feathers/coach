@@ -52,3 +52,5 @@ async def test_branches_found_late_survive_the_next_message(migrated_db: str) ->
     assert saved.added == ["CV note"]
     assert saved.session_id == session.session_id
     assert [t["student"] for t in await repo.chat(session.session_id)] == ["one", "two"]
+    await repo.change(uid, lambda m: m.answered("r:none", True))
+    assert (await repo.load(uid)).whisper == "Later note."

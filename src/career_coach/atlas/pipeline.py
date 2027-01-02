@@ -13,10 +13,12 @@ from uuid import UUID
 from career_coach.agents.critic import Critic
 from career_coach.agents.explorer import cite
 from career_coach.agents.supervisor import Supervisor
-from career_coach.atlas.models import CareerMap, Exchange, Step, TurnView
+from career_coach.atlas.agents import Asker, Brancher
+from career_coach.atlas.models import CareerMap, Exchange, Step, Task, TurnView, slug
 from career_coach.atlas.repo import FLOW, AtlasRepo
 from career_coach.atlas.systems import SYSTEMS, Calls, System
 from career_coach.config import get_settings
+from career_coach.graph import JobGraph, Offered
 from career_coach.llm.factory import LLMFactory
 from career_coach.models.agent_io import (
     CoachOutput,
@@ -28,7 +30,7 @@ from career_coach.models.agent_io import (
 from career_coach.models.intent import IntentPacket
 from career_coach.models.mentor import AddedNotes
 from career_coach.pipeline.mentor import MentorPipeline
-from career_coach.pipeline.progress import emit
+from career_coach.pipeline.progress import ProgressSink, emit, reset_sink, set_sink
 from career_coach.pipeline.turn import TurnResult
 from career_coach.production.facts import unsupported, without
 from career_coach.web.client import WebSearchClient
@@ -46,10 +48,65 @@ class AtlasPipeline(MentorPipeline):
     def __init__(self, factory: LLMFactory, *, web: WebSearchClient | None = None) -> None:
         """Build the system and the checks around it."""
         super().__init__(factory, web=web)
+        self._factory = factory
         self._system: System = SYSTEMS[WINNER](factory, look_up=self._search)
         self._guard = Supervisor(factory)
         self._fact_critic = Critic(factory)
         self._repo = AtlasRepo()
+        self._graph = JobGraph(factory)
+        self._finds: list[Offered] = []
+
+    async def process_turn(
+        self,
+        user_id: UUID,
+        user_message: str,
+        session_id: UUID | None = None,
+        on_progress: ProgressSink | None = None,
+        *,
+        about: str = "",
+    ) -> TurnResult:
+        """Answer one message. ``about`` is the page key of the blob they have selected."""
+        token = set_sink(on_progress)
+        try:
+            return await self._process(user_id, user_message, session_id, about=about)
+        finally:
+            reset_sink(token)
+
+    async def branch(self, user_id: UUID, key: str, reach: float, *, me: bool) -> CareerMap:
+        """Grow open blobs from the one they opened: work, or with ``me`` things about them.
+
+        One quick call, without the advocate: these are for looking around, and are judged
+        once the conversation gives reason to.
+        """
+        saved = await self._repo.load(user_id)
+        name = saved.map.called(key)
+        if not name or not saved.session_id:
+            return saved.map
+        view = TurnView(
+            message=name,
+            map=saved.map,
+            history=await self._history(saved.session_id),
+            added=saved.added,
+            about=name,
+        )
+        if not me:
+            view.known = await self._graph.related([name], reach=reach)
+        task = Task(view=view, reach=reach, tapped=True)
+        if me:
+            offers = (await Asker(self._factory, []).run(task)).offers
+            return await self._repo.change(user_id, lambda m: m.offering(offers, key))
+        branches = (await Brancher(self._factory, []).run(task)).branches
+        return await self._repo.change(user_id, lambda m: m.grown_from(key, branches))
+
+    async def answer(self, user_id: UUID, key: str, yes: bool) -> CareerMap:
+        """They tapped whether something on the map of them is true."""
+        return await self._repo.change(user_id, lambda m: m.answered(key, yes))
+
+    async def _history(self, session_id: UUID) -> list[Exchange]:
+        recent = await self._episodic.get_recent(session_id, limit=_HISTORY)
+        return [
+            Exchange(student=t.user_message or "", mentor=t.assistant_message or "") for t in recent
+        ]
 
     async def _search(self, queries: list[str]) -> list[Finding]:
         emit("researcher", {"queries": queries})
@@ -63,6 +120,7 @@ class AtlasPipeline(MentorPipeline):
         *,
         added: AddedNotes | None = None,
         safety_text: str = "",
+        about: str = "",
     ) -> TurnResult:
         emit("understander")
         session, saved = await asyncio.gather(
@@ -70,16 +128,13 @@ class AtlasPipeline(MentorPipeline):
         )
         new = added.notes if added else []
         notes = [*(n for n in saved.added if n not in new), *new]
-        recent = await self._episodic.get_recent(session.session_id, limit=_HISTORY)
         view = TurnView(
             message=message,
-            history=[
-                Exchange(student=t.user_message or "", mentor=t.assistant_message or "")
-                for t in recent
-            ],
+            history=await self._history(session.session_id),
             map=saved.map,
             added=notes,
             whisper=saved.whisper,
+            about=saved.map.called(about),
         )
         calls: Calls = []
         emit("coach")
@@ -111,6 +166,7 @@ class AtlasPipeline(MentorPipeline):
             assistant_message=text,
             intent_packet={
                 "added": notes,
+                "about": view.about,
                 "notes": step.notes,
                 "citations": citations,
             },
@@ -154,14 +210,24 @@ class AtlasPipeline(MentorPipeline):
     ) -> CareerMap:
         """Grow the map after the reply. The reply is out, so a failure only costs branches."""
         try:
-            seen = view.model_copy(update={"map": drawn})
-            more = await self._system.grow(seen, before, step.explore, [])
+            names = [view.about, *(r.name for r in drawn.reasons.values() if r.pulls)]
+            known = await self._graph.related([n for n in names if n], reach=0.5)
+            seen = view.model_copy(update={"map": drawn, "known": known})
+            more = await self._system.grow(seen, before, step, [])
             if not more.edits and not more.whisper:
                 return drawn
-            return await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)
+            settled = await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)
+            self._finds = _shareable(settled, before)
+            return settled
         except Exception:
             logger.exception("The map did not grow.")
             return drawn
+
+    async def drain_background(self) -> None:
+        """Offer what this turn found to the shared graph, once the map has been sent."""
+        finds, self._finds = self._finds, []
+        if finds:
+            await self._graph.offer(finds)
 
     def _sourced(self, view: TurnView, step: Step) -> tuple[str, list[dict[str, object]]]:
         """Cut figures no page backs, and number the pages that are left."""
@@ -170,9 +236,8 @@ class AtlasPipeline(MentorPipeline):
         text = step.reply
         if loose:
             logger.info("Cut %d unsupported sentence(s).", len(loose))
-            n = 1 if step.findings else None
-            unknown = self._mentor.render_prompt("mentor_unknown.j2", n=n).strip()
-            text = without(text, loose, instead=unknown)
+            unknown = self._mentor.render_prompt("atlas_unknown.j2").strip()
+            text = f"{without(text, loose)}\n\n{unknown}".strip()
         text, used = cite(text, [f.citations[0] for f in step.findings])
         return text, [c.model_dump(mode="json") for c in used]
 
@@ -197,3 +262,18 @@ class AtlasPipeline(MentorPipeline):
             ),
             user_id=user_id,
         )
+
+
+def _shareable(drawn: CareerMap, before: CareerMap) -> list[Offered]:
+    """New branches that are worth a look for others: names only, nothing about the person."""
+    pulls = {slug(r.name) for r in drawn.reasons.values() if r.pulls and r.standing != "wrong"}
+    return [
+        Offered(
+            name=b.name,
+            kind=b.kind,
+            parent=b.parent,
+            tags=[n for n in b.because if slug(n) in pulls],
+        )
+        for key, b in drawn.branches.items()
+        if key not in before.branches and not b.refused_with
+    ]

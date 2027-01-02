@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
 
-from career_coach.atlas.models import CareerMap
+from career_coach.atlas.models import Branch, CareerMap
 from career_coach.atlas.pipeline import AtlasPipeline
 from career_coach.atlas.repo import SavedAtlas
 from career_coach.llm.factory import LLMFactory
@@ -19,7 +20,7 @@ from career_coach.pipeline.progress import ProgressEvent
 USER = uuid4()
 _SAID = "i fix old radios"
 _REASON = {"name": "Dead things live", "reading": "r", "standing": "said", "quotes": [_SAID]}
-_BRANCH = {"name": "Restorer", "kind": "job", "fit": "possible", "why": "w"}
+_BRANCH = {"name": "Restorer", "kind": "job", "fit": 3, "why": "w"}
 _PASS = json.dumps({"action": "pass"})
 
 
@@ -39,8 +40,16 @@ def pipeline(llm: tuple[LLMFactory, MockLLMClient]) -> AtlasPipeline:
         drawn = drawn.apply_all(edits, said)
         return drawn
 
+    async def change(_user: object, how: Callable[[CareerMap], CareerMap]) -> CareerMap:
+        nonlocal drawn
+        drawn = how(drawn if drawn != CareerMap() else repo.load.return_value.map)
+        return drawn
+
     repo.grow.side_effect = grow
+    repo.change.side_effect = change
     p._repo = repo
+    p._graph = AsyncMock()
+    p._graph.related.return_value = []
     return p
 
 
@@ -51,7 +60,7 @@ async def test_the_reply_goes_out_before_the_map_grows(
         json.dumps({"edits": {"reasons": [_REASON]}, "explore": "repair", "reply": "Nice."}),
         _PASS,
         json.dumps({"edits": {"branches": [_BRANCH]}}),
-        json.dumps({"objections": [], "whisper": "Ask about the cable."}),
+        json.dumps({"verdicts": [], "whisper": "Ask about the cable."}),
     )
     seen: list[ProgressEvent] = []
     result = await pipeline.process_turn(USER, _SAID, on_progress=seen.append)
@@ -61,6 +70,9 @@ async def test_the_reply_goes_out_before_the_map_grows(
     assert list(result.portrait["branches"]) == ["restorer"]
     grown = pipeline._repo.grow.await_args_list[-1]  # type: ignore[attr-defined]
     assert grown.kwargs["whisper"] == "Ask about the cable."
+    await pipeline.drain_background()
+    offered = pipeline._graph.offer.await_args.args[0]  # type: ignore[attr-defined]
+    assert [(o.name, o.tags) for o in offered] == [("Restorer", [])]
 
 
 async def test_a_crisis_gets_the_safety_message_and_no_branches(
@@ -82,3 +94,19 @@ async def test_a_map_that_cannot_grow_does_not_lose_the_reply(
     llm[1].queue(json.dumps({"explore": "x", "reply": "Nice."}), _PASS)
     pipeline._system.grow = AsyncMock(side_effect=RuntimeError("down"))  # type: ignore[method-assign]
     assert (await pipeline.process_turn(USER, _SAID)).response == "Nice."
+
+
+async def test_a_double_click_grows_open_branches_in_one_call(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    start = CareerMap(branches={"repair": Branch(name="Repair", kind="area")})
+    pipeline._repo.load.return_value = SavedAtlas(map=start, session_id=uuid4())  # type: ignore[attr-defined]
+    llm[1].queue(json.dumps({"branches": [{"name": "Clock repair", "kind": "job"}]}))
+    grown = await pipeline.branch(USER, "b:repair", 0.9, me=False)
+    assert grown.branches["clock-repair"].parent == "Repair"
+    assert "Go wide" in str(llm[1].calls[0])
+    llm[1].queue(json.dumps({"offers": [{"name": "Your own hours", "reading": "You r."}]}))
+    asked = await pipeline.branch(USER, "h:push", 0.1, me=True)
+    assert asked.offers["your-own-hours"].side == "push"
+    assert await pipeline.branch(USER, "b:gone", 0.5, me=False) == start
+    assert len(llm[1].calls) == 2

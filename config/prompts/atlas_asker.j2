@@ -1,0 +1,27 @@
+{# They opened a blob on the map of themselves: statements they can say yes or no to. #}
+{% include "_atlas_person.j2" %}
+
+This is the map of the person. They opened "{{ t.view.about }}" and can tell you more by tapping
+instead of typing. Send statements about them that could be true, each of which they can answer with
+"that's me" or "not me".
+
+{% include "_atlas_reach.j2" %}
+
+- Each answer has to change what work you would show them. If yes and no lead to the same
+  map, leave it out. The one that would change most comes first.
+- Go below the surface of what they said: what exactly in it do they enjoy, when does it stop being
+  fun, what would they give up for it? Include some you would bet against, so a yes means something.
+- They can recognise it from their own life: a concrete moment or habit, not a quality. "You redo it until
+  it is right, even when nobody checks" and not "You are a perfectionist".
+- Every statement is plainly different from the others and from everything on the map.
+- side is "pull" for what they enjoy or look for, "push" for what drains them or puts them off, and
+  "fact" for their circumstances, such as where they could live, what money they need or how long they
+  can study. If they opened "What pulls you", send pulls; "What puts you off", pushes;
+  "Your situation", facts.
+- Never guess about health, faith, politics, sexuality, family trouble or anything else they
+  would not expect a mentor to raise.
+- name is two to four plain words for a small circle. reading is the statement itself, one
+  sentence to them as you. No em dashes.
+
+Answer with JSON only:
+{"offers": [{"name": "...", "reading": "...", "side": "pull|push|fact"}]}

@@ -8,6 +8,14 @@ most good answers are not on it.
 {% endfor %}
 
 {% endif %}
+{% if t.view.known %}
+Work that other people's maps connect to these names. Use what really suits this person, in your own
+words, and leave the rest:
+{% for r in t.view.known %}
+- {{ r.name }} ({{ r.kind }}, from {{ r.start }}{% if r.through %} through {{ r.through }}{% endif %})
+{% endfor %}
+
+{% endif %}
 {% if t.view.added %}
 Notes from a CV they added (what they did, not what they like):
 {% for note in t.view.added %}
@@ -19,14 +27,20 @@ THE MAP
 Situation: {{ m.facts | join(" / ") or "nothing yet" }}
 Reasons:
 {% for r in m.reasons.values() %}
-- {{ r.name }} ({{ r.standing }}, {{ "pulls them" if r.pulls else "puts them off" }}): {{ r.reading }}{% if r.weight %} Weight: {{ r.weight }}{% endif %}{% if r.quotes %} They said: "{{ r.quotes | join('"; "') }}"{% endif %}
+- {{ r.name }} ({{ r.standing }}, {{ "pulls them" if r.pulls else "puts them off" }}): {{ r.reading }}{% if r.weight %} Weight: {{ r.weight }}{% endif %}{% if r.picked %} They confirmed it with a tap.{% endif %}{% if r.quotes %} They said: "{{ r.quotes | join('"; "') }}"{% endif %}
 
 {% else %}
 none yet
 {% endfor %}
+{% for o in m.offers.values() if o.refused %}
+{% if loop.first %}
+We asked whether these are true, and they said no:
+{% endif %}
+- {{ o.reading or o.name }}
+{% endfor %}
 Branches:
 {% for b in m.branches.values() %}
-- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ b.fit }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
+- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
 
 {% else %}
 none yet
@@ -40,7 +54,15 @@ Mentor, before they wrote anything: {% include "atlas_opening.j2" %}
 Person: {{ e.student }}
 Mentor: {{ e.mentor }}
 {% endfor %}
+{% if t.tapped %}
+They have just opened "{{ t.view.about }}" on the map, without writing anything.
+{% else %}
+{% if t.view.about %}
+They have "{{ t.view.about }}" selected on the map, so "this", "here" and "it" mean that, and
+what they write is about it unless it plainly is not.
+{% endif %}
 Person, just now: {{ t.view.message }}
+{% endif %}
 {% if t.findings is not none %}
 
 WHAT THE WEB SEARCH FOUND
@@ -55,6 +77,20 @@ Nothing useful.
 NOTES FROM YOUR COLLEAGUES
 {{ t.notes }}
 {% endif %}
+{% if t.overview %}
+{% if t.overview.clues %}
+
+WHAT THEY NAMED, AND WHAT IT IS AN EXAMPLE OF
+{% for c in t.overview.clues %}
+- "{{ c.said }}" stands for: {{ c.kind }}. Others of that kind: {{ c.others | join(", ") }}
+{% endfor %}
+{% endif %}
+{% if t.overview.elsewhere %}
+
+SEEN FROM ABOVE
+{% if t.overview.corner %}The talk has stayed in: {{ t.overview.corner }}. {% endif %}Not looked at yet: {{ t.overview.elsewhere }}
+{% endif %}
+{% endif %}
 {% if t.view.whisper %}
 
 A NOTE THE DEVIL'S ADVOCATE LEFT AFTER YOUR LAST REPLY
@@ -64,7 +100,7 @@ A NOTE THE DEVIL'S ADVOCATE LEFT AFTER YOUR LAST REPLY
 
 PROPOSED FOR THE MAP
 {% for b in t.proposals %}
-- {{ b.name }} ({{ b.kind }}, they say {{ b.fit }}; for: {{ b.because | join(", ") }}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}
+- {{ b.name }} ({{ b.kind }}, they say {{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}; for: {{ b.because | join(", ") }}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}
 
 {% endfor %}
 {% endif %}

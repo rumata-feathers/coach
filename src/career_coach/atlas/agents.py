@@ -11,9 +11,13 @@ from career_coach.atlas.models import (
     AgentCall,
     Charted,
     Heard,
+    Judged,
+    Offered,
+    Overview,
     Proposed,
     Review,
     Sifted,
+    Sprouted,
     Task,
     Written,
 )
@@ -143,6 +147,32 @@ class Cartographer(AtlasAgent):
 class Skeptic(AtlasAgent):
     """Backstage: the devil's advocate against the branches, the reading and the reply."""
 
-    async def run(self, task: Task) -> Review:
-        """Object to what does not hold, and leave the mentor a note."""
-        return await self._ask(task, Review)
+    async def run(self, task: Task) -> Judged:
+        """Judge each proposal, name what is missing, and leave the mentor a note."""
+        return await self._ask(task, Judged)
+
+
+class Lookout(AtlasAgent):
+    """Beside the mentor: what their example stands for, and whether to look up from it."""
+
+    async def run(self, task: Task) -> Overview:
+        """See the conversation from above."""
+        return await self._ask(task, Overview)
+
+
+class Brancher(AtlasAgent):
+    """Grows open branches from one blob, when they double-click it."""
+
+    uses_kb = True
+
+    async def run(self, task: Task) -> Sprouted:
+        """What lies next to the blob, as near or as far as they asked."""
+        return await self._ask(task, Sprouted)
+
+
+class Asker(AtlasAgent):
+    """Offers things that could be true of them, so they can tell more without typing."""
+
+    async def run(self, task: Task) -> Offered:
+        """What we would like to know next, as statements they can say yes or no to."""
+        return await self._ask(task, Offered)
