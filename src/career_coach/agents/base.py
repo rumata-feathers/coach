@@ -185,6 +185,7 @@ class Agent:
         turn_id: UUID | None = None,
         user_id: UUID | None = None,
         log_input: dict[str, Any] | None = None,
+        partial: bool = False,
     ) -> StructuredResult[ModelT]:
         """Render a system + user prompt pair, call the model, parse JSON.
 
@@ -192,6 +193,9 @@ class Agent:
         providers that cache prefixes can reuse it), per-turn context second,
         JSON parsed into ``output_model``, one retry with a schema reminder on
         failure, then ``fallback()``. Every call is logged to ``agent_calls``.
+
+        ``partial`` is for answers that are lists, where most of a list is worth having:
+        an answer that hit the token limit keeps every finished item and is not retried.
         """
         messages = [
             Message(role="system", content=self.render_prompt(system_template, **context)),
@@ -204,11 +208,14 @@ class Agent:
         fallback_reason: str | None = None
         error: str | None = None
 
+        def read(text: str) -> ModelT:
+            return parse_json_model((partial and finished_part(text)) or text, output_model)
+
         response = await self.complete(messages, response_format="json")
         tokens_in += response.tokens_in or 0
         tokens_out += response.tokens_out or 0
         try:
-            value = parse_json_model(response.text, output_model)
+            value = read(response.text)
         except (json.JSONDecodeError, ValidationError, ValueError) as first:
             logger.warning("%s: parse failed (%s); retrying once.", self.name, first)
             retry_count = 1
@@ -227,7 +234,7 @@ class Agent:
             tokens_in += response.tokens_in or 0
             tokens_out += response.tokens_out or 0
             try:
-                value = parse_json_model(response.text, output_model)
+                value = read(response.text)
             except (json.JSONDecodeError, ValidationError, ValueError) as second:
                 logger.warning("%s: parse failed after retry (%s); fallback.", self.name, second)
                 error = str(second)[:2000]
@@ -325,6 +332,34 @@ def parse_json_model(raw: str, model: type[ModelT]) -> ModelT:
             raise
         data = json.loads(text[start : end + 1])
     return model.model_validate(data)
+
+
+def finished_part(raw: str) -> str | None:
+    """The part of a JSON answer that was finished before it was cut off.
+
+    Keeps everything up to the last complete object in a list and closes what is open.
+    None when the answer was not cut off, or holds no complete object.
+    """
+    text = raw[max(raw.find("{"), 0) :]
+    closers: list[str] = []
+    best: tuple[int, str] | None = None
+    quoted = escaped = False
+    for i, c in enumerate(text):
+        if quoted:
+            quoted = escaped or c != '"'
+            escaped = c == "\\" and not escaped
+        elif c == '"':
+            quoted = True
+        elif c in "{[":
+            closers.append("}" if c == "{" else "]")
+        elif c in "}]":
+            if not closers or closers.pop() != c:
+                return None
+            if not closers:
+                return None
+            if c == "}" and closers[-1] == "]":
+                best = (i + 1, "".join(reversed(closers)))
+    return text[: best[0]] + best[1] if best else None
 
 
 def _jsonify(data: dict[str, Any]) -> dict[str, Any]:

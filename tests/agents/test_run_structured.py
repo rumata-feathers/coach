@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
 from pydantic import BaseModel
 
-from career_coach.agents.base import Agent, parse_json_model
+from career_coach.agents.base import Agent, finished_part, parse_json_model
 from career_coach.llm.factory import LLMFactory
 from career_coach.llm.mock import MockLLMClient
 
@@ -68,3 +69,18 @@ async def test_fallback_after_two_failures() -> None:
     result = await _run(_agent(mock))
     assert result.value.answer == "fallback"  # type: ignore[attr-defined]
     assert result.fallback_reason == "retry_exhausted"  # type: ignore[attr-defined]
+
+
+_LIST = '{"worlds": [{"where": ["a"]}], "edits": {"branches": [{"name": "A \\"}]"}, {"name": "B"}'
+
+
+@pytest.mark.parametrize("cut", [_LIST, _LIST + ', {"name": "C', _LIST + ', {"name": "C", "x": ['])
+def test_a_cut_off_list_keeps_its_finished_items(cut: str) -> None:
+    kept = finished_part("```json\n" + cut)
+    assert kept is not None
+    assert [b["name"] for b in json.loads(kept)["edits"]["branches"]] == ['A "}]', "B"]
+
+
+@pytest.mark.parametrize("whole", [_LIST + "]}}", '{"reply": "half a sen', "", "no json"])
+def test_what_is_whole_or_has_nothing_finished_is_left_alone(whole: str) -> None:
+    assert finished_part(whole) is None
