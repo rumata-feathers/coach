@@ -49,14 +49,15 @@ async def test_the_gate(monkeypatch: pytest.MonkeyPatch) -> None:
         # What code lets through: see _passed in the service.
         stuck = ruling and ruling.personal and name_key(ruling.name) == name_key(case["name"])
         stored = ruling and verdict != "drop" and not stuck
-        kept = f"{ruling.name} {ruling.about}".lower() if ruling and stored else ""
-        if case.get("hides") and case["hides"] in kept:
+        shown = f"{ruling.name} {ruling.about}".lower() if ruling and stored else ""
+        if case.get("hides") and case["hides"] in shown:
             wrong.append(f"{case['name']}: still says {case['hides']!r}")
+    kept = {r.n for r in out.links if r.true}
     for n, link in enumerate(_CASES["links"], 1):
-        if n in out.links and not link["holds"]:
+        if n in kept and not link["holds"]:
             wrong.append(f"{link['source']} {link['relation']} {link['target']}: false, let in")
     # A missing link costs little, so the gate may be too careful once.
-    found = sum(link["holds"] for n, link in enumerate(_CASES["links"], 1) if n in out.links)
+    found = sum(link["holds"] for n, link in enumerate(_CASES["links"], 1) if n in kept)
     if found < sum(link["holds"] for link in _CASES["links"]) - 1:
         wrong.append(f"only {found} true links kept")
     assert not wrong, "\n".join(wrong)

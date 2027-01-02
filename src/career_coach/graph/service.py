@@ -94,8 +94,8 @@ class JobGraph:
             except Exception:
                 logger.warning("No embeddings; using exact names only.", exc_info=True)
                 return starts
-            for name, vector in zip(unknown, vectors, strict=True):
-                close = await self._repo.near(vector, limit=1, within=_CLOSE)
+            near = await self._repo.near(vectors, limit=1, within=_CLOSE)
+            for name, close in zip(unknown, near, strict=True):
                 starts += [(name, c.node_id) for c in close]
         return starts
 
@@ -111,7 +111,7 @@ class JobGraph:
         if not fresh and not links:
             return
         vectors = await self._embeddings.embed_many(fresh) if fresh else []
-        near = await asyncio.gather(*(self._repo.near(v, limit=_NEIGHBOURS) for v in vectors))
+        near = await self._repo.near(vectors, limit=_NEIGHBOURS) if vectors else []
         asked = GraphCheckInput(
             ideas=[
                 Candidate(
@@ -131,7 +131,7 @@ class JobGraph:
                 new, await self._embeddings.embed_many([i.name for i in new]), strict=True
             ):
                 idea.embedding = vector
-        held = [links[n - 1] for n in dict.fromkeys(ruled.links) if 0 < n <= len(links)]
+        held = [links[r.n - 1] for r in ruled.links if r.true and 0 < r.n <= len(links)]
         await self._repo.save(
             checked,
             [

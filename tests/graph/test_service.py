@@ -22,7 +22,7 @@ def graph(llm: tuple[LLMFactory, MockLLMClient]) -> JobGraph:
     embeddings.embed_many.side_effect = lambda names: [[0.0] for _ in names]
     repo.empty.return_value = False
     repo.known.return_value = {}
-    repo.near.return_value = []
+    repo.near.side_effect = lambda vectors, **_: [[] for _ in vectors]
     repo.missing.side_effect = lambda links: links
     return JobGraph(llm[0], embeddings=embeddings, repo=repo)
 
@@ -46,7 +46,9 @@ async def test_only_what_passes_is_stored(
 ) -> None:
     """Idea 3 is left out of the answer, so its link goes too, although it was approved."""
     answer = {"ideas": [_ruling(1, "new", "Tax liens"), _ruling(2, "new", "Property investing")]}
-    ideas, links = await _offer(graph, llm[1], [_LIENS], answer | {"links": [1, 2, 9]})
+    ideas, links = await _offer(
+        graph, llm[1], [_LIENS], answer | {"links": [{"n": n, "true": True} for n in (1, 2, 9)]}
+    )
     assert ideas == {"Tax liens": "", "Property investing": ""}
     assert links == [("Property investing", "Tax liens")]
 
@@ -77,9 +79,8 @@ async def test_one_idea_in_other_words_joins_the_stored_one(
     llm: tuple[LLMFactory, MockLLMClient],
     graph: JobGraph,
 ) -> None:
-    graph._repo.near.return_value = [  # type: ignore[attr-defined]
-        KnownName(node_id=uuid4(), name="Tax lien investing", kind="own")
-    ]
+    close = [KnownName(node_id=uuid4(), name="Tax lien investing", kind="own")]
+    graph._repo.near.side_effect = lambda vectors, **_: [close for _ in vectors]  # type: ignore[attr-defined]
     answer = {
         "ideas": [
             _ruling(1, "same", "Tax liens", "tax lien investing"),
@@ -93,9 +94,8 @@ async def test_one_idea_in_other_words_joins_the_stored_one(
 async def test_a_field_never_merges_into_a_job(
     llm: tuple[LLMFactory, MockLLMClient], graph: JobGraph
 ) -> None:
-    graph._repo.near.return_value = [  # type: ignore[attr-defined]
-        KnownName(node_id=uuid4(), name="Property investor", kind="job")
-    ]
+    close = [KnownName(node_id=uuid4(), name="Property investor", kind="job")]
+    graph._repo.near.side_effect = lambda vectors, **_: [close for _ in vectors]  # type: ignore[attr-defined]
     finds = [Offered(name="Property investing", kind="area"), Offered(name="Lettings", kind="own")]
     answer = {
         "ideas": [
