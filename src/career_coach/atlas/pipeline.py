@@ -14,10 +14,11 @@ from career_coach.agents.critic import Critic
 from career_coach.agents.explorer import cite
 from career_coach.agents.supervisor import Supervisor
 from career_coach.atlas.agents import Asker, Brancher
-from career_coach.atlas.models import CareerMap, Exchange, Step, Task, TurnView
+from career_coach.atlas.models import CareerMap, Exchange, Step, Task, TurnView, slug
 from career_coach.atlas.repo import FLOW, AtlasRepo
 from career_coach.atlas.systems import SYSTEMS, Calls, System
 from career_coach.config import get_settings
+from career_coach.graph import JobGraph, Offered
 from career_coach.llm.factory import LLMFactory
 from career_coach.models.agent_io import (
     CoachOutput,
@@ -52,6 +53,8 @@ class AtlasPipeline(MentorPipeline):
         self._guard = Supervisor(factory)
         self._fact_critic = Critic(factory)
         self._repo = AtlasRepo()
+        self._graph = JobGraph(factory)
+        self._finds: list[Offered] = []
 
     async def process_turn(
         self,
@@ -86,6 +89,8 @@ class AtlasPipeline(MentorPipeline):
             added=saved.added,
             about=name,
         )
+        if not me:
+            view.known = await self._graph.related([name], reach=reach)
         task = Task(view=view, reach=reach, tapped=True)
         if me:
             offers = (await Asker(self._factory, []).run(task)).offers
@@ -205,14 +210,24 @@ class AtlasPipeline(MentorPipeline):
     ) -> CareerMap:
         """Grow the map after the reply. The reply is out, so a failure only costs branches."""
         try:
-            seen = view.model_copy(update={"map": drawn})
+            names = [view.about, *(r.name for r in drawn.reasons.values() if r.pulls)]
+            known = await self._graph.related([n for n in names if n], reach=0.5)
+            seen = view.model_copy(update={"map": drawn, "known": known})
             more = await self._system.grow(seen, before, step, [])
             if not more.edits and not more.whisper:
                 return drawn
-            return await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)
+            settled = await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)
+            self._finds = _shareable(settled, before)
+            return settled
         except Exception:
             logger.exception("The map did not grow.")
             return drawn
+
+    async def drain_background(self) -> None:
+        """Offer what this turn found to the shared graph, once the map has been sent."""
+        finds, self._finds = self._finds, []
+        if finds:
+            await self._graph.offer(finds)
 
     def _sourced(self, view: TurnView, step: Step) -> tuple[str, list[dict[str, object]]]:
         """Cut figures no page backs, and number the pages that are left."""
@@ -247,3 +262,18 @@ class AtlasPipeline(MentorPipeline):
             ),
             user_id=user_id,
         )
+
+
+def _shareable(drawn: CareerMap, before: CareerMap) -> list[Offered]:
+    """New branches that are worth a look for others: names only, nothing about the person."""
+    pulls = {slug(r.name) for r in drawn.reasons.values() if r.pulls and r.standing != "wrong"}
+    return [
+        Offered(
+            name=b.name,
+            kind=b.kind,
+            parent=b.parent,
+            tags=[n for n in b.because if slug(n) in pulls],
+        )
+        for key, b in drawn.branches.items()
+        if key not in before.branches and not b.refused_with
+    ]

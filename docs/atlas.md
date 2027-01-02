@@ -23,9 +23,12 @@ a branch down. There is no limit on how many branches there are.
   different lenses without seeing each other's work, and a sifter cuts and places what they bring.
 
 - **backstage** (in use): the mentor answers at once. While the person reads, a mapper
-  looks over the whole map and proposes the next branches, a devil's advocate attacks them
-  and the mentor's reading, and the mapper settles what goes on the map. The advocate's note
-  on the reply reaches the mentor before the next one.
+  looks over the whole map and proposes the next branches, and a devil's advocate judges how
+  well each one holds up. It lowers a fit and adds a catch; it keeps out only repeats and what would
+  wear the person out. Its note on the reply reaches the mentor before the next one. (Until
+  v5 it could strike branches, and it struck everything wider than the person's own words.)
+  The shared job graph (`docs/job_graph.md`) tells the mapper what others' maps connect to the
+  same reasons, and is offered the names of what was found once the map has been sent.
 
   Beside the mentor a **lookout** reads the conversation from above: what the thing they named
   is an example of (one step up, with other members of that kind), and whether the talk has

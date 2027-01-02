@@ -8,6 +8,14 @@ most good answers are not on it.
 {% endfor %}
 
 {% endif %}
+{% if t.view.known %}
+Work that other people's maps connect to these names. Use what really suits this person, in your own
+words, and leave the rest:
+{% for r in t.view.known %}
+- {{ r.name }} ({{ r.kind }}, from {{ r.start }}{% if r.through %} through {{ r.through }}{% endif %})
+{% endfor %}
+
+{% endif %}
 {% if t.view.added %}
 Notes from a CV they added (what they did, not what they like):
 {% for note in t.view.added %}

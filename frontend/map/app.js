@@ -113,6 +113,8 @@ function layout({ look = false } = {}) {
   const you = { key: START, r: unit * (hubs.length || tops.length ? 0.9 : 1.6) };
   const { spots, order } = Layout.arrange({ you, hubs: hubs.map(measure), tops: tops.map(measure), before: ring[view] }, W, H);
   ring[view] = order;
+  // A map that grows must not slide away from the blob they are looking at.
+  const held = blobs.get(selected), was = held && { x: held.tx - cam.tx, y: held.ty - cam.ty };
   showing = zoom >= 1.6;
   const next = new Map(), add = (n, from) => {
     const old = blobs.get(n.key), b = Object.assign(old || {}, n, { home: spots.get(n.key) });
@@ -138,7 +140,9 @@ function layout({ look = false } = {}) {
       Object.assign(b, { x: from?.x ?? b.tx, y: from?.y ?? b.ty, r: calm.matches ? b.tr : 2, vx: 0, vy: 0, vr: 0 });
     }
   }
-  if (look && blobs.has(selected)) centre(blobs.get(selected));
+  const now = blobs.get(selected);
+  if (look && now) centre(now);
+  else if (was && now) Object.assign(cam, { tx: now.tx - was.x, ty: now.ty - was.y });
   settle();
   buttons();
   kick();
@@ -393,6 +397,7 @@ async function branch(key) {
     const added = take(next.map);
     if (!added.length) say('Nothing new grew from there. Move the slider towards Wide and try again.');
     else if (from === 'me' && view === 'me') open(added[0]);
+    else if (selected === key) layout({ look: true });
     status('');
   } catch (err) {
     console.error(err);

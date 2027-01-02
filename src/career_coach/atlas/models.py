@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal, TypeVar
 
 from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 
+from career_coach.graph import Related
 from career_coach.models.agent_io import Finding
 
 BranchKind = Literal["area", "job", "own"]
@@ -39,6 +40,18 @@ Fit = Annotated[int | None, BeforeValidator(_rated)]
 def slug(name: str) -> str:
     """The key a name is stored under, so small differences in spelling still match."""
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+_FILLER = {"a", "and", "for", "in", "my", "of", "own", "small", "the", "your"}
+
+
+def gist(name: str) -> frozenset[str]:
+    """What a name is about, so that two wordings of one thing match.
+
+    The first letters are enough to see that "statistics" and "statistician" belong together.
+    """
+    words = [w for w in slug(name).split("-") if w not in _FILLER]
+    return frozenset(w.rstrip("s")[:6] for w in words) or frozenset({slug(name)})
 
 
 # Buttons on the page that send a ready-made message. Curiosity is not liking, and the
@@ -205,9 +218,11 @@ class CareerMap(BaseModel):
         """
         name = self.called(key)
         new: list[Branch] = []
+        seen = {gist(b.name) for b in self.branches.values()}
         for branch in branches:
-            if slug(branch.name) in self.branches:
+            if gist(branch.name) in seen:
                 continue
+            seen.add(gist(branch.name))
             update: dict[str, Any] = {"merges": [], "liked_with": "", "refused_with": ""}
             if key.startswith("b:"):
                 update["parent"] = name
@@ -315,6 +330,7 @@ class TurnView(BaseModel):
     added: list[str] = Field(default_factory=list, description="Notes from a CV.")
     whisper: str = Field(default="", description="What the advocate told the mentor last time.")
     about: str = Field(default="", description="Name of the blob they selected; empty for all.")
+    known: list[Related] = Field(default_factory=list, description="From the shared graph.")
 
     def said(self) -> str:
         """Everything the person wrote, for checking quotes."""
@@ -462,28 +478,37 @@ class Judged(BaseModel):
     def settle(self, proposed: MapEdits, known: CareerMap) -> MapEdits:
         """The proposals as they go on the map.
 
-        The advocate lowers a fit and adds a catch. It cannot keep a branch off the map,
-        unless the same thing is there already: what suits them less sits further out.
+        The advocate lowers a fit and adds a catch: what suits them less sits further out. It
+        keeps a new branch off the map only when the same thing is there already, or when it
+        would wear them out.
         """
         about = {slug(v.name): v for v in self.verdicts}
         names = {slug(b.name) for b in proposed.branches}
+        seen = {gist(b.name) for b in known.branches.values()}
         kept: list[Branch] = []
         dropped: set[str] = set()
         for branch in proposed.branches:
             key = slug(branch.name)
+            if key not in known.branches and gist(branch.name) in seen:
+                dropped.add(key)
+                continue
+            seen.add(gist(branch.name))
             verdict = about.get(key)
             if verdict is None:
                 kept.append(branch)
                 continue
             twin = slug(verdict.same_as)
-            if twin != key and key not in known.branches:
-                if twin in known.branches or (twin in names and twin not in dropped):
-                    dropped.add(key)
-                    continue
+            repeat = twin != key and (
+                twin in known.branches or (twin in names and twin not in dropped)
+            )
+            hopeless = verdict.fit is not None and verdict.fit <= 1
+            if key not in known.branches and (repeat or hopeless):
+                dropped.add(key)
+                continue
             fit = branch.fit if verdict.fit is None else verdict.fit
             doubt = verdict.doubt or branch.doubt
             kept.append(branch.model_copy(update={"fit": fit, "doubt": doubt}))
-        new = [b for b in self.missing if slug(b.name) not in names | set(known.branches)]
+        new = [b for b in self.missing if gist(b.name) not in seen and slug(b.name) not in names]
         return proposed.model_copy(update={"branches": [*kept, *new]})
 
 

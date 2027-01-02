@@ -11,6 +11,7 @@ from career_coach.atlas.models import (
     Branch,
     CareerMap,
     Exchange,
+    Judged,
     MapEdits,
     Offer,
     Reason,
@@ -92,7 +93,7 @@ async def test_advocate_sends_only_the_right_agent_back(
     assert [c.agent for c in result.calls] == agents
     assert result.reply == "second"
     assert {"chef", "control-room"} == set(result.map.branches)
-    assert "Try control rooms." in client.calls[3].messages[1].content
+    assert "Try control rooms." in client.calls[4].messages[1].content
     assert "first" in client.calls[5].messages[1].content
 
 
@@ -179,20 +180,25 @@ def test_two_names_for_one_thing_become_one_without_losing_their_words() -> None
     assert drawn.branches["stage-crew"].parent == "Running live shows"
 
 
-async def test_the_advocate_judges_fit_but_cannot_keep_a_branch_off_the_map(
+async def test_the_advocate_judges_fit_and_keeps_out_only_repeats_and_the_hopeless(
     llm: tuple[LLMFactory, MockLLMClient],
 ) -> None:
     factory, client = llm
     verdicts = [
-        {"name": "Chef", "fit": 1, "doubt": "You said not chef work."},
+        {"name": "Chef", "fit": 2, "doubt": "You said not chef work."},
         {"name": "Kitchen chef", "fit": 1, "same_as": "Chef"},
         {"name": "Ports", "fit": None, "same_as": "Ports"},
+        {"name": "Canteen", "fit": 0},
     ]
     missing = [_branch("Control room", fit=4), _branch("Chef", fit=5)]
     client.queue(
         json.dumps({"edits": {"reasons": [_reason()]}, "explore": "the rush", "reply": "Hm."}),
         json.dumps(
-            {"edits": {"branches": [_branch(n) for n in ("Chef", "Kitchen chef", "Ports")]}}
+            {
+                "edits": {
+                    "branches": [_branch(n) for n in ("Chef", "Kitchen chef", "Ports", "Canteen")]
+                }
+            }
         ),
         json.dumps({"verdicts": verdicts, "missing": missing, "whisper": "They hate Mondays."}),
     )
@@ -200,14 +206,14 @@ async def test_the_advocate_judges_fit_but_cannot_keep_a_branch_off_the_map(
     result = await system.turn(TurnView(message=_SAID))
     assert [c.agent for c in result.calls] == ["host", "cartographer", "skeptic"]
     fits = {key: b.fit for key, b in result.map.branches.items()}
-    assert fits == {"chef": 1, "ports": 5, "control-room": 4}
+    assert fits == {"chef": 2, "ports": 5, "control-room": 4}
     assert result.map.branches["chef"].doubt == "You said not chef work."
     assert result.whisper == "They hate Mondays."
 
     client.queue(json.dumps({"reply": "Sure."}))
     later = TurnView(message="ok", map=result.map, whisper=result.whisper)
     assert len((await system.turn(later)).calls) == 1
-    assert "They hate Mondays." in client.calls[4].messages[1].content
+    assert "They hate Mondays." in client.calls[3].messages[1].content
 
 
 async def test_the_lookout_widens_the_map_when_the_mentor_did_not_ask(
@@ -277,3 +283,12 @@ async def test_the_mentor_sees_what_is_selected(llm: tuple[LLMFactory, MockLLMCl
     client.queue(json.dumps({"reply": "Yes."}))
     await BackstageSystem(factory).turn(TurnView(message="what is this?", about="Live events"))
     assert '"Live events" selected' in str(client.calls[0])
+
+
+def test_two_wordings_of_one_thing_are_one_branch() -> None:
+    known = CareerMap().apply(MapEdits(branches=[Branch(name="Clinical trials statistics")]), "")
+    new = [
+        Branch(name=n) for n in ("Clinical trial statistician", "Trial design", "Your trial design")
+    ]
+    settled = Judged().settle(MapEdits(branches=new), known)
+    assert [b.name for b in settled.branches] == ["Trial design"]

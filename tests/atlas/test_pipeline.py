@@ -48,6 +48,8 @@ def pipeline(llm: tuple[LLMFactory, MockLLMClient]) -> AtlasPipeline:
     repo.grow.side_effect = grow
     repo.change.side_effect = change
     p._repo = repo
+    p._graph = AsyncMock()
+    p._graph.related.return_value = []
     return p
 
 
@@ -68,6 +70,9 @@ async def test_the_reply_goes_out_before_the_map_grows(
     assert list(result.portrait["branches"]) == ["restorer"]
     grown = pipeline._repo.grow.await_args_list[-1]  # type: ignore[attr-defined]
     assert grown.kwargs["whisper"] == "Ask about the cable."
+    await pipeline.drain_background()
+    offered = pipeline._graph.offer.await_args.args[0]  # type: ignore[attr-defined]
+    assert [(o.name, o.tags) for o in offered] == [("Restorer", [])]
 
 
 async def test_a_crisis_gets_the_safety_message_and_no_branches(
