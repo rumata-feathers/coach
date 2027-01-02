@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, get_args
 
-from pydantic import BaseModel, Field, ValidationInfo, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 
 from career_coach.models.agent_io import Citation, Finding
 from career_coach.models.user_model import TurnSummary
@@ -175,6 +175,19 @@ class AddedNotes(BaseModel):
     @classmethod
     def _known_kind(cls, value: object) -> object:
         return value if value in get_args(AddedKind) else "other"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _split(cls, data: Any) -> Any:
+        """The reader sends each note with its label, so that no note is left off the map."""
+        if not isinstance(data, dict) or not isinstance(data.get("notes"), list):
+            return data
+        pairs = [n for n in data["notes"] if isinstance(n, dict)]
+        if not pairs:
+            return data
+        notes = [str(n.get("note") or "") if isinstance(n, dict) else n for n in data["notes"]]
+        labels = [str(n.get("label") or "") for n in pairs]
+        return {**data, "notes": notes, "labels": labels}
 
     @field_validator("notes", "labels", mode="after")
     @classmethod

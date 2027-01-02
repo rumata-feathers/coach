@@ -39,3 +39,20 @@ async def test_an_unknown_name_is_not_found(migrated_db: str) -> None:
         transport=ASGITransport(app=create_app()), base_url="http://test"
     ) as client:
         assert (await client.post("/people/nobody")).status_code == 404
+
+
+async def test_a_tap_is_saved_moves_the_map_and_can_be_taken_back(migrated_db: str) -> None:
+    async with AsyncClient(
+        transport=ASGITransport(app=create_app()), base_url="http://test"
+    ) as client:
+        user = (await client.post("/people/yusuf")).json()["user_id"]
+        before = (await client.get("/atlas", params={"user_id": user})).json()["map"]
+        name = "dry-dock-engineer"
+        tap = {"user_id": user, "key": f"b:{name}"}
+        await client.post("/atlas/like", json=tap | {"liking": "less"})
+        after = (await client.get("/atlas", params={"user_id": user})).json()["map"]
+        assert after["branches"][name]["liking"] == "less"
+        assert after["scores"][name] == 1
+        assert sum(after["scores"][k] < s for k, s in before["scores"].items()) > 1
+        undone = (await client.post("/atlas/like", json=tap | {"liking": None})).json()["map"]
+        assert undone["scores"] == before["scores"]

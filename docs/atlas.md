@@ -46,6 +46,13 @@ The map is saved with the newest turn, so there is no new table.
   as separate islands lost the fit, and areas packed by size lost the why.
 - **Fit** is 0 to 5, or null while there is too little to judge; null is drawn as a pale blob with an
   outline, and the number stands beside the colour. Maps saved with the older words still load.
+- **What they see is a score** (`CareerMap.scores`), worked out in code from the agents' fit: how many
+  of their reasons a branch serves, and their own taps. More or Less on a blob is stored as `liking`
+  on the branch (`more`, `less` or null), beside `guess`, our score when they tapped, so that the two can be
+  compared. A tap decides that branch and pulls branches of the same area or reasons along, up to 1.5.
+  Agents see the taps and cannot change them.
+- **Best so far**, under the map, lists the jobs that score 3.5 or more.
+- **One card**, above the message box, says what the chosen blob is. Taps never write in the chat.
 - **The chat is about the selected blob**, or the whole map. `about` goes with the message.
 - **Scrolling** changes one number, how far apart places are drawn: out, blobs run into one drop;
   in, they part. Nothing is rearranged by it. Zooming in on a blob keeps what it is connected to

@@ -21,7 +21,7 @@ const store = {
 };
 
 /* ---- the map, as the server sends it, turned into blobs ---- */
-let map = { facts: [], reasons: {}, branches: {}, offers: {} };
+let map = { facts: [], reasons: {}, branches: {}, offers: {}, scores: {} };
 let view = 'work';              // or 'me', the map of the person
 let blobs = new Map();          // key -> blob on screen, kept between updates so nothing jumps
 let links = [];                 // [key, key]
@@ -34,8 +34,11 @@ const START = 'you';
 const HUBS = { pull: 'What pulls you', push: 'What puts you off', fact: 'Your situation' };
 const idOf = key => key.slice(2);
 const bKey = name => 'b:' + slug(name);
-const rated = b => b.fit !== null && b.fit !== undefined;
-const fitWord = b => (rated(b) ? `${b.fit} of 5` : 'Not rated yet');
+// The server's score for a branch (models.py), in half steps; undefined while nobody can tell.
+const half = s => s === undefined ? s : Math.round(s * 2) / 2;
+const fitOf = id => half(map.scores[id]);
+const look = id => (fitOf(id) === undefined ? 'none' : 'f' + Math.floor(fitOf(id)));
+const fitWord = id => (fitOf(id) === undefined ? 'Not rated yet' : `${fitOf(id)} of 5`);
 const parentOf = (id, seen = new Set()) => {
   const b = map.branches[id], up = b && b.parent && slug(b.parent);
   if (!up || up === id || !map.branches[up] || seen.has(up)) return null;
@@ -43,7 +46,7 @@ const parentOf = (id, seen = new Set()) => {
   for (let k = up, n = 0; k && n < 20; n++) { if (k === id) return null; const p = map.branches[k]?.parent; k = p ? slug(p) : ''; }
   return up;
 };
-const byFit = (x, y) => (y[1].fit ?? 2.4) - (x[1].fit ?? 2.4);
+const byFit = ([x], [y]) => (map.scores[y] ?? 2.4) - (map.scores[x] ?? 2.4);
 const kidsOf = id => Object.entries(map.branches).filter(([k]) => k !== id && parentOf(k) === id).sort(byFit).map(([k]) => k);
 const reasonsOf = b => b.because.map(slug).filter(k => map.reasons[k] && map.reasons[k].standing !== 'wrong');
 const openOffers = () => Object.entries(map.offers).filter(([, o]) => !o.refused);
@@ -69,9 +72,9 @@ function gather() {
   if (view === 'me') return gatherMe(isOpen);
   const node = id => {
     const b = map.branches[id], kids = kidsOf(id), key = 'b:' + id, job = b.kind !== 'area';
-    return { key, job, name: b.name, look: rated(b) ? 'f' + b.fit : 'none', size: job ? 0.84 : 1.06, far: 1 - (b.fit ?? 2) / 5,
-      sub: [rated(b) ? `${b.fit}/5` : '', kids.length && !isOpen(key) ? `${kids.length} inside` : ''].filter(Boolean).join(', '),
-      label: fitWord(b), near: drivesOf(id).map(k => 'r:' + k), kids: isOpen(key) ? kids.map(node) : [] };
+    return { key, job, name: b.name, look: look(id), size: (job ? 0.84 : 1.06) * (b.liking === 'more' ? 1.12 : b.liking === 'less' ? 0.86 : 1), far: 1 - (map.scores[id] ?? 2) / 5,
+      sub: [fitOf(id) === undefined ? '' : `${fitOf(id)}/5`, kids.length && !isOpen(key) ? `${kids.length} inside` : ''].filter(Boolean).join(', '),
+      label: fitWord(id) + (b.liking ? `, you want ${b.liking} like this` : ''), near: drivesOf(id).map(k => 'r:' + k), kids: isOpen(key) ? kids.map(node) : [] };
   };
   const tops = Object.keys(map.branches).filter(k => !parentOf(k)).map(node);
   const main = new Set(tops.map(t => t.near[0]));
@@ -225,6 +228,11 @@ function keepIn(middle = false) {
   };
   cam.tx = side(cam.tx, e.l, e.r, W, m.x, m.x);
   cam.ty = side(cam.ty, e.t, e.b, H, m.top, m.bottom);
+  if (focus !== selected) return;
+  // Whatever does not fit, the chosen blob and its two buttons are always in view.
+  const own = box([b], goal, 'at'), within = (now, lo, hi, size, before, after) => Math.min(lo + size / 2 - before, Math.max(hi - size / 2 + after, now));
+  cam.tx = within(cam.tx, own.l, own.r, W, m.x, m.x);
+  cam.ty = within(cam.ty, own.t, own.b, H, m.top, m.bottom + 56);
 }
 // Zoom, keeping the point under the pointer where it is.
 function zoomTo(next, px = W / 2, py = H / 2) {
@@ -280,6 +288,8 @@ function buttons() {
   $('key').hidden = empty || view === 'me' || !$('branch').hidden || !Object.keys(map.branches).length;
   hint();
   scope();
+  likes();
+  card(selected);
 }
 // One tip at a time, until they have done it once.
 function learnedTo(what) { if (!store.get('cc_did_' + what)) { store.set('cc_did_' + what, '1'); hint(); } }
@@ -288,6 +298,7 @@ function hint() {
   const twice = touch ? 'Double-tap' : 'Double-click';
   const tip = blobs.size === 1 ? 'It starts empty and grows from what you say.'
     : view === 'me' && openOffers().length && !store.get('cc_did_yes') ? `${twice} an outlined blob if it's you.`
+    : Object.keys(map.scores).length && !store.get('cc_did_like') ? 'Click a blob, then More or Less of work like it.'
     : !store.get('cc_did_branch') ? `${twice} a blob to branch out from it.`
       : !store.get('cc_did_zoom') ? `${touch ? 'Pinch' : 'Scroll'} to spread the map or pull it together.`
         : !store.get('cc_did_move') ? 'Drag a blob to put it where you like.' : '';
@@ -323,6 +334,7 @@ function draw() {
     const e = made[b.key];
     if (!e || b.x === undefined) continue;
     b.seen = screen(b);
+    if (b.key === selected) under(b);
     const w = b.seen.r * 1.3;
     if (b.seen.x > -w && b.seen.x < W + w && b.seen.y > -w && b.seen.y < H + w) seen.push(b); else away(e);
   }
@@ -357,6 +369,14 @@ function draw() {
   });
   const buds = drawn.has(growing) ? budding(blobs.get(growing).seen) : [];
   liquid.draw([...shown.map(b => b.seen), ...buds], lines, { time: clock, dpr, ink: ink.drive, ground: ink.ground, melt: 0.42 + Math.max(0, 1 - zoom) * 0.9 });
+}
+// The buttons go along under the chosen blob, and stay on the map.
+function under(b) {
+  const e = $('like');
+  if (e.hidden) return;
+  const w = e.offsetWidth, h = e.offsetHeight, tall = b.seen.r * (b.job ? 0.74 : 1) + 12, m = margins();
+  const below = b.seen.y + tall, y = below + h < H - m.bottom + 14 ? below : b.seen.y - tall - h;
+  e.style.transform = `translate(${Math.max(8, Math.min(W - w - 8, b.seen.x - w / 2))}px,${Math.max(8, Math.min(H - h - 8, y))}px)`;
 }
 // While new branches load, drops swell out of the blob, almost break off, and sink back.
 function budding(from) {
@@ -399,7 +419,7 @@ let moved = false, pinch = null, grabbed = null;
 const between = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 const local = v => { const m = $('map').getBoundingClientRect(); return { x: v.clientX - m.left, y: v.clientY - m.top }; };
 $('map').addEventListener('pointerdown', v => {
-  if (v.target.closest('#top,#key,#branch,#zoom')) return;
+  if (v.target.closest('#top,#key,#branch,#zoom,#like')) return;
   if (!fingers.size) moved = false;
   fingers.set(v.pointerId, local(v));
   const on = Object.keys(made).find(k => made[k].contains(v.target));
@@ -500,7 +520,6 @@ async function branch(key) {
     const next = await post('/atlas/branch', { key, reach: +$('reach').value, me: from === 'me' });
     const added = take(next.map);
     if (!added.length) say('Nothing new grew from there. Move the slider towards Wide and try again.');
-    else if (from === 'me' && view === 'me') open(added[0]);
     else if (selected === key) layout({ look: true });
     status('');
   } catch (err) {
@@ -527,7 +546,6 @@ function show(which) {
   zoom = 1;
   scale = 0;
   Object.assign(cam, { tx: 0, ty: 0, x: 0, y: 0 });
-  log.querySelectorAll('.card').forEach(x => x.remove());
   $('app').dataset.view = which;
   layout();
 }
@@ -575,12 +593,11 @@ function theirs(text, cites = []) {
   return put(box, { top: true });
 }
 function chips(...list) {
-  log.querySelectorAll('.chips').forEach(x => x.remove());
   const box = el('div', { className: 'chips' }, ...list.filter(Boolean).map(([label, act]) => el('button', { textContent: label, onclick: () => { box.remove(); act(); } })));
   return box;
 }
 
-// A blob was tapped: open it on the map and say, in the chat, what it is and why it is there.
+// A blob was tapped: open it on the map, and say above the message box what it is and why it is there.
 function open(key) {
   if (key === START) return blobs.size > 1 ? show(view === 'work' ? 'me' : 'work') : $('say').focus();
   if (view === 'me' ? key[0] === 'b' : 'hof'.includes(key[0])) show(view === 'me' ? 'work' : 'me');
@@ -592,41 +609,47 @@ function open(key) {
   for (const k of opened) if (!line.includes(k)) opened.delete(k);
   line.forEach(k => opened.add(k));
   selected = key;
+  read = null;
   fresh.delete(key);
   if (zoom < 0.9) zoom = 1;
   layout({ look: true });
-  card(key, thing);
 }
 
 const SAID = { said: 'You said it', hunch: 'My hunch', wrong: 'Not right' };
-function card(key, thing) {
-  log.querySelectorAll('.card').forEach(x => x.remove());
-  const type = key[0], name = thing.name, tell = text => () => send(text);
-  const branchOut = ['Branch out', () => branch(key)], box = el('div', { className: 'it card' });
+let read = null;                // the card they have answered: it makes room for the chat
+// There is one card, for the chosen blob. It is not part of the chat, so clicking around leaves no trace.
+function card(key) {
+  const thing = key && key !== read && thingAt(key);
+  $('card').hidden = !thing;
+  if (!thing) return $('card').replaceChildren();
+  const type = key[0], name = thing.name, tell = text => () => send(text), box = el('div', { className: 'it card' });
   const head = (look, word) => el('h3', {}, name, word && el('span', { className: 'fit ' + look, textContent: word }));
   const points = (...lines) => el('ul', {}, ...lines.filter(([, t]) => t).map(([c, t]) => el('li', { className: c }, el('span', { textContent: t }))));
   const quote = q => ['', q && `“${q}”`];
   if (type === 'b') {
     const said = [...new Set([thing.liked_with, ...reasonsOf(thing).flatMap(r => map.reasons[r].quotes.slice(0, 1))].filter(Boolean))];
-    box.append(head(rated(thing) ? 'f' + thing.fit : 'none', fitWord(thing)), el('p', { textContent: thing.why }),
+    box.append(head(look(idOf(key)), fitWord(idOf(key))), el('p', { textContent: thing.why }),
       points(...said.slice(0, 3).map(quote), ['no', thing.refused_with && `“${thing.refused_with}”`], ['h', !thing.refused_with && thing.doubt]));
     walk(box, key);
     box.append(chips(thing.kind === 'area' ? ['Tell me about it', tell(`Tell me about ${name}. Why me?`)] : ["What's a day like?", tell(`${name}: what is a day like?`)],
-      branchOut, !thing.refused_with && ['Not for me', () => begin(`${name} isn't for me, because `)]));
+      thing.liking && ['Say why', () => begin(`I want ${thing.liking} like ${name}, because `)]));
   } else if (type === 'r') {
     const sure = thing.standing === 'said';
     box.append(head(sure ? 'known' : 'hunch', SAID[thing.standing]), el('p', { textContent: thing.reading }), points(...thing.quotes.slice(0, 3).map(quote)),
-      chips(!sure && ["That's me", () => answer(key, true)], view === 'me' ? ['Ask me more', () => branch(key)] : branchOut, ['Not quite', () => begin(`“${name}” isn't quite right. `)], !sure && ['Not me', () => answer(key, false)]));
+      chips(['Not quite', () => begin(`“${name}” isn't quite right. `)]));
   } else if (type === 'o') {
     box.append(head('none', 'Is this you?'), el('p', { textContent: thing.reading }));
     walk(box, key);
-    box.append(chips(["That's me", () => answer(key, true)], ['Not me', () => answer(key, false)], ['It depends', () => begin(`“${name}”: it depends. `)]));
+    box.append(chips(['It depends', () => begin(`“${name}”: it depends. `)]));
   } else if (type === 'h') {
-    box.append(head('known', ''), el('p', { textContent: { pull: 'What you enjoy or look for.', push: 'What drains you or puts you off.', fact: 'Where you are, what you have done, what you need.' }[idOf(key)] }), chips(['Ask me more', () => branch(key)]));
+    box.append(head('known', ''), el('p', { textContent: { pull: 'What you enjoy or look for.', push: 'What drains you or puts you off.', fact: 'Where you are, what you have done, what you need.' }[idOf(key)] }));
   } else {
     box.append(el('p', { textContent: name }), chips(['This changed', () => begin(`This is no longer true: “${name}”. `)]));
   }
-  put(box, { top: true });
+  const at = $('card').dataset.key === key ? $('card').scrollTop : 0;
+  $('card').replaceChildren(box);
+  $('card').dataset.key = key;
+  $('card').scrollTop = at;
 }
 // Previous and Next, through what hangs from the same blob.
 function walk(box, key) {
@@ -636,19 +659,51 @@ function walk(box, key) {
   const i = among.indexOf(key), go = d => open(among[(i + d + among.length) % among.length]);
   box.append(el('div', { className: 'walk' }, el('button', { textContent: 'Previous', onclick: () => go(-1) }), el('span', { textContent: `${i + 1} of ${among.length}` }), el('button', { textContent: 'Next', onclick: () => go(1) })));
 }
-// Yes or no by tap. The next open question follows, so telling more takes no typing.
+// Yes or no by tap, kept on the map without a word in the chat.
 async function answer(key, yes) {
-  const side = map.offers[idOf(key)]?.side;
+  const was = blobs.get(key);
   try {
     take((await post('/atlas/answer', { key, yes })).map);
   } catch (err) { console.error(err); return say("That didn't save. Try again."); }
-  if (!side) return selected && open(selected);
-  const left = openOffers(), next = left.find(([, o]) => o.side === side) || left[0];
-  if (next) return open('o:' + next[0]);
-  open('h:' + side);
-  log.querySelectorAll('.card').forEach(x => x.remove());
-  put(el('div', { className: 'it card' }, el('p', { textContent: "Thanks, that's on your map now." }), chips(['See what this changes', () => { show('work'); send('I answered a few things about me on the map. What does that change?'); }], ['Ask me more', () => branch('h:' + side)])));
+  // What they said yes to stays where it is and turns solid.
+  const now = key[0] !== 'o' || !yes ? null : map.reasons[idOf(key)] ? 'r:' + idOf(key) : 'f:' + (map.facts.length - 1);
+  if (!now || !was || view !== 'me') return;
+  const b = blobs.get(now);
+  if (b && was.x !== undefined) {
+    places.me[now] = { x: was.home.x, y: was.home.y };
+    Object.assign(b, { x: was.x, y: was.y, px: was.px, py: was.py, r: was.r, colour: was.colour });
+    fresh.delete(now);
+  }
+  selected = now;
+  layout();
 }
+// More or less like this: shown at once, kept by the server, and the same button takes it back.
+async function like(key, liking) {
+  const id = idOf(key), b = map.branches[id], want = b.liking === liking ? null : liking;
+  learnedTo('like');
+  b.liking = want;
+  likes();
+  try {
+    const before = { ...map.scores };
+    take((await post('/atlas/like', { key, liking: want })).map);
+    const moved = Object.keys(map.scores).filter(k => k !== id && half(map.scores[k]) !== half(before[k]));
+    for (const k of moved) made['b:' + k]?.animate(calm.matches ? [] : [{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], 700);
+    status(want && moved.length ? `${moved.length} similar ${moved.length > 1 ? 'ones' : 'one'} moved ${want === 'more' ? 'up' : 'down'} too` : '');
+    clearTimeout(told);
+    told = setTimeout(() => { if (/ moved /.test($('state').textContent)) status(''); }, 3000);
+  } catch (err) { console.error(err); b.liking = liking === want ? null : liking; likes(); say("That didn't save. Try again."); }
+}
+let told = 0;
+// The two buttons that hang under the chosen blob.
+function likes() {
+  const key = selected, thing = key && thingAt(key);
+  const pair = !thing ? null : key[0] === 'b' ? [['Less', thing.liking === 'less', () => like(key, 'less')], ['More', thing.liking === 'more', () => like(key, 'more')]]
+    : key[0] === 'o' || key[0] === 'r' && thing.standing === 'hunch' ? [['Not me', false, () => answer(key, false)], ["That's me", false, () => answer(key, true)]] : null;
+  $('like').hidden = !pair;
+  $('like').setAttribute('aria-label', key?.[0] === 'b' ? 'More or less work like this' : 'Is this you?');
+  $('like').replaceChildren(...(pair || []).map(([text, on, act]) => { const b = el('button', { textContent: text, onclick: act }); b.setAttribute('aria-pressed', String(on)); return b; }));
+}
+
 // What the chat is about: the chosen blob, or everything.
 const aboutName = () => (selected && thingAt(selected)?.name) || '';
 function scope() {
@@ -674,21 +729,12 @@ function whole() {
   layout();
 }
 
-/* ---- what we learned ---- */
-function learned() {
-  const all = Object.entries(map.reasons);
-  const order = r => (r.standing === 'wrong' ? 2 : 0) + (r.standing === 'hunch' ? 1 : 0);
-  const cards = all.map(([id, r], i) => [id, r, i]).sort((a, b) => order(a[1]) - order(b[1]) || b[2] - a[2]).map(([id, r]) => {
-    const n = el('div', { className: 'n' + (r.standing === 'wrong' ? ' gone' : '') + (fresh.has('r:' + id) ? ' new' : '') },
-      el('i', { textContent: r.standing === 'wrong' ? 'Not right' : (r.pulls ? '' : 'Puts you off. ') + SAID[r.standing] }),
-      el('p', { textContent: r.reading || r.name }));
-    if (r.standing !== 'wrong') n.append(el('button', { textContent: 'Not right?', onclick: () => begin(`“${r.name}” isn't right about me. `) }));
-    return n;
-  });
-  const facts = map.facts.length && el('div', { className: 'n' }, el('i', { textContent: 'Your situation' }), el('p', { textContent: map.facts.slice(-5).join('. ') }));
-  $('notes').replaceChildren(...cards, ...(facts ? [facts] : []));
-  $('you').hidden = !cards.length && !facts;
-  $('yousum').textContent = `What we learned about you (${all.filter(([, r]) => r.standing !== 'wrong').length})`;
+/* ---- the best fitting jobs so far ---- */
+function best() {
+  const top = Object.entries(map.branches).filter(([id, b]) => b.kind !== 'area' && b.liking !== 'less' && fitOf(id) >= 3.5)
+    .sort(byFit).slice(0, 12);
+  $('best').hidden = !top.length;
+  $('tops').replaceChildren(...top.map(([id, b]) => el('button', { onclick: () => open('b:' + id) }, el('i', { className: look(id), textContent: fitOf(id) }), b.name)));
 }
 
 /* ---- talking to the server ---- */
@@ -700,10 +746,10 @@ function take(next) {
   const news = (kind, type) => Object.keys(next[kind] || {}).filter(k => !map[kind][k]).map(k => type + k);
   const branches = news('branches', 'b:'), asked = news('offers', 'o:'), first = !started;
   if (!first) for (const k of [...branches, ...asked, ...news('reasons', 'r:')]) fresh.add(k);
-  map = { offers: {}, ...next };
+  map = { offers: {}, scores: {}, ...next };
   started = true;
   if (selected && !thingAt(selected)) selected = null;
-  learned();
+  best();
   layout();
   return [...branches, ...asked];
 }
@@ -733,6 +779,7 @@ async function send(raw, { stream = null, again = false } = {}) {
   if (!stream) { $('say').value = ''; size(); }
   log.querySelectorAll('.chips').forEach(x => x.remove());
   const about = selected || '', name = aboutName();
+  card(read = selected);
   if (!again) mine(text, name);
   const wait = put(waiting('Reading your message'));
   let replied = false, noted = 0;
@@ -868,7 +915,6 @@ $('grow').onclick = () => selected && branch(selected);
 $('reach').value = store.get('cc_reach') || 0.5;
 $('reach').oninput = () => store.set('cc_reach', $('reach').value);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', palette);
-if (matchMedia('(max-width:760px)').matches) $('you').open = false;
 new ResizeObserver(() => {
   W = $('map').clientWidth;
   H = $('map').clientHeight;

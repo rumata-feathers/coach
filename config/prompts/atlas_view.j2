@@ -40,7 +40,7 @@ We asked whether these are true, and they said no:
 {% endfor %}
 Branches:
 {% for b in m.branches.values() %}
-- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
+- {{ b.name }} ({{ b.kind }}{% if b.parent %}, under {{ b.parent }}{% endif %}, {{ "fit %s of 5" % b.fit if b.fit is not none else "not rated" }}{% if b.name in t.fresh %}, new this turn{% endif %}): {{ b.why }}{% if b.doubt %} Catch: {{ b.doubt }}{% endif %}{% if b.liked_with %} They like it: "{{ b.liked_with }}"{% endif %}{% if b.liking %} They tapped: {{ b.liking }} like this.{% endif %}{% if b.refused_with %} They turned it down: "{{ b.refused_with }}"{% endif %}
 
 {% else %}
 none yet

@@ -20,6 +20,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from career_coach.api.limiter import limiter
+from career_coach.atlas.models import Liking
 from career_coach.atlas.people import Person, open_copy, people
 from career_coach.atlas.pipeline import AtlasPipeline
 from career_coach.atlas.repo import AtlasRepo
@@ -104,6 +105,14 @@ class AnswerRequest(BaseModel):
     user_id: UUID
     key: str = Field(..., max_length=200)
     yes: bool
+
+
+class LikeRequest(BaseModel):
+    """More or less like this branch; null takes it back."""
+
+    user_id: UUID
+    key: str = Field(..., max_length=200)
+    liking: Liking | None = None
 
 
 class ChatResponse(BaseModel):
@@ -290,6 +299,14 @@ async def branch_out(request: Request, body: BranchRequest) -> dict[str, Any]:
     drawn = await AtlasPipeline(_get_factory()).branch(
         body.user_id, body.key, body.reach, me=body.me
     )
+    return {"map": drawn.model_dump()}
+
+
+@router.post("/atlas/like", tags=["conversation"])
+@limiter.limit("600/hour")
+async def like(request: Request, body: LikeRequest) -> dict[str, Any]:
+    """Keep whether they want more or less like a branch, and return the map."""
+    drawn = await AtlasRepo().change(body.user_id, lambda m: m.liked(body.key, body.liking))
     return {"map": drawn.model_dump()}
 
 
