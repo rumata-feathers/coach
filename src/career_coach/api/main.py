@@ -5,9 +5,8 @@ Exposes:
   (full conversation routes registered via :mod:`career_coach.api.routes`)
 
 Lifespan events:
-  startup  — initialise the asyncpg connection pool so the first request is
-             not penalised with cold-pool latency, and to fail fast if the DB
-             is unreachable at deploy time.
+  startup  — prepare the asyncpg connection pool. It connects on the first
+             request that needs data, so a full DB never stops a start.
   shutdown — close the pool gracefully so Railway's SIGTERM drain completes
              without leaving idle server-side connections.
 
@@ -52,8 +51,8 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         settings.git_sha or "local",
     )
 
-    # Connect to DB pool at startup so we fail fast if the DB is unreachable
-    # rather than discovering it on the first live request.
+    # The pool connects on the first request that needs data, so a busy database
+    # cannot stop the pages from being served.
     dsn = shared_dsn(settings.supabase_db_url)
     # Log the host (never the password) so misconfigured DSNs are obvious.
     try:
@@ -63,7 +62,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         _host_hint = f"{_p.hostname}:{_p.port}"
     except Exception:
         _host_hint = "<unparseable DSN>"
-    logger.info("Connecting to DB at %s …", _host_hint)
+    logger.info("DB address: %s", _host_hint)
     try:
         await get_pool()
     except Exception as exc:
@@ -127,8 +126,7 @@ def create_app() -> FastAPI:
 
         Returns a constant 200 whenever the process is up.  Deliberately does
         **not** check the DB connection — a transient DB blip must not cause
-        Railway to restart a healthy app instance.  DB reachability is
-        validated at startup (see lifespan above).
+        Railway to restart a healthy app instance.
         """
         settings = get_settings()
         return {

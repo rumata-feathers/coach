@@ -22,11 +22,11 @@ logger = logging.getLogger("career_coach.db")
 
 _pool: asyncpg.Pool | None = None
 
-# Per running copy of the site. One copy serves many visitors at once, so fewer
-# makes them queue; all copies together may open about 200 at the pooler.
-_MAX_CONNECTIONS = 10
-# Waits between attempts to open the pool when the database has no free slot.
-_OPEN_RETRY_DELAYS_S = (0.5, 1.0, 2.0, 4.0)
+# Per running copy of the site. A copy that sleeps between requests keeps its
+# connections, and all copies together may hold 200 at the pooler, so few each.
+_MAX_CONNECTIONS = 2
+# Waits between attempts to connect when the database has no free slot.
+_CONNECT_RETRY_DELAYS_S = (0.5, 1.0, 2.0, 4.0)
 
 _SUPABASE_POOLER_SUFFIX = ".pooler.supabase.com"
 _SESSION_PORT = 5432
@@ -104,41 +104,42 @@ def _is_full(exc: BaseException) -> bool:
     return isinstance(exc, asyncpg.TooManyConnectionsError) or "EMAXCONN" in str(exc)
 
 
-async def _open_pool(dsn: str) -> asyncpg.Pool:
-    """Open a pool on ``dsn``."""
-    remote = _needs_ssl(dsn)
-    return await asyncpg.create_pool(
-        dsn=dsn,
-        min_size=1,
-        max_size=_MAX_CONNECTIONS,
-        init=_init_connection,
-        ssl="require" if remote else None,
-        # Named prepared statements do not survive a transaction pooler. With no
-        # cache asyncpg uses the unnamed one, and sends its parse and its run as
-        # one unit, which the pooler keeps on a single server connection.
-        statement_cache_size=0 if remote else 100,
-    )
+async def _connect(*args: Any, **kwargs: Any) -> asyncpg.Connection:
+    """Connect, waiting a few seconds for a slot when the database is full."""
+    for delay in _CONNECT_RETRY_DELAYS_S:
+        try:
+            return await asyncpg.connect(*args, **kwargs)
+        except asyncpg.PostgresError as exc:
+            if not _is_full(exc):
+                raise
+            logger.warning("Database has no free connection, retrying in %.1fs.", delay)
+            await asyncio.sleep(delay)
+    return await asyncpg.connect(*args, **kwargs)
 
 
 async def get_pool() -> asyncpg.Pool:
     """Return the process-wide asyncpg pool, creating it on first call.
 
-    A full database is retried for a few seconds, so a new copy of the site
-    waits for a slot instead of failing to start.
+    Creating it does not connect: a copy of the site that only serves pages
+    takes no connection, and a full database cannot stop it from starting.
     """
     global _pool
     if _pool is None:
         dsn = shared_dsn(get_settings().supabase_db_url)
-        for delay in _OPEN_RETRY_DELAYS_S:
-            try:
-                _pool = await _open_pool(dsn)
-                return _pool
-            except asyncpg.PostgresError as exc:
-                if not _is_full(exc):
-                    raise
-                logger.warning("Database has no free connection, retrying in %.1fs.", delay)
-                await asyncio.sleep(delay)
-        _pool = await _open_pool(dsn)
+        remote = _needs_ssl(dsn)
+        _pool = await asyncpg.create_pool(
+            dsn=dsn,
+            min_size=0,
+            max_size=_MAX_CONNECTIONS,
+            max_inactive_connection_lifetime=30.0,
+            connect=_connect,
+            init=_init_connection,
+            ssl="require" if remote else None,
+            # Named prepared statements do not survive a transaction pooler. With
+            # no cache asyncpg uses the unnamed one, and sends its parse and its run
+            # as one unit, which the pooler keeps on a single server connection.
+            statement_cache_size=0 if remote else 100,
+        )
     return _pool
 
 

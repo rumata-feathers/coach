@@ -35,45 +35,44 @@ def test_shared_dsn(dsn: str, expected: str) -> None:
     assert db.shared_dsn(dsn) == expected
 
 
-@pytest.fixture
-def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(db, "_pool", None)
-    monkeypatch.setattr(db, "_OPEN_RETRY_DELAYS_S", (0.0, 0.0))
+def _connector(monkeypatch: pytest.MonkeyPatch, failures: list[Exception]) -> list[Any]:
+    calls: list[Any] = []
 
-
-def _opener(monkeypatch: pytest.MonkeyPatch, failures: list[Exception]) -> list[str]:
-    calls: list[str] = []
-
-    async def open_pool(dsn: str) -> Any:
-        calls.append(dsn)
+    async def connect(*args: Any, **kwargs: Any) -> Any:
+        calls.append(args)
         if failures:
             raise failures.pop(0)
-        return "pool"
+        return "connection"
 
-    monkeypatch.setattr(db, "_open_pool", open_pool)
+    monkeypatch.setattr(db, "_CONNECT_RETRY_DELAYS_S", (0.0, 0.0))
+    monkeypatch.setattr(asyncpg, "connect", connect)
     return calls
 
 
-async def test_waits_for_a_free_connection(
-    no_waiting: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    full = asyncpg.InternalServerError("(EMAXCONNSESSION) max clients reached in session mode")
-    calls = _opener(monkeypatch, [full, asyncpg.TooManyConnectionsError("full")])
-    assert await db.get_pool() == "pool"
+async def test_waits_for_a_free_connection(monkeypatch: pytest.MonkeyPatch) -> None:
+    full = asyncpg.InternalServerError("(EMAXCONN) max client connections reached, limit: 200")
+    calls = _connector(monkeypatch, [full, asyncpg.TooManyConnectionsError("full")])
+    assert await db._connect("dsn") == "connection"
     assert len(calls) == 3
 
 
-async def test_gives_up_when_it_stays_full(
-    no_waiting: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    calls = _opener(monkeypatch, [asyncpg.TooManyConnectionsError("full") for _ in range(9)])
+async def test_gives_up_when_it_stays_full(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _connector(monkeypatch, [asyncpg.TooManyConnectionsError("full") for _ in range(9)])
     with pytest.raises(asyncpg.TooManyConnectionsError):
-        await db.get_pool()
+        await db._connect("dsn")
     assert len(calls) == 3
 
 
-async def test_other_errors_fail_at_once(no_waiting: None, monkeypatch: pytest.MonkeyPatch) -> None:
-    calls = _opener(monkeypatch, [asyncpg.InvalidPasswordError("no")])
+async def test_other_errors_fail_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _connector(monkeypatch, [asyncpg.InvalidPasswordError("no")])
     with pytest.raises(asyncpg.InvalidPasswordError):
-        await db.get_pool()
+        await db._connect("dsn")
     assert len(calls) == 1
+
+
+async def test_opening_the_pool_does_not_connect(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _connector(monkeypatch, [])
+    monkeypatch.setattr(db, "_pool", None)
+    pool = await db.get_pool()
+    assert calls == []
+    pool.terminate()
