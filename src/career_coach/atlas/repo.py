@@ -83,6 +83,14 @@ class AtlasRepo:
             )
         return drawn
 
+    async def is_test(self, user_id: UUID) -> bool:
+        """Whether this is an invented person, who must not teach the shared graph."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            return bool(
+                await conn.fetchval("SELECT is_test FROM users WHERE user_id = $1", user_id)
+            )
+
     async def chat(self, session_id: UUID, limit: int = 30) -> list[dict[str, Any]]:
         """The last messages of a chat, oldest first, to show again after a reload."""
         pool = await get_pool()

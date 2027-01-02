@@ -1,0 +1,1225 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "Hello, I'm Yusuf, 22, studying mechanical engineering. To be honest what I do in my free time is watch cargo ships. I have an app that shows where they all are",
+   "mentor": "Hello Yusuf. Cargo ships, that's a good one to admit to. The app shows where they all are, but what do you actually watch for? Whether a particular ship is moving, where it's headed, how long it's been at anchor? I'm asking because the thing that holds you is usually not the ships.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "I look at the very large ones, 400 metres. I think about how you even turn it, who decides, what happens if the engine stops. My friends think it's strange",
+   "mentor": "Your friends are missing the good part. A 400 metre ship is a city that has to be turned, and someone has to decide. You're not just watching ships, you're watching a system with a chain of command and a failure plan. That's a mechanical engineer's question aimed at the whole thing, not one part. When you watch one come into port, what do you look at first?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "The tugs. Four small ones moving something a thousand times heavier. I did an internship at a car parts factory and we made the same bracket every day. I could hold it in my hand. I was so bored",
+   "mentor": "The tugs and the bracket are the same fact from two sides. Four small boats deciding where a 400 metre ship goes is the most interesting thing you can think of; a bracket you can hold in your hand, made the same way every day, was the most boring. Small team, enormous object, real consequence. That is your pull, and ships are only where you first noticed it.\n\nWhich is worth saying plainly: the map has been mostly ships so far. The same thing runs through power plant control rooms, mine dispatch, heavy lifts, launch operations. I have put tug work and salvage on it, since that is where your pull is sharpest. If you want, I can open up the ones away from the water next.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Yes please, but not only screens. In the third year they put us in simulation software all day. I like to be where the thing is, with a helmet",
+   "mentor": "Then half the map is the wrong side of the glass. The control room jobs are the same machines seen from a chair. The field versions are the ones with the helmet: field operator walking a power plant, offshore wind technician up the tower, dry dock engineer walking around a ship that is out of the water. Those are on their way, and the physical ones already on your map, marine engineer in the engine room and tug master on the bridge, are the same idea.\n\nWhat I am reading now is that the failure is the part you would want to be standing next to. Not the alarm on a screen, the actual noise.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Maybe yes. When the machine stopped at the factory that was the only good day. I can move to another country, no problem. Show me what there is away from ships",
+   "mentor": "That day the machine stopped, that's the tell. You're not drawn to the machine running, you're drawn to the moment it stops and someone has to act. That's rare and worth naming.\n\nAway from ships, the same shape shows up in power plants, mines, heavy lifts, rocket launches, demolition. Some are control rooms, which you've ruled out. The ones with a helmet: field operator walking a power plant, offshore wind technician up the tower, field engineer on a remote site, rigging crew on a heavy lift, demolition engineer on site. Also emergency response engineering, which is the failure question as a job.\n\nI've opened those up on the map. You can move country, that helps.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Demolition I never thought about, that is very nice. And what about making new things, not only when it breaks? I like when I see the bridge finished also",
+   "mentor": "Demolition, noted. What you would enjoy there is the plan and the one moment; the map says plainly that most of the job is surveys and permits around a rare, regulated bang.\n\nThe second half of what you just said is the more useful part. You like seeing the bridge finished. That is not the failure pull at all, it is the maker's pull, and it is the first thing you have said that points at building rather than at things going wrong. Both can sit in one job: you build the thing, then you are the one standing next to it when it misbehaves.\n\nI have put a build side on the map: large structure construction, bridge construction engineer, offshore wind installation engineer. Look at those next to the demolition and emergency response branches.",
+   "packet": {
+    "map": {
+     "facts": [
+      "22 years old",
+      "studying mechanical engineering",
+      "Did an internship at a car parts factory",
+      "Willing to relocate to another country"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "scale-and-control",
+       {
+        "name": "Scale and control",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I look at the very large ones, 400 metres",
+         "I think about how you even turn it, who decides, what happens if the engine stops"
+        ],
+        "weight": "Strong: you spend free time on it and ask how it works when nobody made you.",
+        "reading": "You are pulled to things so big that moving them is a decision, not just a motion. The interesting part is who gives the order, how it turns, and what happens when it breaks.",
+        "standing": "said"
+       }
+      ],
+      [
+       "small-team-huge-object",
+       {
+        "name": "Small team, huge object",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "The tugs. Four small ones moving something a thousand times heavier."
+        ],
+        "weight": "Strong: it is the first thing you named when I asked what you look at, and you volunteered it",
+        "reading": "Four tugs move something a thousand times heavier than themselves. That ratio is what you watch, not the ships as such: a handful of people with a lever on something enormous. You would rather be one of the four than a spectator in the crowd.",
+        "standing": "said"
+       }
+      ],
+      [
+       "bored-by-small-repeat-work",
+       {
+        "name": "Bored by small repeat work",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "we made the same bracket every day. I could hold it in my hand. I was so bored"
+        ],
+        "weight": "Strong: you said you were so bored, looking back at a whole internship",
+        "reading": "A bracket you can hold in your hand, made the same way every day, gives you nothing to decide and nothing that would go badly wrong. That is the shape of work you cannot stand, not factories as such. A big factory with a process you control might suit you fine.",
+        "standing": "said"
+       }
+      ],
+      [
+       "hands-on-the-machine",
+       {
+        "name": "Hands on the machine",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "not only screens",
+         "I like to be where the thing is, with a helmet",
+         "In the third year they put us in simulation software all day"
+        ],
+        "weight": "Strong: you put it as the condition on everything I show you next",
+        "reading": "You spent third year in simulation software all day and it wasn't the work you minded, it was being one step away from it. You want the helmet, the noise, the actual steel. A screen showing a machine is not the same as standing next to it.",
+        "standing": "said"
+       }
+      ],
+      [
+       "drawn-to-the-failure",
+       {
+        "name": "Drawn to the failure",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "what happens if the engine stops",
+         "When the machine stopped at the factory that was the only good day"
+        ],
+        "weight": "Strong: you confirmed it with a story, and it runs through everything you ask about ships.",
+        "reading": "You are pulled to the moment something goes wrong, and you would rather be one of the few who acts than one of the many who watch. The factory machine stopping was the only good day.",
+        "standing": "said"
+       }
+      ],
+      [
+       "seeing-the-finished-thing",
+       {
+        "name": "Seeing the finished thing",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "what about making new things, not only when it breaks?",
+         "I like when I see the bridge finished also"
+        ],
+        "weight": "Strong: you brought it up yourself, unprompted, as a correction to what I had just said about you",
+        "reading": "You want the thing to exist because someone put it there, and to stand back and look at it. The failure pull and this one are not opposites: you want to build the bridge and be the one standing next to it when something goes wrong.",
+        "standing": "said"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "port-and-marine-operations",
+       {
+        "fit": 3,
+        "why": "The ships you watch are run by people deciding berths, tugs and loads all day.",
+        "kind": "area",
+        "name": "Port and marine operations",
+        "doubt": "You are drawn to the moment a 400 metre ship turns, but this work is mostly berth schedules, tug bookings and weather calls, not the ship itself.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "marine-pilot",
+       {
+        "fit": 4,
+        "why": "You board a 400 metre ship and are the one who says how it turns and when.",
+        "kind": "job",
+        "name": "Marine pilot",
+        "doubt": "You would be the one who decides how it turns, but only after years at sea and exams, and the 400 metre ships come at the end of that, not the start.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "vessel-traffic-controller",
+       {
+        "fit": 4,
+        "why": "You watch the same app for a living and decide who moves first in the channel.",
+        "kind": "job",
+        "name": "Vessel traffic controller",
+        "doubt": "You would watch the same app for a living, but the job is long calm stretches with rare minutes where everything depends on you, and you would be deciding from a screen, not on the water.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "large-machine-control",
+       {
+        "fit": 4,
+        "why": "The same pull lives wherever a huge machine is steered by a small team.",
+        "kind": "area",
+        "name": "Large machine control",
+        "doubt": "The pull is real wherever a huge machine is steered by a small team, but control rooms can be quiet shifts punctuated by alarms, and you would be one of several, not the one who decides.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "power-plant-control-room-operator",
+       {
+        "fit": 4,
+        "why": "You sit with the turbines and decide load, exactly the who decides question you ask about ships.",
+        "kind": "job",
+        "name": "Power plant control room operator",
+        "doubt": "You would sit with the turbines and decide load, exactly the who decides question, but shift work and strict procedure leave little room for the improvisation you seem to enjoy.",
+        "merges": [],
+        "parent": "Large machine control",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dam-and-hydro-plant-technician",
+       {
+        "fit": 4,
+        "why": "Water, giant rotating machines and a clear chain of command when something goes wrong.",
+        "kind": "job",
+        "name": "Dam and hydro plant technician",
+        "doubt": "Water and giant rotating machines give you scale and a clear chain of command, but remote sites and maintenance routines mean more time with a wrench than with a decision.",
+        "merges": [],
+        "parent": "Large machine control",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "crane-and-rigging-supervisor",
+       {
+        "fit": 3,
+        "why": "You are the one deciding how something enormous gets moved and who stands where.",
+        "kind": "job",
+        "name": "Crane and rigging supervisor",
+        "doubt": "You would decide how something enormous gets moved, but the machines are familiar and the scale is bounded, not the mysterious 400 metre kind you watch.",
+        "merges": [],
+        "parent": "Large machine control",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "marine-traffic-data-analyst",
+       {
+        "fit": 3,
+        "why": "You would work with the same ship tracking data you already follow for fun.",
+        "kind": "job",
+        "name": "Marine traffic data analyst",
+        "doubt": "You would work with the same ship tracking data you already follow for fun, but it is desk work and the decisions belong to others, so the control you are pulled to is missing.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "ship-tracking-tools",
+       {
+        "fit": 3,
+        "why": "You already use these apps; you could build the alerts and views other watchers want.",
+        "kind": "own",
+        "name": "Ship tracking tools",
+        "doubt": "You already use these apps and could build alerts for other watchers, but the field is crowded with free incumbents and hard data licensing, and you would be building the view, not turning the ship.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "ship-bridge-officer",
+       {
+        "fit": 4,
+        "why": "You would stand on the bridge of a large ship and be the one who decides how it turns, which is the exact question you ask when you watch the 400 metre ones.",
+        "kind": "job",
+        "name": "Ship bridge officer",
+        "doubt": "You would start on smaller vessels and spend long hitches at sea before you command anything large, and the 400 metre ships are the top of a long ladder.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "tug-operations",
+       {
+        "fit": 4,
+        "why": "This is the exact thing you watch: a few small boats with engines far bigger than they look, pushing something that would crush them, with one person on the bridge deciding how it goes.",
+        "kind": "area",
+        "name": "Tug operations",
+        "doubt": "Harbour tug work is the same berthing job done carefully many times a day. If repetition is what kills you, this could bore you the way the bracket did.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "The tugs. Four small ones moving something a thousand times heavier.",
+        "refused_with": ""
+       }
+      ],
+      [
+       "harbour-tug-master",
+       {
+        "fit": 4,
+        "why": "You would be the one giving the order on where the tug pushes and when it lets go, with a 400 metre ship depending on you getting it right.",
+        "kind": "job",
+        "name": "Harbour tug master",
+        "doubt": "You start on deck and work up over years, and much of the job is routine moves rather than the dramatic ones.",
+        "merges": [],
+        "parent": "Tug operations",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bridge-erection-engineer",
+       {
+        "fit": 3,
+        "why": "You would plan and sometimes execute the lift of a span that weighs thousands of tonnes, with a small crew and no room for error.",
+        "kind": "job",
+        "name": "Bridge erection engineer",
+        "doubt": "You would plan and sometimes execute the lift of a span that weighs thousands of tonnes, but the dramatic lift is rare, and most days are calculations, permits and coordination.",
+        "merges": [],
+        "parent": "Heavy civil engineering",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "tunnel-boring-machine-operator",
+       {
+        "fit": 2,
+        "why": "You would control a machine the size of a building that moves metres per day, and what happens if it stops is your problem.",
+        "kind": "job",
+        "name": "Tunnel boring machine operator",
+        "doubt": "You would control a machine the size of a building, but the work is slow and repetitive, and you are underground for long shifts.",
+        "merges": [],
+        "parent": "Heavy civil engineering",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "national-grid-control",
+       {
+        "fit": 3,
+        "why": "You would be in a room where a handful of people decide how power moves across a country, and one wrong call can black out a city.",
+        "kind": "area",
+        "name": "National grid control",
+        "doubt": "You would be in a room where a handful of people decide how power moves across a country, but the job is mostly monitoring screens, and the decisions are constrained by strict procedures.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "grid-control-room-operator",
+       {
+        "fit": 3,
+        "why": "You would sit with the switches and decide load, exactly the who decides question you ask about ships.",
+        "kind": "job",
+        "name": "Grid control room operator",
+        "doubt": "You would sit with the switches and decide load, but shift work and strict procedure leave little room for improvisation.",
+        "merges": [],
+        "parent": "National grid control",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "storm-surge-barrier-operator",
+       {
+        "fit": 3,
+        "why": "You would be one of the few who decide when to close a huge gate and hold back the sea.",
+        "kind": "job",
+        "name": "Storm surge barrier operator",
+        "doubt": "You would be one of the few who decide when to close a huge gate and hold back the sea, but the job is quiet most of the time, and the barrier may only be used a few times a year.",
+        "merges": [],
+        "parent": "National grid control",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "spacecraft-operations-engineer",
+       {
+        "fit": 3,
+        "why": "You monitor a machine you cannot touch and decide what it does next.",
+        "kind": "job",
+        "name": "Spacecraft operations engineer",
+        "doubt": "You monitor a machine you cannot touch and decide what it does next, but it is mostly telemetry and procedures, not the launch itself, and the machine is not 400 metres.",
+        "merges": [],
+        "parent": "Launch and mission operations",
+        "because": [
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "spmt-operator",
+       {
+        "fit": 3,
+        "why": "You would drive a self-propelled modular transporter carrying something that would crush a house.",
+        "kind": "job",
+        "name": "SPMT operator",
+        "doubt": "You would drive a self-propelled modular transporter carrying something that would crush a house, but the moves are slow and carefully scripted, and you are one of a team, not the one who decides.",
+        "merges": [],
+        "parent": "Heavy lift and transport",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "explosives-technician",
+       {
+        "fit": 2,
+        "why": "You would place and fire the charges that bring down something enormous.",
+        "kind": "job",
+        "name": "Explosives technician",
+        "doubt": "You would place and fire the charges that bring down something enormous, but you follow the engineer's plan rather than making the decision, and the work is highly regulated.",
+        "merges": [],
+        "parent": "Demolition and decommissioning",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "ice-management-specialist",
+       {
+        "fit": 3,
+        "why": "You would help tow icebergs away from platforms, a small team moving something enormous.",
+        "kind": "job",
+        "name": "Ice management specialist",
+        "doubt": "You would help tow icebergs away from platforms, a small team moving something enormous, but very few jobs, extreme conditions, and the work is seasonal.",
+        "merges": [],
+        "parent": "Expedition and field engineering",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "film-and-tv-rigging",
+       {
+        "fit": 2,
+        "why": "You would move building-sized props and set pieces with a small crew, and each shot is a new problem.",
+        "kind": "area",
+        "name": "Film and TV rigging",
+        "doubt": "You would move building-sized props and set pieces with a small crew, and each shot is a new problem, but the scale is temporary and the work is freelance and insecure.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Small team, huge object",
+         "Bored by small repeat work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "practical-rigger-on-set",
+       {
+        "fit": 2,
+        "why": "You would rig and move large set pieces, and what happens if it fails is on you.",
+        "kind": "job",
+        "name": "Practical rigger on set",
+        "doubt": "You would rig and move large set pieces, and what happens if it fails is on you, but long hours, freelance, and the machines are not the 400 metre kind.",
+        "merges": [],
+        "parent": "Film and TV rigging",
+        "because": [
+         "Small team, huge object",
+         "Bored by small repeat work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "port-captain",
+       {
+        "fit": 4,
+        "why": "You would be the person in the port who decides which 400 metre ship moves when, which tug goes where, and what happens when the schedule breaks. It is the who decides question applied to the exact ships you watch, with a small team and immediate consequences.",
+        "kind": "job",
+        "name": "Port captain",
+        "doubt": "You would be responsible for the whole port's safety and flow, which means paperwork, meetings and being blamed when weather or a late ship ruins the plan, and you would be ashore, not on the water.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "offshore-installation-manager",
+       {
+        "fit": 4,
+        "why": "You are the person in charge of a huge offshore platform, deciding what happens when something goes wrong, with a small team and real consequences.",
+        "kind": "job",
+        "name": "Offshore installation manager",
+        "doubt": "You would be in charge of a huge offshore platform, but the role is mostly managing people and paperwork, and you need years of experience to get there.",
+        "merges": [],
+        "parent": "Large machine control",
+        "because": [
+         "Scale and control",
+         "Small team, huge object",
+         "Hands on the machine",
+         "Drawn to the failure"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "offshore-wind-technician",
+       {
+        "fit": 3,
+        "why": "You climb a machine the size of a building, in a small team, and when something fails you are the one up there rather than watching a status light. You asked for a helmet.",
+        "kind": "job",
+        "name": "Offshore wind technician",
+        "doubt": "You would be up the tower with the helmet you asked for, but the failure you are drawn to is rare and usually handled from shore, so most of your days would be scheduled maintenance in fair weather.",
+        "merges": [],
+        "parent": "Large machine control",
+        "because": [
+         "Hands on the machine",
+         "Small team, huge object",
+         "Drawn to the failure"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "power-plant-field-operator",
+       {
+        "fit": 4,
+        "why": "The same turbines as the control room job, but you are out on the plant with a helmet, walking the machine, opening valves, and you are one of the few who goes toward the noise when something trips.",
+        "kind": "job",
+        "name": "Power plant field operator",
+        "doubt": "You would walk the machine with a helmet and go toward the noise when it trips, but the rounds are routine and strict procedure leaves little room for the improvisation you enjoy.",
+        "merges": [],
+        "parent": "Large machine control",
+        "because": [
+         "Hands on the machine",
+         "Drawn to the failure",
+         "Scale and control"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dry-dock-engineering",
+       {
+        "fit": 4,
+        "why": "A 400 metre ship out of the water is the object you watch, close enough to touch, with a small team deciding how it gets repaired and what happens if the job goes wrong.",
+        "kind": "area",
+        "name": "Dry dock engineering",
+        "doubt": "A 400 metre ship out of the water is the object you watch close enough to touch, but shipyard work is weather dependent, deadline driven and often in old industrial sites, and you would be on the ship rather than watching it move.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Hands on the machine",
+         "Small team, huge object",
+         "Drawn to the failure"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dry-dock-engineer",
+       {
+        "fit": 4,
+        "why": "You walk around a ship that would normally crush a house, deciding what gets opened, cut and replaced, with the consequence of a bad call right in front of you.",
+        "kind": "job",
+        "name": "Dry dock engineer",
+        "doubt": "You would stand next to a ship that would crush a house, but much of the job is inspection reports and contractor coordination, and the ship is stationary, not the one you watch turn.",
+        "merges": [],
+        "parent": "Dry dock engineering",
+        "because": [
+         "Hands on the machine",
+         "Drawn to the failure",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "emergency-response-and-disaster-engineering",
+       {
+        "fit": 4,
+        "why": "You are pulled to what happens if the engine stops, and this is that question as a job: a small team arriving at a huge failure, deciding under pressure with no script. It matches the salvage pull but extends it to structures, floods and industrial accidents, where your mechanical engineering is directly useful.",
+        "kind": "area",
+        "name": "Emergency response and disaster engineering",
+        "doubt": "You would arrive at a huge failure with a small team and decide under pressure with no script, but you would be on call and sent to the worst places at the worst times, the work is often bureaucratic between emergencies, and you would see people in bad moments.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Drawn to the failure",
+         "Small team, huge object",
+         "Hands on the machine"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heavy-recovery-and-emergency-response-engineer",
+       {
+        "fit": 4,
+        "why": "You are pulled to what happens if the engine stops, and this is that question as a job: a small team arriving at a huge failure, deciding under pressure with no script, with your mechanical engineering directly useful and your helmet on.",
+        "kind": "job",
+        "name": "Heavy recovery and emergency response engineer",
+        "doubt": "You would be the one deciding at a huge failure with your mechanical engineering directly useful and your helmet on, but you would be on call and sent to the worst places at the worst times, and between emergencies the work is often bureaucratic.",
+        "merges": [],
+        "parent": "Emergency response and disaster engineering",
+        "because": [
+         "Drawn to the failure",
+         "Hands on the machine",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "marine-engineer",
+       {
+        "fit": 4,
+        "why": "You are the person who knows what happens if the engine stops, because you keep it from stopping.",
+        "kind": "job",
+        "name": "Marine engineer",
+        "doubt": "You would know what happens if the engine stops because you keep it from stopping, but that means long hitches away from home and hot noisy engine rooms, not the view from the bridge.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Drawn to the failure",
+         "Hands on the machine",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "engine-room-watch",
+       {
+        "fit": 4,
+        "why": "You are the person in the engine room of a large ship, keeping it running and fixing problems as they happen, with the helmet and noise you want.",
+        "kind": "job",
+        "name": "Engine room watch",
+        "doubt": "You would be in the engine room with the helmet and noise you want, but long hitches away from home and starting at the bottom of the engine department may not suit you.",
+        "merges": [],
+        "parent": "Port and marine operations",
+        "because": [
+         "Hands on the machine",
+         "Drawn to the failure",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "salvage-and-towage",
+       {
+        "fit": 4,
+        "why": "Emergency towing is where the what happens if the engine stops question becomes your actual job: a small crew, a huge casualty, and decisions made with no script.",
+        "kind": "area",
+        "name": "Salvage and towage",
+        "doubt": "Emergency towing is where your what happens if the engine stops question becomes the actual job, but there are very few openings, long standby, and you get called at the worst possible time in the worst possible weather.",
+        "merges": [],
+        "parent": "Tug operations",
+        "because": [
+         "Drawn to the failure",
+         "Small team, huge object",
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "salvage-master",
+       {
+        "fit": 4,
+        "why": "You would be the one deciding how to tow a disabled ship or refloat a grounded one, with no two jobs the same.",
+        "kind": "job",
+        "name": "Salvage master",
+        "doubt": "You would be the one deciding how to tow a disabled ship or refloat a grounded one with no two jobs the same, but you start on deck and work up over years, and the work is dangerous and unpredictable.",
+        "merges": [],
+        "parent": "Salvage and towage",
+        "because": [
+         "Drawn to the failure",
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heavy-civil-engineering",
+       {
+        "fit": 3,
+        "why": "You would be on sites where a bridge span or tunnel segment is moved by a handful of operators, and one decision can stop the job.",
+        "kind": "area",
+        "name": "Heavy civil engineering",
+        "doubt": "The work is often months of planning for one lift, and you may spend more time in meetings than at the controls.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Seeing the finished thing",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like when I see the bridge finished also",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bridge-construction-engineer",
+       {
+        "fit": 4,
+        "why": "You said you like seeing the bridge finished. This is the job where you are on the site while the span goes up, and you are the one who knows whether it will hold.",
+        "kind": "job",
+        "name": "Bridge construction engineer",
+        "doubt": "Most days are calculations, permits and site meetings, and the span goes up once.",
+        "merges": [],
+        "parent": "Large structure construction",
+        "because": [
+         "Seeing the finished thing",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like when I see the bridge finished also",
+        "refused_with": ""
+       }
+      ],
+      [
+       "offshore-wind-installation-engineer",
+       {
+        "fit": 4,
+        "why": "You assemble a machine the size of a building out at sea, small crew, helmet on, and when the last blade is on it is standing there because of you.",
+        "kind": "job",
+        "name": "Offshore wind installation engineer",
+        "doubt": "Weather decides your calendar, and you are away from home for weeks at a time.",
+        "merges": [],
+        "parent": "Large structure construction",
+        "because": [
+         "Seeing the finished thing",
+         "Small team, huge object",
+         "Hands on the machine"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "large-structure-construction",
+       {
+        "fit": 4,
+        "why": "You said you like seeing the bridge finished, and this is the area where a small team puts a huge thing there and you can stand back when it is done.",
+        "kind": "area",
+        "name": "Large structure construction",
+        "doubt": "You would be on site while the thing goes up, but the finished moment you love comes months after your part is done, and most of the programme is coordination and weather delays rather than the decision you are pulled to.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Seeing the finished thing",
+         "Hands on the machine",
+         "Small team, huge object",
+         "Drawn to the failure"
+        ],
+        "liked_with": "I like when I see the bridge finished also",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dam-construction-engineer",
+       {
+        "fit": 3,
+        "why": "You would be on site while a structure that holds back a river goes up, and you would know whether it will hold.",
+        "kind": "job",
+        "name": "Dam construction engineer",
+        "doubt": "You would know whether the dam holds, but the work is years of concrete quality and permits in a remote valley, and the failure you are drawn to is the one thing everyone spends the whole project preventing.",
+        "merges": [],
+        "parent": "Large structure construction",
+        "because": [
+         "Seeing the finished thing",
+         "Hands on the machine",
+         "Scale and control"
+        ],
+        "liked_with": "I like when I see the bridge finished also",
+        "refused_with": ""
+       }
+      ],
+      [
+       "skyscraper-erection-engineer",
+       {
+        "fit": 3,
+        "why": "You would be on site while a building goes up floor by floor, and you would stand back when the frame tops out.",
+        "kind": "job",
+        "name": "Skyscraper erection engineer",
+        "doubt": "You would stand back when the frame tops out, but most days are inspections and coordination, and the topping out happens once in a project that lasts years.",
+        "merges": [],
+        "parent": "Large structure construction",
+        "because": [
+         "Seeing the finished thing",
+         "Hands on the machine",
+         "Scale and control"
+        ],
+        "liked_with": "I like when I see the bridge finished also",
+        "refused_with": ""
+       }
+      ],
+      [
+       "offshore-platform-installation-engineer",
+       {
+        "fit": 4,
+        "why": "You would assemble a machine the size of a building at sea, with a small crew and a helmet, and when the last module is on it stands because of you.",
+        "kind": "job",
+        "name": "Offshore platform installation engineer",
+        "doubt": "You would assemble a building-sized machine at sea with a helmet on, but weather decides your calendar and you are away from home for weeks, so the small-team pull comes with a small world.",
+        "merges": [],
+        "parent": "Large structure construction",
+        "because": [
+         "Seeing the finished thing",
+         "Hands on the machine",
+         "Small team, huge object",
+         "Drawn to the failure"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "tunnel-boring-machine-field-engineer",
+       {
+        "fit": 3,
+        "why": "A machine the size of a building, a small crew underground, and when the cutterhead seizes you are one of the few who has to act, with your mechanical engineering directly useful and your helmet on.",
+        "kind": "job",
+        "name": "Tunnel boring machine field engineer",
+        "doubt": "You would be one of the few who acts when the cutterhead seizes, but you are underground for long shifts in a slow, repetitive advance, and the dramatic failure is exactly what the whole site is trying to prevent.",
+        "merges": [],
+        "parent": "Heavy civil engineering",
+        "because": [
+         "Drawn to the failure",
+         "Hands on the machine",
+         "Scale and control",
+         "Seeing the finished thing"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "demolition-and-decommissioning",
+       {
+        "fit": 4,
+        "why": "You said demolition is very nice, and this is the area where a structure falls exactly because someone decided how, with a small crew and no two jobs the same.",
+        "kind": "area",
+        "name": "Demolition and decommissioning",
+        "doubt": "You said it is very nice, and every job is different, but the work is dangerous, heavily regulated and often seasonal, so the decision you are pulled to is surrounded by months of paperwork.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Drawn to the failure",
+         "Seeing the finished thing",
+         "Scale and control",
+         "Bored by small repeat work"
+        ],
+        "liked_with": "Demolition I never thought about, that is very nice",
+        "refused_with": ""
+       }
+      ],
+      [
+       "demolition-engineer",
+       {
+        "fit": 3,
+        "why": "You decide how a structure falls, and what happens if it does not go to plan is your problem, often on site with a small crew.",
+        "kind": "job",
+        "name": "Demolition engineer",
+        "doubt": "You would decide how a structure falls, but most of the job is surveys, permits and modelling, and the explosion is a rare, regulated moment rather than the daily work.",
+        "merges": [],
+        "parent": "Demolition and decommissioning",
+        "because": [
+         "Drawn to the failure",
+         "Scale and control",
+         "Hands on the machine"
+        ],
+        "liked_with": "Demolition I never thought about, that is very nice",
+        "refused_with": ""
+       }
+      ],
+      [
+       "structural-failure-investigator",
+       {
+        "fit": 3,
+        "why": "You would arrive after a bridge, building or dam has failed and work out why, which is the failure question you ask about ships turned into a profession.",
+        "kind": "job",
+        "name": "Structural failure investigator",
+        "doubt": "You would work the failure question you ask about ships, but you arrive after the fact, and the job is report writing and legal scrutiny rather than hands on the machine.",
+        "merges": [],
+        "parent": "Emergency response and disaster engineering",
+        "because": [
+         "Drawn to the failure",
+         "Seeing the finished thing",
+         "Scale and control"
+        ],
+        "liked_with": "When the machine stopped at the factory that was the only good day",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heavy-recovery-engineer",
+       {
+        "fit": 4,
+        "why": "You would be one of the few who arrives when something enormous has stopped or fallen, deciding how to lift or move it with what you have.",
+        "kind": "job",
+        "name": "Heavy recovery engineer",
+        "doubt": "You would be one of the few who arrives when something enormous has stopped, but you are on call and sent to the worst places at the worst times, and between emergencies the work is bureaucratic.",
+        "merges": [],
+        "parent": "Emergency response and disaster engineering",
+        "because": [
+         "Drawn to the failure",
+         "Hands on the machine",
+         "Small team, huge object"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heavy-lift-and-transport",
+       {
+        "fit": 3,
+        "why": "You would move thousand tonne modules by road or sea with a small team and a single decision maker, which is the tug ratio on land.",
+        "kind": "area",
+        "name": "Heavy lift and transport",
+        "doubt": "You would move thousand tonne modules with a small team, but the engineering is mostly spreadsheets, rigging diagrams and permits, and the moment of the lift belongs to someone else.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Small team, huge object",
+         "Scale and control",
+         "Hands on the machine"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heavy-lift-engineer",
+       {
+        "fit": 3,
+        "why": "You plan how thousand tonne modules leave a quay and land on a deck, and you are often on site when the lift happens.",
+        "kind": "job",
+        "name": "Heavy lift engineer",
+        "doubt": "You would plan how thousand tonne modules move and often be on site when the lift happens, but the moment of the lift belongs to the operator, not you.",
+        "merges": [],
+        "parent": "Heavy lift and transport",
+        "because": [
+         "Small team, huge object",
+         "Scale and control"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "rigging-crew-on-a-lift",
+       {
+        "fit": 4,
+        "why": "You are on the deck or the site, physically rigging and moving enormous loads with a small team, and if something fails you are right there.",
+        "kind": "job",
+        "name": "Rigging crew on a lift",
+        "doubt": "You would be on site physically rigging enormous loads and right there if something fails, but you follow the lift plan rather than making the strategic decision, and the work is physically demanding and weather dependent.",
+        "merges": [],
+        "parent": "Heavy lift and transport",
+        "because": [
+         "Hands on the machine",
+         "Small team, huge object",
+         "Drawn to the failure"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "expedition-and-field-engineering",
+       {
+        "fit": 4,
+        "why": "You would work on remote sites where conditions rewrite the plan daily and a small team solves problems as they come.",
+        "kind": "area",
+        "name": "Expedition and field engineering",
+        "doubt": "You would work on remote sites where conditions rewrite the plan daily, but the machine may be smaller than the ships you watch, and the work is physically hard and often away from home.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Hands on the machine",
+         "Drawn to the failure",
+         "Bored by small repeat work"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "field-engineer-on-remote-sites",
+       {
+        "fit": 4,
+        "why": "You are the one on site when something breaks, deciding how to fix it with what you have, often in a small team far from base.",
+        "kind": "job",
+        "name": "Field engineer on remote sites",
+        "doubt": "You would be the one on site when something breaks, deciding how to fix it with what you have, but the machines may be smaller than the 400 metre ships you watch, and the isolation can wear you down.",
+        "merges": [],
+        "parent": "Expedition and field engineering",
+        "because": [
+         "Hands on the machine",
+         "Drawn to the failure",
+         "Bored by small repeat work"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "launch-and-mission-operations",
+       {
+        "fit": 3,
+        "why": "Rockets and their control rooms are the purest version of huge machines under human command, and a launch is the failure question with everything at stake.",
+        "kind": "area",
+        "name": "Launch and mission operations",
+        "doubt": "Rockets are the purest version of huge machines under human command, but there are few jobs, a high entry bar, and long waits between launches, so the pull may not survive the scarcity.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Scale and control",
+         "Drawn to the failure",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "launch-vehicle-systems-engineer",
+       {
+        "fit": 3,
+        "why": "Mechanical engineering feeds directly into the engines and structures you would be responsible for, and you are often at the pad or in the control room during tests.",
+        "kind": "job",
+        "name": "Launch vehicle systems engineer",
+        "doubt": "Your mechanical engineering feeds directly into the engines and structures, but deep specialisation means years before you touch anything flight critical, and the who decides question belongs to others.",
+        "merges": [],
+        "parent": "Launch and mission operations",
+        "because": [
+         "Scale and control",
+         "Drawn to the failure",
+         "Hands on the machine"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mine-and-quarry-operations",
+       {
+        "fit": 3,
+        "why": "Enormous digging and hauling machines run on decisions made in a dispatch room, and a few people control the whole pit.",
+        "kind": "area",
+        "name": "Mine and quarry operations",
+        "doubt": "Enormous machines run on decisions made in a dispatch room, but remote locations and the heavy industrial environment may wear you out before the scale pays off.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Scale and control",
+         "Small team, huge object"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mine-dispatch-controller",
+       {
+        "fit": 3,
+        "why": "You decide which giant truck goes where, the same who decides question at a different scale, and you are on site rather than in a distant office.",
+        "kind": "job",
+        "name": "Mine dispatch controller",
+        "doubt": "You would decide which giant truck goes where and be on site rather than in a distant office, but it is repetitive optimisation rather than one dramatic machine, and the trucks are not 400 metres.",
+        "merges": [],
+        "parent": "Mine and quarry operations",
+        "because": [
+         "Scale and control",
+         "Hands on the machine"
+        ],
+        "liked_with": "I like to be where the thing is, with a helmet",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dragline-or-shovel-operator",
+       {
+        "fit": 2,
+        "why": "You personally control a machine the size of a building.",
+        "kind": "job",
+        "name": "Dragline or shovel operator",
+        "doubt": "You would personally control a machine the size of a building, but your hands are on the levers, not the strategy, and isolated sites mean the scale comes with a small world.",
+        "merges": [],
+        "parent": "Mine and quarry operations",
+        "because": [
+         "Hands on the machine",
+         "Scale and control"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "You are not only pulled to the moment of decision; you are pulled to the moment something goes wrong, and you would rather be one of the few who has to act than one of the many who watch. The last turns stayed in ships and the water, which is one corner of that pull, not the whole of it.\nThe talk has stayed in Ships and the water: tugs, salvage, port operations, pilotage.. Look up from it next: Small team, huge object away from the water: power plant control room, mine dispatch, heavy lift and transport, launch and mission operations, demolition and decommissioning.\nAsked and passed over, so closed: what you actually watch for in the app",
+    "citations": []
+   }
+  }
+ ]
+}

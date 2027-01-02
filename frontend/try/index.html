@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test people</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171116);--ink:light-dark(#1a0f14,#fbf1f2);--inv:light-dark(#fff,#1a0f14);--quiet:light-dark(#6a5c64,#b9aab2);--line:light-dark(#eadfe3,#382b33)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;max-width:760px;margin:auto;padding:40px 20px 64px}
+h1{font:800 34px/1 Gabarito,sans-serif;letter-spacing:-.02em}
+h1+p{color:var(--quiet);margin:10px 0 28px;max-width:58ch}
+li{list-style:none;display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center;border-top:1px solid var(--line);padding:18px 0}
+ul{padding:0}li li{display:list-item;list-style:disc;border:0;padding:0}li ul{padding-left:20px}
+h2{font:700 21px/1.2 Gabarito,sans-serif}
+button{font:600 15px/1 Figtree,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:22px;background:var(--ink);color:var(--inv);cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+details{grid-column:1/-1;color:var(--quiet)}
+summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+details p{max-width:62ch}details b{color:var(--ink)}
+</style>
+</head>
+<body>
+<h1>Test people</h1>
+<p>Each one is invented and has already talked to the coach. Opening one gives you a fresh copy in a new tab. Your own map is not touched.</p>
+<p id="state" role="status"></p>
+<ul id="people"></ul>
+<script>
+'use strict';
+const list = document.getElementById('people'), state = document.getElementById('state');
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+function row(p) {
+  const button = el('button', { textContent: 'Open map', ariaLabel: `Open ${p.name}'s map` });
+  button.onclick = async () => {
+    // The tab is opened by the click itself, because browsers block one opened later.
+    const tab = window.open('', '_blank');
+    button.disabled = true;
+    state.textContent = '';
+    try {
+      const res = await fetch(`/people/${p.id}`, { method: 'POST' });
+      if (!res.ok) throw new Error(res.status);
+      const url = '/map/?as=' + (await res.json()).user_id;
+      if (tab) tab.location = url; else location.href = url;
+    } catch (err) {
+      console.error(err);
+      tab?.close();
+      state.textContent = `${p.name}'s map didn't open. Try again.`;
+    }
+    button.disabled = false;
+  };
+  const a = p.answer;
+  return el('li', {}, el('div', {}, el('h2', { textContent: `${p.name}, ${p.age}` }), el('p', { textContent: p.story })), button,
+    el('details', {}, el('summary', { textContent: 'What the map should have found (look after you have tried it)' }),
+      el('p', {}, el('b', { textContent: 'What drives them: ' }), a.drives),
+      el('p', {}, el('b', { textContent: 'Should open:' })), el('ul', {}, ...a.should_open.map(x => el('li', { textContent: x }))),
+      el('p', {}, el('b', { textContent: 'Easy mistake: ' }), a.trap)));
+}
+fetch('/people').then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(all => list.append(...all.map(row)))
+  .catch(err => { console.error(err); state.textContent = 'The list did not load. Reload the page.'; });
+</script>
+</body>
+</html>
