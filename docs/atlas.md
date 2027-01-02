@@ -50,7 +50,7 @@ The map is saved with the newest turn, so there is no new table.
 - **Scrolling** changes one number, how far apart places are drawn: out, blobs run into one drop;
   in, they part. Nothing is rearranged by it. Zooming in on a blob keeps what it is connected to
   on screen while the rest moves on. Dragging the ground moves the map. Dragging a blob moves it
-  and what hangs from it; where it is put is kept on the device (`cc_places`). Pinching zooms, one
+  and what hangs from it; where it is put is kept on the device (`cc_places_…`). Pinching zooms, one
   tap opens, two taps branch, and two taps on an open question about them mean yes.
 - **Drawing** (`liquid.js`) must not depend on what else is in view: blobs are drawn in the order
   of the map and each has its own phase, or outlines jump as the map moves.

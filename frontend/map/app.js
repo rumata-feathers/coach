@@ -110,8 +110,7 @@ let focus = null;               // the blob being looked at: what it is connecte
 let places = { work: {}, me: {} };
 function loadPlaces() {
   try {
-    const kept = JSON.parse(store.get('cc_places') || '{}');
-    if (kept.user === userId) places = { work: {}, me: {}, ...kept.places };
+    places = { work: {}, me: {}, ...JSON.parse(store.get('cc_places_' + userId) || '{}') };
   } catch (err) { console.error(err); }
 }
 const hanging = key => [...blobs.values()].filter(b => b.from === key && b.key !== key);
@@ -449,7 +448,7 @@ function drop() {
     const b = blobs.get(k);
     if (k === key || places[view][k] || (key[0] === 'r' || key[0] === 'h') && b.from === key) places[view][k] = { x: b.home.x, y: b.home.y };
   }
-  store.set('cc_places', JSON.stringify({ user: userId, places }));
+  store.set('cc_places_' + userId, JSON.stringify(places));
   learnedTo('move');
   layout();
 }
