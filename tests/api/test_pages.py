@@ -18,6 +18,7 @@ from career_coach.api.main import app
         ("/?mentor", "Career Coach"),
         ("/v2", "Career Coach"),
         ("/try/", "Test people"),
+        ("/compare/", "Which is better?"),
     ],
 )
 async def test_every_address_opens_its_page(path: str, title: str) -> None:

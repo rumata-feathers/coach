@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import random
 from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any
 from uuid import UUID
@@ -20,6 +21,16 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from career_coach.api.limiter import limiter
+from career_coach.atlas.compare import (
+    Marks,
+    Results,
+    Round,
+    Score,
+    comparable,
+    draw,
+    results,
+    save,
+)
 from career_coach.atlas.models import Liking
 from career_coach.atlas.people import Person, open_copy, people
 from career_coach.atlas.pipeline import AtlasPipeline
@@ -331,6 +342,36 @@ async def open_person(request: Request, person_id: str) -> CreateUserResponse:
     if person_id not in people():
         raise HTTPException(status_code=404, detail=f"Nobody called {person_id}.")
     return CreateUserResponse(user_id=await open_copy(person_id))
+
+
+@router.get("/comparisons", tags=["testing"])
+async def who_to_compare() -> dict[str, str]:
+    """Names of the people at least two versions have talked to, by id."""
+    return {p.id: p.name for p in people().values() if len(comparable(p.id)) > 1}
+
+
+@router.get("/comparisons/results", tags=["testing"])
+async def comparison_results() -> Results:
+    """Which version people preferred, and how each did against the hidden answers."""
+    return await results()
+
+
+@router.get("/comparisons/{person_id}", tags=["testing"])
+async def comparison(person_id: str) -> Round:
+    """Two versions' suggestions for one person, mixed."""
+    if person_id not in people() or len(comparable(person_id)) < 2:
+        raise HTTPException(status_code=404, detail="Nothing to compare.")
+    return draw(person_id, random.Random())
+
+
+@router.post("/comparisons", status_code=201, tags=["testing"])
+@limiter.limit("60/hour")
+async def compared(request: Request, body: Marks) -> list[Score]:
+    """Keep someone's marks, and say how each version did."""
+    known = comparable(body.person) if body.person in people() else []
+    if len(set(body.sides)) < 2 or not set(body.sides) <= set(known):
+        raise HTTPException(status_code=404, detail="Nothing to compare.")
+    return await save(body)
 
 
 async def turn_event_stream(
