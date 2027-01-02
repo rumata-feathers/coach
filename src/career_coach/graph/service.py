@@ -18,12 +18,14 @@ from career_coach.graph.models import (
     CheckedLink,
     GraphCheckInput,
     GraphCheckOutput,
+    Nearby,
     NodeKind,
     Offered,
     Related,
     name_key,
 )
 from career_coach.graph.repo import GraphRepo
+from career_coach.graph.seed import seed
 from career_coach.llm.factory import LLMFactory
 from career_coach.memory.embeddings import EmbeddingsClient
 
@@ -31,7 +33,7 @@ logger = logging.getLogger("career_coach.graph")
 
 _LOOKUP_SECONDS = 3.0
 _EMBED_SECONDS = 1.5  # a slow embedder costs only the unknown wordings
-_CLOSE = 0.35  # cosine distance within which an unknown wording still counts as the idea
+_CLOSE = 0.45  # cosine distance within which an unknown wording still counts as the idea
 _NEIGHBOURS = 6
 _MAX_NAME = 60
 # A second guard after the checker: a general name has no owner, number or contact in it.
@@ -101,6 +103,8 @@ class JobGraph:
         ideas, links = _collect(finds)
         if not ideas:
             return
+        if await self._repo.empty():
+            await seed(self._repo, self._embeddings)
         known = await self._repo.known(list(ideas))
         fresh = [n for n in ideas if name_key(n) not in known]
         links = await self._repo.missing(links)
@@ -110,7 +114,9 @@ class JobGraph:
         near = await asyncio.gather(*(self._repo.near(v, limit=_NEIGHBOURS) for v in vectors))
         asked = GraphCheckInput(
             ideas=[
-                Candidate(name=n, kind=ideas[n], near=[k.name for k in close])
+                Candidate(
+                    name=n, kind=ideas[n], near=[Nearby(name=k.name, kind=k.kind) for k in close]
+                )
                 for n, close in zip(fresh, near, strict=True)
             ],
             links=links,
@@ -134,6 +140,11 @@ class JobGraph:
                 if x.source in names and x.target in names
             ],
         )
+
+
+def _alike(one: NodeKind, other: NodeKind) -> bool:
+    """Whether two kinds can be one idea. A job and your own business in it can."""
+    return one == other or {one, other} == {"job", "own"}
 
 
 def _collect(finds: list[Offered]) -> tuple[dict[str, NodeKind], list[CandidateLink]]:
@@ -194,12 +205,18 @@ def _passed(
             or _CONTACT.search(name)
         ):
             continue
+        if ruling.personal and name_key(name) == name_key(idea.name):
+            continue  # personal, yet not rewritten
         same_as = ""
         if ruling.verdict == "same":
-            options = {name_key(x): x for x in idea.near} | taken
+            options = {name_key(x.name): x.name for x in idea.near} | taken
             same_as = options.get(name_key(ruling.same_as), "")
             if not same_as:
                 continue
+            kinds = {name_key(x.name): x.kind for x in idea.near}
+            kinds |= {name_key(x.name): x.kind for x in checked}
+            if not _alike(idea.kind, kinds[name_key(same_as)]):
+                same_as = ""  # a field and a job inside it stay two ideas
         names[idea.name] = name
         if name_key(name) in taken:
             continue

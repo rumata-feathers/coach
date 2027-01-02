@@ -10,10 +10,17 @@ import pytest
 from career_coach.graph import JobGraph
 from career_coach.graph.models import CandidateLink, CheckedIdea, CheckedLink
 from career_coach.graph.repo import GraphRepo
+from career_coach.graph.seed import seed
 from career_coach.llm.factory import LLMFactory
 from career_coach.llm.mock import MockLLMClient
 
 pytestmark = pytest.mark.asyncio
+
+
+def _factory() -> LLMFactory:
+    factory = LLMFactory()
+    factory.register_client("huggingface", MockLLMClient())
+    return factory
 
 
 def _vector(axis: int) -> list[float]:
@@ -58,9 +65,7 @@ async def test_finds_are_merged_linked_and_found_again(
 
     embeddings = AsyncMock()
     embeddings.embed_many.return_value = [_vector(0)]
-    factory = LLMFactory()
-    factory.register_client("huggingface", MockLLMClient())
-    graph = JobGraph(factory, embeddings=embeddings)
+    graph = JobGraph(_factory(), embeddings=embeddings)
     direct = await graph.related(["Tax lien investor"])
     assert [(r.name, r.through) for r in direct] == [("Property investing", "")]
     wider = {r.name: r for r in await graph.related(["Tax lien investor"], reach=0.5)}
@@ -76,6 +81,22 @@ async def test_finds_are_merged_linked_and_found_again(
         CandidateLink(source="Buying assets", target="Auctioneer", relation="gives"),
     ]
     assert await repo.missing(links) == links[1:]
+
+
+async def test_an_empty_graph_is_stocked_once(
+    migrated_db: str, db_conn: asyncpg.Connection
+) -> None:
+    await db_conn.execute("TRUNCATE graph_nodes CASCADE")
+    repo, embeddings = GraphRepo(), AsyncMock()
+    embeddings.embed_many.side_effect = lambda names: [_vector(0) for _ in names]
+    assert await repo.empty()
+    await seed(repo, embeddings)
+    stocked = await db_conn.fetchval("SELECT count(*) FROM graph_nodes")
+    await seed(repo, embeddings)
+    assert stocked == await db_conn.fetchval("SELECT count(*) FROM graph_nodes") > 300
+    fields = await JobGraph(_factory(), embeddings=embeddings).related(["Finance"], limit=5)
+    assert len(fields) == 5
+    await db_conn.execute("TRUNCATE graph_nodes CASCADE")
 
 
 async def test_only_the_server_can_read_the_graph(db_conn: asyncpg.Connection) -> None:

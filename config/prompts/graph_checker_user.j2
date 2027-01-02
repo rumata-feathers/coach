@@ -1,10 +1,10 @@
 IDEAS
 {% for idea in ideas %}
-{{ loop.index }}. {{ idea.name | tojson }} ({{ idea.kind }}){% if idea.near %} Already in the atlas: {{ idea.near | tojson }}{% endif %}
+{{ loop.index }}. {{ idea.name | tojson }} ({{ idea.kind }}){% if idea.near %} Already in the atlas: {% for x in idea.near %}{{ x.name | tojson }} ({{ x.kind }}){{ ", " if not loop.last }}{% endfor %}{% endif %}
 
 {% endfor %}
 
-LINKS
+LINKS (names that are not among the ideas above are already in the atlas)
 {% for link in links %}
 {{ loop.index }}. {{ link.source | tojson }} {{ link.relation }} {{ link.target | tojson }}
 {% else %}
