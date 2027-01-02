@@ -652,6 +652,8 @@ async function send(raw, { stream = null, again = false } = {}) {
       const settled = { response: data.response, session_id: data.session_id, citations: data.citations, map: data.portrait };
       if (!replied) reply(settled);
       else if (me === turn) grown(take(data.portrait));
+      // The stream stays open while the server tidies up; for the person it is done.
+      if (me === turn) { status(''); growing = null; kick(); }
     }
     if (!replied) throw new Error('no reply');
   } catch (err) {

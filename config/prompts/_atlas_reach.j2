@@ -1,7 +1,7 @@
 {% if t.reach < 0.25 %}
-Stay right beside it: only what connects to it directly, the closest neighbours and the parts it is made of. A few.
+Stay right beside it: only what connects to it directly, the closest neighbours and the parts it is made of. Very few: only the ones they would miss if they were not there.
 {% elif t.reach < 0.5 %}
-Stay near: its neighbours, and what shares most of what makes it what it is.
+Stay near: its neighbours, and what shares most of what makes it what it is. A short list, best first.
 {% elif t.reach < 0.75 %}
 Go some way: neighbours, and the same pull in fields that look different from outside.
 {% else %}
