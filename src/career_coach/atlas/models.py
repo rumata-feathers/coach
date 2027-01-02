@@ -362,11 +362,15 @@ def _tapped(branch: Branch) -> float:
 
 
 def _likeness(one: Branch, other: Branch) -> float:
-    """How much a tap on ``other`` says about ``one``, 0 to 1: same area, same reasons."""
+    """How much a tap on ``other`` says about ``one``, up to 0.7: mostly what shares its area.
+
+    Turning down one job is no verdict on the reasons behind it, so those count for little
+    until several taps point the same way.
+    """
     near = {slug(one.name), slug(one.parent)} & {slug(other.name), slug(other.parent)} - {""}
     mine, theirs = set(map(slug, one.because)), set(map(slug, other.because))
     shared = len(mine & theirs) / len(mine | theirs) if mine | theirs else 0.0
-    return 0.5 * bool(near) + 0.5 * shared
+    return 0.5 * bool(near) + 0.2 * shared
 
 
 def _merge(old: Branch | None, new: Branch, real: Any) -> Branch:
