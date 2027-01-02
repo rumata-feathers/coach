@@ -212,7 +212,10 @@ async def chat(request: Request, body: ChatRequest) -> StreamingResponse:
         turn_event_stream(
             _run,
             user_id=body.user_id,
-            after=pipeline.drain_background if get_settings().drain_background_tasks else None,
+            # The map's finds are offered to the shared graph while the request is still alive.
+            after=pipeline.drain_background
+            if body.atlas or get_settings().drain_background_tasks
+            else None,
         ),
         media_type="text/event-stream",
         headers={
@@ -264,7 +267,7 @@ async def add_context(
         return pipeline.process_added(user_id, added, text, session_id, on_progress=sink)
 
     return StreamingResponse(
-        turn_event_stream(_run, user_id=user_id),
+        turn_event_stream(_run, user_id=user_id, after=pipeline.drain_background),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
