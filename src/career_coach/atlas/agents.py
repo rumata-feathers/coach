@@ -31,6 +31,7 @@ class AtlasAgent(Agent):
     """Renders ``atlas_<name>.j2`` with the shared view and records each call."""
 
     uses_kb = False
+    partial = False  # keep the finished items of an answer that was cut off
 
     def __init__(self, factory: LLMFactory, calls: list[AgentCall]) -> None:
         """Bind to the ``atlas_<role>`` model config and the turn's call list."""
@@ -51,6 +52,7 @@ class AtlasAgent(Agent):
             context={"t": task, "routes": sample_career_map() if self.uses_kb else {}},
             output_model=output,
             fallback=lambda: self._nothing(output),
+            partial=self.partial,
         )
         self._calls.append(
             AgentCall(
@@ -138,6 +140,7 @@ class Cartographer(AtlasAgent):
     """Backstage: overviews the map and predicts the next branches."""
 
     uses_kb = True
+    partial = True
 
     async def run(self, task: Task) -> Charted:
         """Think of worlds first, then of the work in them."""
@@ -164,6 +167,7 @@ class Brancher(AtlasAgent):
     """Grows open branches from one blob, when they double-click it."""
 
     uses_kb = True
+    partial = True
 
     async def run(self, task: Task) -> Sprouted:
         """What lies next to the blob, as near or as far as they asked."""

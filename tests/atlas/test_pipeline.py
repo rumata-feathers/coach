@@ -147,3 +147,18 @@ async def test_a_cv_is_on_the_map_before_the_reply(
     early = next(e for e in seen if e.step == "map").detail
     assert early["map"]["facts"] == ["Lives in Porto", "Ran a café rota"]
     assert result.portrait["facts"] == ["Ran a café rota"]  # said once, not again by the mentor
+
+
+async def test_a_map_answer_that_is_cut_off_still_grows_the_map(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    whole = json.dumps({"edits": {"branches": [_BRANCH, _BRANCH | {"name": "Luthier"}]}})
+    llm[1].queue(
+        json.dumps({"explore": "repair", "reply": "Nice."}),
+        _PASS,
+        whole[: whole.index("Luthier") + 3],
+        json.dumps({"verdicts": []}),
+    )
+    result = await pipeline.process_turn(USER, _SAID)
+    assert list(result.portrait["branches"]) == ["restorer"]
+    assert not llm[1].responses  # no second attempt at the whole answer
