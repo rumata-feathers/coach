@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import numpy as np
 
@@ -69,12 +69,14 @@ class GraphRepo:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 """
-                SELECT g.key, n.node_id, n.name FROM graph_names g
+                SELECT g.key, n.node_id, n.name, n.kind FROM graph_names g
                 JOIN graph_nodes n USING (node_id) WHERE g.key = ANY($1::text[])
                 """,
                 [name_key(n) for n in names],
             )
-        return {r["key"]: KnownName(node_id=r["node_id"], name=r["name"]) for r in rows}
+        return {
+            r["key"]: KnownName(node_id=r["node_id"], name=r["name"], kind=r["kind"]) for r in rows
+        }
 
     async def missing(self, links: list[CandidateLink]) -> list[CandidateLink]:
         """The links the graph does not have yet, so no link is checked twice once it is in."""
@@ -105,14 +107,14 @@ class GraphRepo:
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 """
-                SELECT node_id, name FROM graph_nodes WHERE (embedding <=> $1) < $2
+                SELECT node_id, name, kind FROM graph_nodes WHERE (embedding <=> $1) < $2
                 ORDER BY embedding <=> $1 LIMIT $3
                 """,
                 np.array(embedding, dtype=np.float32),
                 within,
                 limit,
             )
-        return [KnownName(node_id=r["node_id"], name=r["name"]) for r in rows]
+        return [KnownName(node_id=r["node_id"], name=r["name"], kind=r["kind"]) for r in rows]
 
     async def related(
         self, starts: list[tuple[str, UUID]], *, limit: int, two_steps: bool
@@ -124,6 +126,42 @@ class GraphRepo:
                 _RELATED, [s for s, _ in starts], [n for _, n in starts], two_steps, limit
             )
         return [Related.model_validate(dict(r)) for r in rows]
+
+    async def empty(self) -> bool:
+        """Whether nothing is stored yet."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            return not await conn.fetchval("SELECT EXISTS (SELECT 1 FROM graph_nodes)")
+
+    async def stock(self, ideas: list[CheckedIdea], links: list[CheckedLink]) -> None:
+        """Fill an empty graph in a few round trips. Does nothing once it holds anything."""
+        ids = {name_key(i.name): uuid4() for i in ideas}
+        pool = await get_pool()
+        async with pool.acquire() as conn, conn.transaction():
+            await conn.execute(_LOCK)
+            if await conn.fetchval("SELECT EXISTS (SELECT 1 FROM graph_nodes)"):
+                return
+            await conn.executemany(
+                """
+                INSERT INTO graph_nodes (node_id, name, kind, about, embedding)
+                VALUES ($1, $2, $3, $4, $5)
+                """,
+                [
+                    (
+                        ids[name_key(i.name)],
+                        i.name,
+                        i.kind,
+                        i.about,
+                        np.array(i.embedding, dtype=np.float32),
+                    )
+                    for i in ideas
+                ],
+            )
+            await conn.executemany("INSERT INTO graph_names VALUES ($1, $2)", list(ids.items()))
+            await conn.executemany(
+                "INSERT INTO graph_links VALUES ($1, $2, $3) ON CONFLICT DO NOTHING",
+                [(ids[name_key(x.source)], ids[name_key(x.target)], x.relation) for x in links],
+            )
 
     async def save(self, ideas: list[CheckedIdea], links: list[CheckedLink]) -> None:
         """Store what passed the check. A name that is already there keeps its node."""

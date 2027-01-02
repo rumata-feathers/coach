@@ -20,6 +20,7 @@ _LIENS = Offered(name="Tax liens", kind="own", parent="Property investing", tags
 def graph(llm: tuple[LLMFactory, MockLLMClient]) -> JobGraph:
     embeddings, repo = AsyncMock(), AsyncMock()
     embeddings.embed_many.side_effect = lambda names: [[0.0] for _ in names]
+    repo.empty.return_value = False
     repo.known.return_value = {}
     repo.near.return_value = []
     repo.missing.side_effect = lambda links: links
@@ -58,12 +59,14 @@ async def test_a_personal_name_is_cleaned_or_refused(
         Offered(name="My uncle's garage", kind="own"),
         Offered(name="Our family bakery", kind="own"),
         Offered(name="Call 07700900123", kind="job"),
+        Offered(name="Caring for dad", kind="job"),
     ]
     answer = {
         "ideas": [
             _ruling(1, "new", "Car repair garage"),
             _ruling(2, "new", "Our family bakery"),
             _ruling(3, "new"),
+            _ruling(4, "new", "Caring for dad") | {"personal": True},
         ]
     }
     ideas, _ = await _offer(graph, llm[1], finds, answer)
@@ -75,7 +78,7 @@ async def test_one_idea_in_other_words_joins_the_stored_one(
     graph: JobGraph,
 ) -> None:
     graph._repo.near.return_value = [  # type: ignore[attr-defined]
-        KnownName(node_id=uuid4(), name="Tax lien investing")
+        KnownName(node_id=uuid4(), name="Tax lien investing", kind="own")
     ]
     answer = {
         "ideas": [
@@ -87,12 +90,29 @@ async def test_one_idea_in_other_words_joins_the_stored_one(
     assert ideas == {"Tax liens": "Tax lien investing"}
 
 
+async def test_a_field_never_merges_into_a_job(
+    llm: tuple[LLMFactory, MockLLMClient], graph: JobGraph
+) -> None:
+    graph._repo.near.return_value = [  # type: ignore[attr-defined]
+        KnownName(node_id=uuid4(), name="Property investor", kind="job")
+    ]
+    finds = [Offered(name="Property investing", kind="area"), Offered(name="Lettings", kind="own")]
+    answer = {
+        "ideas": [
+            _ruling(1, "same", "Property investing", "Property investor"),
+            _ruling(2, "same", "Lettings", "Property investing"),
+        ]
+    }
+    ideas, _ = await _offer(graph, llm[1], finds, answer)
+    assert ideas == {"Property investing": "", "Lettings": ""}
+
+
 async def test_known_finds_cost_no_model_call(
     llm: tuple[LLMFactory, MockLLMClient],
     graph: JobGraph,
 ) -> None:
     graph._repo.known.return_value = {  # type: ignore[attr-defined]
-        key: KnownName(node_id=uuid4(), name=key)
+        key: KnownName(node_id=uuid4(), name=key, kind="own")
         for key in ("tax-liens", "property-investing", "buying-assets")
     }
     graph._repo.missing.side_effect = lambda links: []  # type: ignore[attr-defined]

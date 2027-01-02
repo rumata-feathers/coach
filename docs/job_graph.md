@@ -29,5 +29,10 @@ in random order, so that popular ideas do not crowd out the rest. Any failure gi
 
 ## Starting stock
 
-`scripts/seed_graph.py` loads `kb/career_map.yaml` (fields and jobs, no tags), so early
-finds have something to attach to. It can be run again safely.
+An empty graph fills itself on the first offer from `kb/career_map.yaml` (fields and jobs, no
+tags; `graph/seed.py`), so early finds have something to attach to.
+
+## Cost and quality
+
+A check costs under a tenth of a cent and takes a few seconds; finds the graph already knows
+cost nothing. The live battery is `tests/quality/test_graph_checker_battery.py`.

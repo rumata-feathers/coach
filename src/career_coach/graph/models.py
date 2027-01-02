@@ -38,12 +38,19 @@ class Related(BaseModel):
     through: str = Field(default="", description="The idea in between; empty for a direct link.")
 
 
+class Nearby(BaseModel):
+    """A stored idea close in meaning to one that waits for the check."""
+
+    name: str
+    kind: NodeKind
+
+
 class Candidate(BaseModel):
     """An idea waiting for the check, with what the graph already has close to it."""
 
     name: str
     kind: NodeKind
-    near: list[str] = Field(default_factory=list)
+    near: list[Nearby] = Field(default_factory=list)
 
 
 class CandidateLink(BaseModel):
@@ -65,6 +72,7 @@ class Ruling(BaseModel):
     """The checker's verdict on one idea."""
 
     n: int
+    personal: bool = Field(default=False, description="The given name tells about one person.")
     verdict: Literal["new", "same", "drop"] = "drop"
     name: str = ""
     about: str = ""
@@ -101,3 +109,4 @@ class KnownName(BaseModel):
 
     node_id: UUID
     name: str
+    kind: NodeKind
