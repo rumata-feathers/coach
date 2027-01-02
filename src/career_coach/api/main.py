@@ -34,7 +34,7 @@ from career_coach import __version__
 from career_coach.api.limiter import limiter
 from career_coach.api.routes import router
 from career_coach.config import get_settings
-from career_coach.db import close_pool, get_pool
+from career_coach.db import close_pool, get_pool, shared_dsn
 
 _FRONTEND_DIR = Path(__file__).resolve().parents[3] / "frontend"
 
@@ -54,7 +54,7 @@ async def _lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     # Connect to DB pool at startup so we fail fast if the DB is unreachable
     # rather than discovering it on the first live request.
-    dsn = settings.supabase_db_url
+    dsn = shared_dsn(settings.supabase_db_url)
     # Log the host (never the password) so misconfigured DSNs are obvious.
     try:
         from urllib.parse import urlparse as _urlparse

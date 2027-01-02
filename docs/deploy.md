@@ -36,9 +36,11 @@ Railway sets these automatically — **do not add them manually**:
 | `GIT_SHA` | Railway | The commit SHA being deployed. Appears in `/health`. |
 
 > **Supabase pooler URL vs direct URL**
-> Use the *Session mode* pooler URL (port 6543) from the Supabase dashboard
-> under **Settings → Database → Connection string → URI**.  The Transaction mode
-> pooler (port 5432) drops prepared statements that asyncpg needs.
+> Use the *Transaction mode* pooler URL (port 6543) from the Supabase dashboard
+> under **Settings → Database → Connection string → URI**. Session mode (port
+> 5432) allows only 15 clients, so a few idle copies of the site lock out the
+> next one. The app switches a Supabase pooler URL on 5432 to 6543 by itself
+> (`src/career_coach/db.py`).
 
 ---
 

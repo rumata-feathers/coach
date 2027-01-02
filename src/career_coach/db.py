@@ -7,16 +7,30 @@ registration and connection setup in one place.
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 import asyncpg
 from pgvector.asyncpg import register_vector
 
 from career_coach.config import get_settings
 
+logger = logging.getLogger("career_coach.db")
+
 _pool: asyncpg.Pool | None = None
+
+# Per running copy of the site. One copy serves many visitors at once, so fewer
+# makes them queue; all copies together may open about 200 at the pooler.
+_MAX_CONNECTIONS = 10
+# Waits between attempts to open the pool when the database has no free slot.
+_OPEN_RETRY_DELAYS_S = (0.5, 1.0, 2.0, 4.0)
+
+_SUPABASE_POOLER_SUFFIX = ".pooler.supabase.com"
+_SESSION_PORT = 5432
+_TRANSACTION_PORT = 6543
 
 
 async def _init_connection(conn: asyncpg.Connection) -> None:
@@ -70,24 +84,61 @@ def _needs_ssl(dsn: str) -> bool:
     return not is_local_dsn(dsn)
 
 
+def shared_dsn(dsn: str) -> str:
+    """Point a Supabase session pooler address at its transaction mode.
+
+    Session mode gives each client a server connection of its own and turns
+    new clients away after 15, so a few idle copies of the site block the next
+    one. Transaction mode shares them. Any other address is returned as it is.
+    """
+    parts = urlsplit(dsn)
+    host = parts.hostname or ""
+    if not host.endswith(_SUPABASE_POOLER_SUFFIX) or parts.port not in (None, _SESSION_PORT):
+        return dsn
+    netloc = parts.netloc.removesuffix(f":{_SESSION_PORT}")
+    return urlunsplit(parts._replace(netloc=f"{netloc}:{_TRANSACTION_PORT}"))
+
+
+def _is_full(exc: BaseException) -> bool:
+    """Return True when the database or its pooler refused one more connection."""
+    return isinstance(exc, asyncpg.TooManyConnectionsError) or "EMAXCONN" in str(exc)
+
+
+async def _open_pool(dsn: str) -> asyncpg.Pool:
+    """Open a pool on ``dsn``."""
+    remote = _needs_ssl(dsn)
+    return await asyncpg.create_pool(
+        dsn=dsn,
+        min_size=1,
+        max_size=_MAX_CONNECTIONS,
+        init=_init_connection,
+        ssl="require" if remote else None,
+        # Named prepared statements do not survive a transaction pooler. With no
+        # cache asyncpg uses the unnamed one, and sends its parse and its run as
+        # one unit, which the pooler keeps on a single server connection.
+        statement_cache_size=0 if remote else 100,
+    )
+
+
 async def get_pool() -> asyncpg.Pool:
-    """Return the process-wide asyncpg pool, creating it on first call."""
+    """Return the process-wide asyncpg pool, creating it on first call.
+
+    A full database is retried for a few seconds, so a new copy of the site
+    waits for a slot instead of failing to start.
+    """
     global _pool
     if _pool is None:
-        settings = get_settings()
-        dsn = settings.supabase_db_url
-        ssl: str | None = "require" if _needs_ssl(dsn) else None
-        _pool = await asyncpg.create_pool(
-            dsn=dsn,
-            min_size=1,
-            max_size=10,
-            init=_init_connection,
-            ssl=ssl,
-            # Supabase's transaction pooler (Supavisor) does not support
-            # asyncpg's named prepared statements. Setting cache size to 0
-            # makes asyncpg use the simple query protocol instead.
-            statement_cache_size=0 if ssl else 100,
-        )
+        dsn = shared_dsn(get_settings().supabase_db_url)
+        for delay in _OPEN_RETRY_DELAYS_S:
+            try:
+                _pool = await _open_pool(dsn)
+                return _pool
+            except asyncpg.PostgresError as exc:
+                if not _is_full(exc):
+                    raise
+                logger.warning("Database has no free connection, retrying in %.1fs.", delay)
+                await asyncio.sleep(delay)
+        _pool = await _open_pool(dsn)
     return _pool
 
 
