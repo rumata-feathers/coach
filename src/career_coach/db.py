@@ -22,9 +22,9 @@ logger = logging.getLogger("career_coach.db")
 
 _pool: asyncpg.Pool | None = None
 
-# Kept low because every running copy of the site opens its own pool, and all
-# of them share one allowance at the pooler.
-_MAX_CONNECTIONS = 5
+# Per running copy of the site. One copy serves many visitors at once, so fewer
+# makes them queue; all copies together may open about 200 at the pooler.
+_MAX_CONNECTIONS = 10
 # Waits between attempts to open the pool when the database has no free slot.
 _OPEN_RETRY_DELAYS_S = (0.5, 1.0, 2.0, 4.0)
 
