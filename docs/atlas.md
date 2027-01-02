@@ -77,9 +77,27 @@ the site. Opening someone copies a recorded chat to a new user marked `is_test`,
 `/map/?as=<user id>`, and leaves the visitor's own map alone. Invented people read the shared
 job graph and never add to it.
 
-People and answers are in `config/people/people.yaml`, recordings beside it. After a change to how
-the coach thinks, `scripts/record_people.py --version <v> --again` records everyone anew (about
-$0.05 a person). The map is then that version's; the messages stay the same.
+People and answers are in `config/people/people.yaml`, recordings in a folder per version. After a
+change to how the coach thinks, `scripts/record_people.py --version <v>` records everyone with it
+(about $0.05 a person). `/try/` opens the newest recording.
+
+## Is a version better? (`/compare/`)
+
+Nobody can score a map in the abstract, but people can say what they would like more or less of.
+
+- **Blind marks** (`atlas/compare.py`). The page shows a test person and the best suggestions of two
+  versions, mixed and unnamed, to mark More or Less, and then asks which version understood the
+  person better. Both versions put in the same number, so a bigger map does not win by size. An idea both
+  had counts for both. The newest version meets a random older one. A winner is named after 8 rounds,
+  if the lead is more than two standard errors. Marks are saved as a turn of a test user with flow
+  `compare`; there is no new table.
+- **Hidden answers** (`atlas/answers.py`, `scripts/check_people.py`). Likes favour what people already
+  know. A judge on another model family says whether the version's 20 best suggestions opened the
+  directions in the answer, found the drive and avoided the mistake. Code drops anything the judge
+  credits that is not there. It is a warning light and does not decide.
+
+Two limits. People judge for an invented person, not for themselves. And the messages were written in
+answer to v5, so in other versions' chats a message may not follow neatly from the reply.
 
 ## The trial (`scripts/atlas_trial.py`)
 

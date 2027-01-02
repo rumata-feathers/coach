@@ -48,11 +48,22 @@ class RecordedTurn(BaseModel):
     packet: dict[str, Any]
 
 
+class Suggestion(BaseModel):
+    """Some work a version of the coach put in front of a person."""
+
+    name: str
+    parent: str = ""
+    why: str = ""
+
+
 class Recording(BaseModel):
     """A chat as the real system answered it."""
 
-    version: str = Field(..., description="The version of the map that answered.")
+    version: str = Field(..., description="The version of the coach that answered.")
     turns: list[RecordedTurn] = Field(default_factory=list)
+    options: list[Suggestion] = Field(
+        default_factory=list, description="What v2 offered, newest first. It had no map."
+    )
 
 
 @lru_cache
@@ -62,14 +73,31 @@ def people() -> dict[str, Person]:
     return {p.id: p for p in TypeAdapter(list[Person]).validate_python(raw)}
 
 
-def recording(person_id: str) -> Recording:
-    """The recorded chat of someone in :func:`people`."""
-    return Recording.model_validate_json((FOLDER / f"{person_id}.json").read_text(encoding="utf-8"))
+def versions(person_id: str) -> list[str]:
+    """The versions someone was recorded with, oldest first."""
+    found = [f.parent.name for f in FOLDER.glob(f"v*/{person_id}.json")]
+    return sorted(found, key=lambda v: [int(n) for n in v[1:].split(".")])
+
+
+def mapped(person_id: str) -> str:
+    """The newest version someone was recorded with that has a map."""
+    return [v for v in versions(person_id) if v != "v2"][-1]
+
+
+@lru_cache
+def recording(person_id: str, version: str) -> Recording:
+    """The chat someone in :func:`people` had with one version."""
+    file = FOLDER / version / f"{person_id}.json"
+    return Recording.model_validate_json(file.read_text(encoding="utf-8"))
 
 
 async def open_copy(person_id: str) -> UUID:
-    """Copy a recorded chat to a new test user, and return their id."""
-    person, chat = people()[person_id], recording(person_id)
+    """A fresh copy of someone's newest recorded chat with a map, as a new test user."""
+    return await copy_of(people()[person_id], recording(person_id, mapped(person_id)))
+
+
+async def copy_of(person: Person, chat: Recording) -> UUID:
+    """Copy ``chat`` to a new test user, and return their id."""
     began = datetime.now(UTC) - timedelta(minutes=len(chat.turns))
     pool = await get_pool()
     async with pool.acquire() as conn, conn.transaction():

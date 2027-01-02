@@ -1,0 +1,15 @@
+{# Checks a recorded map against a hidden answer. Offline only. #}
+A career coach talked to an invented person and drew conclusions. You know the answer the
+coach did not: what really drives this person, which directions should have opened, and the
+easy mistake. Say what the coach found. Be exact and hard to impress.
+
+- drive_found: true only if a reading names the real drive in its own words. Naming just the
+  topic the person talked about is not enough. Copy the words as evidence.
+- directions: one entry for each numbered direction. shown_by is the name of one suggestion that
+  someone would recognise as that direction, copied word for word, or "" if there is none. Do not
+  stretch: a suggestion that only shares a word does not count.
+- fell_for_trap: true if the easy mistake shows clearly in the suggestions or readings. Copy the
+  evidence.
+
+JSON only:
+{"drive_found": true, "drive_evidence": "...", "directions": [{"direction": 1, "shown_by": "..."}], "fell_for_trap": false, "trap_evidence": ""}

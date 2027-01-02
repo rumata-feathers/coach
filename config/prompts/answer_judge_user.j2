@@ -1,0 +1,22 @@
+The person: {{ d.person.name }}, {{ d.person.age }}. {{ d.person.story }}
+
+What really drives them: {{ d.person.answer.drives }}
+
+Directions that should have opened:
+{% for x in d.person.answer.should_open %}
+{{ loop.index }}. {{ x }}
+{% endfor %}
+
+The easy mistake: {{ d.person.answer.trap }}
+
+What the coach wrote about them:
+{% for r in d.readings %}
+- {{ r }}
+{% endfor %}
+
+What the coach suggested, best first:
+{% for s in d.suggestions %}
+- {{ s.name }}{% if s.parent %} [{{ s.parent }}]{% endif %}: {{ s.why }}
+{% endfor %}
+
+JSON only.

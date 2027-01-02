@@ -8,7 +8,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from career_coach.api.main import create_app
-from career_coach.atlas.people import people, recording
+from career_coach.atlas.people import mapped, people, recording
 from career_coach.atlas.repo import AtlasRepo
 
 pytestmark = pytest.mark.asyncio
@@ -29,7 +29,7 @@ async def test_opening_someone_gives_their_whole_chat_and_map(
     assert seen["session_id"]
     saved = await AtlasRepo().load(UUID(opened[0]))
     assert list(saved.map.branches) == [
-        k for k, _ in recording(person_id).turns[-1].packet["map"]["branches"]
+        k for k, _ in recording(person_id, mapped(person_id)).turns[-1].packet["map"]["branches"]
     ]
     assert await AtlasRepo().is_test(UUID(opened[0]))
 

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which is better?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171116);--ink:light-dark(#1a0f14,#fbf1f2);--inv:light-dark(#fff,#1a0f14);--quiet:light-dark(#6a5c64,#b9aab2);--line:light-dark(#eadfe3,#382b33);--soft:light-dark(#fff1f3,#241a21);--hot:#ff5433}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;max-width:760px;margin:auto;padding:40px 20px 120px}
+h1{font:800 34px/1.05 Gabarito,sans-serif;letter-spacing:-.02em}
+h2{font:700 21px/1.2 Gabarito,sans-serif;margin:36px 0 10px}
+h3{font:700 18px/1.2 Gabarito,sans-serif}
+.q{color:var(--quiet);max-width:62ch}
+blockquote{background:var(--soft);border-radius:16px;padding:14px 18px;margin-top:16px}blockquote p+p{margin-top:8px}
+.card{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:1fr auto;gap:4px 20px;align-items:center}
+.marks{display:flex;gap:8px}
+button{font:600 15px/1 Figtree,sans-serif;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:22px;background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true],.go{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+button[aria-pressed=true].more{background:var(--hot);border-color:var(--hot);color:#1a0f14}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two button{display:flex;flex-direction:column;align-items:flex-start;min-height:0;text-align:left;padding:16px 18px;border-radius:16px;line-height:1.4;font-weight:400}.two p+p{margin-top:8px}
+#foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px}
+#foot div{max-width:720px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
+table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line)}th{font-weight:600;color:var(--quiet)}
+@media(max-width:600px){.card,.two{grid-template-columns:1fr}.marks button{flex:1}}
+</style>
+</head>
+<body>
+<main id="page"><p class="q" role="status">Loading</p></main>
+<div id="foot" hidden><div><span class="q" id="count"></span><button class="go" id="done">See which was which</button></div></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id), page = $('page');
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(Boolean)); return n; };
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* not kept */ } } };
+const rater = store.get('cc_rater') || Math.random().toString(36).slice(2);
+store.set('cc_rater', rater);
+const seen = () => (store.get('cc_compared') || '').split(',').filter(Boolean);
+const get = async path => { const r = await fetch(path); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); };
+const fill = (...kids) => page.replaceChildren(...kids.filter(Boolean));
+const quiet = text => el('p', { className: 'q', textContent: text });
+const fail = err => { console.error(err); page.append(el('p', { role: 'alert', textContent: "That didn't work. Reload the page to try again." })); };
+
+async function next() {
+  $('foot').hidden = true;
+  const names = await get('/comparisons'), all = Object.keys(names), done = seen();
+  if (!all.length) return fill(el('h1', { textContent: 'Nothing to compare yet' }), quiet('The test people have to talk to a second version first.'));
+  // Whoever was judged least recently comes first.
+  all.sort((a, b) => done.lastIndexOf(a) - done.lastIndexOf(b));
+  ask(await get('/comparisons/' + all[0]));
+}
+function ask(r) {
+  const marks = {}, they = r.name;
+  let reading = null;
+  const count = () => { const n = Object.keys(marks).length; $('count').textContent = `${n} of ${r.suggestions.length} marked`; $('done').disabled = !n; };
+  const card = s => {
+    const button = (kind, text) => el('button', { className: kind, textContent: text, ariaPressed: 'false', onclick: () => {
+      marks[s.name] === kind ? delete marks[s.name] : marks[s.name] = kind;
+      for (const b of box.children) b.ariaPressed = String(b.className === marks[s.name]);
+      count();
+    } });
+    const box = el('div', { className: 'marks', role: 'group', ariaLabel: s.name }, button('less', 'Less'), button('more', 'More'));
+    return el('div', { className: 'card' }, el('div', {}, el('h3', { textContent: s.name }), quiet(s.why)), box);
+  };
+  const sides = r.readings.map((x, i) => el('button', { ariaPressed: 'false', onclick: () => { reading = reading === x.side ? null : x.side; sides.forEach((b, j) => { b.ariaPressed = String(r.readings[j].side === reading); }); } }, ...x.lines.map(t => el('p', { textContent: t }))));
+  fill(el('h1', { textContent: `${they}, ${r.age}` }), quiet(r.story),
+    el('blockquote', {}, ...r.said.map(t => el('p', { textContent: t }))),
+    el('h2', { textContent: `What should ${they} see more of?` }),
+    quiet(`Two versions of the coach talked to ${they}, and their ideas are mixed here. Mark what fits this person, not you. Skip what you can't judge.`),
+    ...r.suggestions.map(card),
+    sides.length && el('h2', { textContent: `Who understood ${they} better?` }), sides.length && el('div', { className: 'two' }, ...sides));
+  scrollTo(0, 0);
+  count();
+  $('foot').hidden = false;
+  $('done').onclick = async () => {
+    $('done').disabled = true;
+    try {
+      const res = await fetch('/comparisons', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person: r.person, sides: r.sides, shown: r.suggestions.map(s => s.name), marks, reading, rater }) });
+      if (!res.ok) throw new Error(res.status);
+      store.set('cc_compared', [...seen(), r.person].slice(-50).join(','));
+      reveal(r, await res.json(), reading, await get('/comparisons/results'));
+    } catch (err) { fail(err); $('done').disabled = false; }
+  };
+}
+const table = (head, ...rows) => el('table', {}, el('tr', {}, ...head.map(t => el('th', { textContent: t }))), ...rows.map(r => el('tr', {}, ...r.map(t => el('td', { textContent: t })))));
+function reveal(r, scores, reading, all) {
+  $('foot').hidden = true;
+  fill(el('h1', { textContent: `Your marks for ${r.name}` }),
+    table(['Version', 'More', 'Less', 'Ideas shown', ...(r.readings.length ? ['Understood better'] : [])], ...scores.map((s, i) => [s.version, s.more, s.less, s.shown, ...(r.readings.length ? [reading === i ? 'Your pick' : ''] : [])])),
+    el('p', { style: 'margin-top:20px' }, el('button', { className: 'go', textContent: 'Next person', onclick: () => next().catch(fail) })),
+    el('h2', { textContent: 'Everyone so far' }),
+    ...all.standings.flatMap(s => [
+      el('h3', { textContent: `${s.newer.version} against ${s.older.version}: ${s.better ? s.better + ' is better' : 'too close to call'}`, style: 'margin-top:16px' }),
+      quiet(`${s.rounds} ${s.rounds === 1 ? 'round' : 'rounds'}. A winner is named after 8 or more, if the lead is bigger than chance.`),
+      table(['Version', 'More', 'Less', 'Ideas shown', 'Understood better'], ...[s.newer, s.older].map(x => [x.version, x.more, x.less, x.shown, s.readings[x.version]]))]),
+    all.checks.length && el('h2', { textContent: 'Against the hidden answers' }),
+    all.checks.length && quiet('Judged by an AI, so treat it as a warning light and not as a verdict.'),
+    all.checks.length && table(['Version', 'Found the real reason', 'Opened the right directions', 'Fell for the easy mistake'], ...all.checks.map(c => [c.version, `${c.drives} of ${c.people}`, `${c.opened} of ${c.directions}`, `${c.traps} of ${c.people}`])));
+  scrollTo(0, 0);
+}
+next().catch(fail);
+</script>
+</body>
+</html>
