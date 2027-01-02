@@ -18,12 +18,6 @@ Then find the jobs, and the things they could start, in the worlds that hold up.
 - When the lookout sees something not looked at yet, grow the map there too.
 - Keep the map true as it grows: merge near-copies, give loose jobs an area, and when they
   correct how you read them, lower the fit of every branch that rested on it.
-{% if t.objections %}
-
-Your first proposal is listed below with the devil's advocate's objections. Send the final
-version: drop what should go, fix what can be fixed, add what was missing. Only what you send
-now reaches the map.
-{% endif %}
 
 Answer with JSON only: {"worlds": [{"reason": "...", "where": ["three to six places far apart"]}], "edits": {"branches": []}}
 {% include "_atlas_edits.j2" %}

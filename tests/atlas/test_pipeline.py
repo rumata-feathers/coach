@@ -58,7 +58,7 @@ async def test_the_reply_goes_out_before_the_map_grows(
         json.dumps({"edits": {"reasons": [_REASON]}, "explore": "repair", "reply": "Nice."}),
         _PASS,
         json.dumps({"edits": {"branches": [_BRANCH]}}),
-        json.dumps({"objections": [], "whisper": "Ask about the cable."}),
+        json.dumps({"verdicts": [], "whisper": "Ask about the cable."}),
     )
     seen: list[ProgressEvent] = []
     result = await pipeline.process_turn(USER, _SAID, on_progress=seen.append)

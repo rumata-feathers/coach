@@ -92,7 +92,7 @@ async def test_advocate_sends_only_the_right_agent_back(
     assert [c.agent for c in result.calls] == agents
     assert result.reply == "second"
     assert {"chef", "control-room"} == set(result.map.branches)
-    assert "Try control rooms." in client.calls[4].messages[1].content
+    assert "Try control rooms." in client.calls[3].messages[1].content
     assert "first" in client.calls[5].messages[1].content
 
 
@@ -179,23 +179,30 @@ def test_two_names_for_one_thing_become_one_without_losing_their_words() -> None
     assert drawn.branches["stage-crew"].parent == "Running live shows"
 
 
-async def test_backstage_answers_first_and_only_the_settled_map_counts(
+async def test_the_advocate_judges_fit_but_cannot_keep_a_branch_off_the_map(
     llm: tuple[LLMFactory, MockLLMClient],
 ) -> None:
     factory, client = llm
-    objection = {"to": "mapper", "problem": "Too obvious.", "instead": "Control rooms."}
+    verdicts = [
+        {"name": "Chef", "fit": 1, "doubt": "You said not chef work."},
+        {"name": "Kitchen chef", "fit": 1, "same_as": "Chef"},
+        {"name": "Ports", "fit": None, "same_as": "Ports"},
+    ]
+    missing = [_branch("Control room", fit=4), _branch("Chef", fit=5)]
     client.queue(
         json.dumps({"edits": {"reasons": [_reason()]}, "explore": "the rush", "reply": "Hm."}),
-        json.dumps({"edits": {"branches": [_branch("Chef")]}}),
-        json.dumps({"objections": [objection], "whisper": "They hate Mondays."}),
-        json.dumps({"edits": {"branches": [_branch("Control room")]}}),
+        json.dumps(
+            {"edits": {"branches": [_branch(n) for n in ("Chef", "Kitchen chef", "Ports")]}}
+        ),
+        json.dumps({"verdicts": verdicts, "missing": missing, "whisper": "They hate Mondays."}),
     )
     system = BackstageSystem(factory)
     result = await system.turn(TurnView(message=_SAID))
-    assert [c.agent for c in result.calls] == ["host", "cartographer", "skeptic", "cartographer"]
-    assert list(result.map.branches) == ["control-room"]
+    assert [c.agent for c in result.calls] == ["host", "cartographer", "skeptic"]
+    fits = {key: b.fit for key, b in result.map.branches.items()}
+    assert fits == {"chef": 1, "ports": 5, "control-room": 4}
+    assert result.map.branches["chef"].doubt == "You said not chef work."
     assert result.whisper == "They hate Mondays."
-    assert "Too obvious. Control rooms." in client.calls[3].messages[1].content
 
     client.queue(json.dumps({"reply": "Sure."}))
     later = TurnView(message="ok", map=result.map, whisper=result.whisper)
@@ -211,12 +218,13 @@ async def test_the_lookout_widens_the_map_when_the_mentor_did_not_ask(
         "clues": [{"said": "an old ferry", "kind": "Running old machines", "others": ["Mills"]}],
         "corner": "beehive sensors",
         "elsewhere": "being the one who notices first",
+        "passed": "which part they dreaded",
     }
     client.queue(
         json.dumps({"reply": "Nice."}),
         json.dumps(seen),
         json.dumps({"edits": {"branches": [_branch("Running old machines", kind="area")]}}),
-        json.dumps({"objections": []}),
+        json.dumps({"verdicts": []}),
     )
     view = TurnView(message="an old ferry", history=[Exchange(student="hives", mentor="ok")])
     result = await BackstageSystem(factory).turn(view)
@@ -224,6 +232,7 @@ async def test_the_lookout_widens_the_map_when_the_mentor_did_not_ask(
     told = client.calls[2].messages[1].content
     assert '"an old ferry" stands for: Running old machines. Others of that kind: Mills' in told
     assert "being the one who notices first" in result.whisper
+    assert "closed: which part they dreaded" in result.whisper
 
 
 def test_a_tapped_button_is_not_something_they_said() -> None:

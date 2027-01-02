@@ -8,9 +8,9 @@ in the person's mouth are dropped when they never said them.
 from __future__ import annotations
 
 import re
-from typing import Any, Literal, TypeVar
+from typing import Annotated, Any, Literal, TypeVar
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
 
 from career_coach.models.agent_io import Finding
 
@@ -21,6 +21,19 @@ Role = Literal["listener", "mapper", "voice"]
 ItemT = TypeVar("ItemT")
 # How maps saved before v5, and models that answer in words, map to the 0 to 5 scale.
 _WORDS = {"strong": 5, "possible": 3, "unsure": None, "poor": 1}
+
+
+def _rated(value: Any) -> int | None:
+    """Whatever a model or an older map says about fit, as 0 to 5 or None."""
+    if isinstance(value, str):
+        value = _WORDS.get(value, value)
+    try:
+        return None if value is None else max(0, min(5, round(float(value))))
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+Fit = Annotated[int | None, BeforeValidator(_rated)]
 
 
 def slug(name: str) -> str:
@@ -66,7 +79,7 @@ class Branch(BaseModel):
     kind: BranchKind = "job"
     parent: str = Field(default="", description="Name of the area it belongs to.")
     because: list[str] = Field(default_factory=list, description="Names of reasons it serves.")
-    fit: int | None = Field(default=None, description="0 to 5; None until we can tell.")
+    fit: Fit = Field(default=None, description="0 to 5; None until we can tell.")
     why: str = Field(default="", description="One line on why it is, or is not, for them.")
     doubt: str = Field(default="", description="The best argument against it for them.")
     liked_with: str = Field(default="", description="Their words when they said they like it.")
@@ -74,16 +87,6 @@ class Branch(BaseModel):
     merges: list[str] = Field(
         default_factory=list, description="Names of branches that are the same as this one."
     )
-
-    @field_validator("fit", mode="before")
-    @classmethod
-    def _known_fit(cls, value: Any) -> int | None:
-        if isinstance(value, str):
-            value = _WORDS.get(value, value)
-        try:
-            return None if value is None else max(0, min(5, round(float(value))))
-        except (TypeError, ValueError, OverflowError):
-            return None
 
     @field_validator("kind", mode="before")
     @classmethod
@@ -333,8 +336,9 @@ class Overview(BaseModel):
     clues: list[Clue] = Field(default_factory=list)
     corner: str = Field(default="", description="Where the talk has been stuck, if it has.")
     elsewhere: str = Field(default="", description="A reason of theirs nobody has followed yet.")
+    passed: str = Field(default="", description="Questions of ours they left unanswered.")
 
-    @field_validator("corner", "elsewhere", mode="before")
+    @field_validator("corner", "elsewhere", "passed", mode="before")
     @classmethod
     def _null_is_empty(cls, value: Any) -> Any:
         return "" if value is None else value
@@ -432,6 +436,55 @@ class Review(BaseModel):
 
     objections: list[Objection] = Field(default_factory=list)
     whisper: str = Field(default="", description="For the mentor, before the next reply.")
+
+
+class Verdict(BaseModel):
+    """What the devil's advocate makes of one proposed branch."""
+
+    name: str
+    same_as: str = Field(default="", description="Name of the branch it repeats, if it does.")
+    fit: Fit = None
+    doubt: str = ""
+
+    @field_validator("same_as", "doubt", mode="before")
+    @classmethod
+    def _null_is_empty(cls, value: Any) -> Any:
+        return "" if value is None else value
+
+
+class Judged(BaseModel):
+    """The advocate's case: how well each proposal holds up, and what is missing."""
+
+    verdicts: list[Verdict] = Field(default_factory=list)
+    missing: list[Branch] = Field(default_factory=list)
+    whisper: str = Field(default="", description="For the mentor, before the next reply.")
+
+    def settle(self, proposed: MapEdits, known: CareerMap) -> MapEdits:
+        """The proposals as they go on the map.
+
+        The advocate lowers a fit and adds a catch. It cannot keep a branch off the map,
+        unless the same thing is there already: what suits them less sits further out.
+        """
+        about = {slug(v.name): v for v in self.verdicts}
+        names = {slug(b.name) for b in proposed.branches}
+        kept: list[Branch] = []
+        dropped: set[str] = set()
+        for branch in proposed.branches:
+            key = slug(branch.name)
+            verdict = about.get(key)
+            if verdict is None:
+                kept.append(branch)
+                continue
+            twin = slug(verdict.same_as)
+            if twin != key and key not in known.branches:
+                if twin in known.branches or (twin in names and twin not in dropped):
+                    dropped.add(key)
+                    continue
+            fit = branch.fit if verdict.fit is None else verdict.fit
+            doubt = verdict.doubt or branch.doubt
+            kept.append(branch.model_copy(update={"fit": fit, "doubt": doubt}))
+        new = [b for b in self.missing if slug(b.name) not in names | set(known.branches)]
+        return proposed.model_copy(update={"branches": [*kept, *new]})
 
 
 class Sifted(BaseModel):

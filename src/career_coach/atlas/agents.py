@@ -11,6 +11,7 @@ from career_coach.atlas.models import (
     AgentCall,
     Charted,
     Heard,
+    Judged,
     Offered,
     Overview,
     Proposed,
@@ -146,9 +147,9 @@ class Cartographer(AtlasAgent):
 class Skeptic(AtlasAgent):
     """Backstage: the devil's advocate against the branches, the reading and the reply."""
 
-    async def run(self, task: Task) -> Review:
-        """Object to what does not hold, and leave the mentor a note."""
-        return await self._ask(task, Review)
+    async def run(self, task: Task) -> Judged:
+        """Judge each proposal, name what is missing, and leave the mentor a note."""
+        return await self._ask(task, Judged)
 
 
 class Lookout(AtlasAgent):

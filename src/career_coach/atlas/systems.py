@@ -253,8 +253,8 @@ class BackstageSystem(System):
 
     The team argued well but made people wait and its replies swelled; the scouts kept
     replies quick but flooded the map. Here the mentor answers at once, and while the
-    person reads, a mapper and a devil's advocate argue about the map. What the advocate
-    thinks of the reply reaches the mentor before the next one.
+    person reads, a mapper widens the map and a devil's advocate judges what it brings. What
+    the advocate thinks of the reply reaches the mentor before the next one.
 
     A lookout works beside the mentor. It sees the whole conversation from above: what the
     thing they named is an example of, and whether the talk has been in one corner. Being
@@ -284,31 +284,27 @@ class BackstageSystem(System):
         return await Lookout(self._factory, calls).run(task)
 
     async def grow(self, view: TurnView, before: CareerMap, step: Step, calls: Calls) -> Step:
-        """Mapper proposes, advocate attacks, mapper settles it."""
+        """Mapper proposes, and the advocate judges how well each proposal holds up."""
         overview = step.overview
         if not step.explore.strip() and not (overview and overview.worth_exploring()):
-            return Step()
+            return Step(whisper=self._note("", overview, calls))
         mapper = Cartographer(self._factory, calls)
         task = Task(view=view, notes=step.explore, overview=overview)
         first = await mapper.run(task)
         if "skeptic" in self._without:
             return Step(edits=[first.edits])
         task = task.model_copy(update={"proposals": first.edits.branches})
-        review = await Skeptic(self._factory, calls).run(task)
-        whisper = review.whisper
-        if overview and overview.corner and overview.elsewhere:
-            whisper = f"{whisper} {self._look_up_note(overview)}".strip()
-        told = [f"{o.problem} {o.instead}".strip() for o in review.objections]
-        settled = first
-        if told:
-            settled = await mapper.run(task.model_copy(update={"objections": told}))
-            if settled.edits == MapEdits():
-                settled = first
-        return Step(edits=[settled.edits], notes=told, whisper=whisper)
+        judged = await Skeptic(self._factory, calls).run(task)
+        return Step(
+            edits=[judged.settle(first.edits, view.map)],
+            notes=[f"{v.name}: {v.same_as or v.fit} {v.doubt}".strip() for v in judged.verdicts],
+            whisper=self._note(judged.whisper, overview, calls),
+        )
 
-    @staticmethod
-    def _look_up_note(seen: Overview) -> str:
-        return f"The talk has stayed in {seen.corner}. Look up from it next: {seen.elsewhere}"
+    def _note(self, whisper: str, seen: Overview | None, calls: Calls) -> str:
+        """What the mentor should know before the next reply."""
+        host = self._talker(calls)
+        return host.render_prompt("atlas_note.j2", whisper=whisper, seen=seen).strip()
 
 
 SYSTEMS: dict[str, type[System]] = {
