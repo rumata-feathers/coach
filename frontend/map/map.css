@@ -1,6 +1,6 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#171116);--ink:light-dark(#1a0f14,#fbf1f2);--inv:light-dark(#fff,#1a0f14);
 --strong:#ff5433;--f0:light-dark(#d3cacf,#51464e);--f1:light-dark(#f3dbe1,#6b4853);--f2:light-dark(#ffc0cf,#8c4a5b);--f3:light-dark(#ff9ea6,#b24d58);--f4:light-dark(#ff7a68,#ee6a55);--f5:#ff5433;--on:light-dark(#1a0f14,#fff);--known:light-dark(#3d2b35,#e3d2d8);--quiet:light-dark(#6a5c64,#b9aab2);
---line:light-dark(#eadfe3,#382b33);--soft:light-dark(#fff1f3,#241a21)}
+--line:light-dark(#eadfe3,#382b33);--soft:light-dark(#fff1f3,#241a21);--open:light-dark(#faf7f8,#221a20);--hunch:light-dark(#d5c3cb,#6b5863)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;margin:0}
 html,body{height:100%}
@@ -67,7 +67,7 @@ form button{height:48px;padding:0 20px;border-radius:24px;background:var(--stron
 #hint{position:absolute;left:50%;top:68%;transform:translateX(-50%);width:min(34ch,80%);text-align:center;color:var(--quiet);font-size:16px}
 #foot{position:absolute;right:20px;bottom:14px;display:flex;gap:10px;z-index:3;align-items:center}
 #key{display:flex;gap:4px;align-items:center;font-size:13px;font-weight:600;color:var(--quiet);background:var(--bg);padding:4px 10px;border-radius:16px}
-#key i{font:700 12px/20px Figtree,sans-serif;width:20px;height:20px;border-radius:50%;text-align:center}#key i.none{border:1.5px dashed var(--quiet);margin-left:8px}
+#key i{font:700 12px/20px Figtree,sans-serif;width:20px;height:20px;border-radius:50%;text-align:center}#key i.none{border:1.5px solid var(--quiet);margin-left:8px}
 #branch{display:flex;gap:12px;align-items:center;background:var(--bg);border:1.5px solid var(--line);border-radius:26px;padding:4px 16px 4px 4px;font-size:14px;font-weight:600}
 #grow{min-height:44px;padding:0 18px;border-radius:22px;background:var(--strong);color:#1a0f14;font-weight:700}
 #branch label{display:flex;gap:8px;align-items:center;color:var(--quiet)}#reach{width:120px;height:44px;accent-color:var(--strong)}
@@ -77,7 +77,7 @@ form button{height:48px;padding:0 20px;border-radius:24px;background:var(--stron
 #app[data-view=me] #you{display:none}
 #hint.tip{top:auto;left:24px;bottom:22px;transform:none;text-align:left;font-size:14px;font-weight:600;width:auto;max-width:48ch;background:var(--bg);padding:4px 10px 4px 0;z-index:3;pointer-events:none}
 .it.card ul{padding:0}#grow{white-space:nowrap}
-.b span,.b small{transition:opacity .25s}.pulled .b:not(.drive) span,.pulled .b:not(.drive) small{opacity:0}
+.b span,.b small{transition:opacity .25s}.b.covered span,.b.covered small{opacity:0}.b{cursor:grab}.b:active{cursor:grabbing}
 #scope{display:flex;align-items:center;gap:8px;padding:0 22px;min-height:40px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet)}#scope b{color:var(--ink)}
 #scope span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scope button{flex:none;margin-left:auto;min-height:40px;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 #scope::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:var(--ink)}
@@ -127,4 +127,5 @@ form textarea{min-height:44px;padding:9px 16px}#more-btn{display:block!important
 #hint{top:78%}
 @media(max-width:760px){#state{background:var(--bg);padding:3px 10px 3px 6px;border-radius:14px;left:10px}}
 
-#scope[data-look=f0]::before{background:var(--f0)}#scope[data-look=f1]::before{background:var(--f1)}#scope[data-look=f2]::before{background:var(--f2)}#scope[data-look=f3]::before{background:var(--f3)}#scope[data-look=f4]::before{background:var(--f4)}#scope[data-look=f5]::before{background:var(--f5)}#scope[data-look=none]::before,#scope[data-look=hunch]::before{background:none;border:1.5px dashed var(--ink)}
+#scope[data-look=f0]::before{background:var(--f0)}#scope[data-look=f1]::before{background:var(--f1)}#scope[data-look=f2]::before{background:var(--f2)}#scope[data-look=f3]::before{background:var(--f3)}#scope[data-look=f4]::before{background:var(--f4)}#scope[data-look=f5]::before{background:var(--f5)}#scope[data-look=none]::before,#scope[data-look=hunch]::before{background:none;border:1.5px solid var(--ink)}
+.b span,.b small{flex:none}.b.job small{margin-top:1px}

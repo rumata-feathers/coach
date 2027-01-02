@@ -15,6 +15,7 @@ from career_coach.atlas.repo import SavedAtlas
 from career_coach.llm.factory import LLMFactory
 from career_coach.llm.mock import MockLLMClient
 from career_coach.memory.episodic import Session
+from career_coach.models.mentor import AddedNotes
 from career_coach.pipeline.progress import ProgressEvent
 
 USER = uuid4()
@@ -110,3 +111,22 @@ async def test_a_double_click_grows_open_branches_in_one_call(
     assert asked.offers["your-own-hours"].side == "push"
     assert await pipeline.branch(USER, "b:gone", 0.5, me=False) == start
     assert len(llm[1].calls) == 2
+
+
+async def test_a_cv_is_on_the_map_before_the_reply(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    pipeline._repo.load.return_value = SavedAtlas(map=CareerMap(facts=["Lives in Porto"]))  # type: ignore[attr-defined]
+    llm[1].queue(
+        json.dumps({"reply": "You ran the rota.", "edits": {"facts": ["Ran rotas"]}}), _PASS
+    )
+    added = AddedNotes(
+        kind="cv", notes=["Ran a rota for 12"], labels=["Ran a café rota", "lives in Porto"]
+    )
+    seen: list[ProgressEvent] = []
+    result = await pipeline.process_added(USER, added, "RAW", on_progress=seen.append)
+    steps = [e.step for e in seen]
+    assert steps.index("map") < steps.index("reply")
+    early = next(e for e in seen if e.step == "map").detail
+    assert early["map"]["facts"] == ["Lives in Porto", "Ran a café rota"]
+    assert result.portrait["facts"] == ["Ran a café rota"]  # said once, not again by the mentor

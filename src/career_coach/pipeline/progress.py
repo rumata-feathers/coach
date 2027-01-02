@@ -33,6 +33,7 @@ STEP_LABELS: dict[str, str] = {
     "explorer": "Mapping the options",
     "elicitor": "Finding the right question",
     "checkpointer": "Putting together how I see you",
+    "map": "Writing a reply",
     "coach": "Writing a reply",
     "coach_escalation": "Writing a reply",
     "researcher": "Looking things up",

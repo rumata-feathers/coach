@@ -1,25 +1,27 @@
 'use strict';
 // Draws the map as liquid: blobs and the links between them melt into each other.
-// It knows nothing about careers. Nodes are {x, y, r, shape, colour, ring} and links
+// It knows nothing about careers. Nodes are {x, y, r, shape, phase, colour, open} (shape 0 a
+// slow drop, 1 round, 2 wide; phase 0..1 its own place in time; open 1 draws an outline) and links
 // are {a, b, w}; melt is how readily they run together. The page decides what they mean (docs/atlas.md).
 window.Liquid = (() => {
   const MAX_NODES = 64, MAX_LINKS = 72;
-  const SHADER = `precision highp float;uniform vec2 S;uniform float T;uniform vec4 N[${MAX_NODES}];uniform vec4 C[${MAX_NODES}];uniform vec4 L[${MAX_LINKS}];uniform float Q[${MAX_LINKS}];uniform float M;uniform vec3 I;uniform vec3 G;
+  const SHADER = `precision highp float;uniform vec2 S;uniform float T;uniform vec4 N[${MAX_NODES}];uniform vec4 C[${MAX_NODES}];uniform vec4 L[${MAX_LINKS}];uniform float Q[${MAX_LINKS}];uniform float M;uniform float U;uniform vec3 I;uniform vec3 G;
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
-void main(){vec2 p=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);float D=1e5,B=1e5;vec3 col=vec3(0.);float w=0.;float st=0.;vec2 q=vec2(0.);float R=1.;
+void main(){vec2 p=vec2(gl_FragCoord.x,S.y-gl_FragCoord.y);float D=1e5;vec3 col=vec3(0.);float w=0.,open=0.,light=0.;
 for(int i=0;i<${MAX_LINKS};i++){if(Q[i]<=0.)continue;vec2 a=L[i].xy,b=L[i].zw-a,c=p-a;float h=clamp(dot(c,b)/max(dot(b,b),1.),0.,1.);float d=length(c-b*h)-Q[i]*(.55+1.1*pow(abs(h-.5)*2.,3.));
-D=min(D,d);float e=exp(-clamp(d*.16,-6.,20.))*.6;col+=mix(I,G,.0)*e;w+=e;}
-for(int i=0;i<${MAX_NODES};i++){float r=N[i].z;if(r<=0.5)continue;vec2 c=p-N[i].xy;float d;
-if(N[i].w<.5){float a=atan(c.y,c.x),s=float(i)*1.7;d=length(c)-r*(1.+.055*sin(3.*a+T*.9+s)+.035*sin(5.*a-T*.7+s));}
-else if(N[i].w<1.5){d=length(c*vec2(1.+.018*sin(T+float(i)),1.-.018*sin(T+float(i))))-r;}
-else{vec2 z=abs(c)-vec2(r*1.25,r*.74)+r*.56;d=length(max(z,0.))+min(max(z.x,z.y),0.)-r*.56;}
-D=sm(D,d,r*M);float e=exp(-clamp(d*.16,-30.,20.));col+=C[i].rgb*e;w+=e;if(d<B){B=d;st=C[i].w;q=c;R=r;}}
+D=min(D,d);float e=exp(-clamp(d*.16,-6.,20.))*.6;col+=I*e;w+=e;}
+for(int i=0;i<${MAX_NODES};i++){float r=N[i].z;if(r<=0.5)continue;vec2 c=p-N[i].xy;float kind=floor(N[i].w),s=fract(N[i].w)*12.6,d;
+if(kind<.5){float a=atan(c.y,c.x);d=length(c)-r*(1.+.028*sin(2.*a+T*.5+s)+.02*sin(3.*a-T*.4+s));}
+else if(kind<1.5){d=length(c)-r;}
+else{vec2 z=abs(c)-vec2(r*1.25,r*.74)+r*.62;d=length(max(z,0.))+min(max(z.x,z.y),0.)-r*.62;}
+D=sm(D,d,r*M);
+// Colour and light are shared out by depth, so two blobs that touch have no seam between them.
+float e=exp(-clamp(d/r*9.,-20.,20.));col+=C[i].rgb*e;open+=C[i].w*e;w+=e;
+float t=clamp(-d/r,0.,1.);light+=e*(.11*dot(c/max(length(c),1.)*(1.-sqrt(t)),normalize(vec2(-.5,-.8)))+.14*smoothstep(.34,.0,length(c/r-vec2(-.34,-.5)))*(1.-C[i].w));}
 if(D>2.){gl_FragColor=vec4(0.);return;}
-col/=max(w,1e-6);float a=smoothstep(.8,-.8,D);
-if(B<1.&&st>.5&&st<1.5){float g=smoothstep(1.4,.2,abs(B+R*.13)-R*.016);col=mix(col,I,g*.55);}
-if(st>1.5&&B<2.){float an=atan(q.y,q.x);float o=smoothstep(1.,.0,abs(B+1.6)-1.)*step(.0,sin(an*16.));col=mix(G,I,o*.55);}
-else{float t=clamp(-B/R,0.,1.);vec2 n=normalize(q+.001)*(1.-sqrt(t));float l=dot(n,normalize(vec2(-.5,-.8)));col+=.13*l*smoothstep(0.,-3.,B);
-float s=length(q/R-vec2(-.34,-.52));col+=.20*smoothstep(.30,.0,s)*step(B,0.)*(st<.5?1.:.6);}
+w=max(w,1e-9);col=col/w+light/w;open/=w;
+col=mix(col,mix(G,I,.55),open*smoothstep(1.1,.3,abs(D+1.6*U)/U));
+float a=smoothstep(.8,-.8,D);
 gl_FragColor=vec4(clamp(col,0.,1.)*a,a);}`;
 
   function create(canvas) {
@@ -42,7 +44,7 @@ gl_FragColor=vec4(clamp(col,0.,1.)*a,a);}`;
     const corner = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(corner);
     gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-    const at = Object.fromEntries([...'STNCMLQIG'].map(k => [k, gl.getUniformLocation(program, k)]));
+    const at = Object.fromEntries([...'STNCMULQIG'].map(k => [k, gl.getUniformLocation(program, k)]));
     const nodesAt = new Float32Array(MAX_NODES * 4), colours = new Float32Array(MAX_NODES * 4);
     const linksAt = new Float32Array(MAX_LINKS * 4), widths = new Float32Array(MAX_LINKS);
 
@@ -51,8 +53,8 @@ gl_FragColor=vec4(clamp(col,0.,1.)*a,a);}`;
       draw(nodes, links, { time, dpr, ink, ground, melt = 0.42 }) {
         for (const a of [nodesAt, colours, linksAt, widths]) a.fill(0);
         nodes.slice(0, MAX_NODES).forEach((n, i) => {
-          nodesAt.set([n.x * dpr, n.y * dpr, n.r * dpr, n.shape], i * 4);
-          colours.set([...n.colour, n.ring], i * 4);
+          nodesAt.set([n.x * dpr, n.y * dpr, n.r * dpr, n.shape + (n.phase || 0) * 0.99], i * 4);
+          colours.set([...n.colour, n.open], i * 4);
         });
         links.slice(0, MAX_LINKS).forEach((l, i) => {
           linksAt.set([l.a.x * dpr, l.a.y * dpr, l.b.x * dpr, l.b.y * dpr], i * 4);
@@ -66,6 +68,7 @@ gl_FragColor=vec4(clamp(col,0.,1.)*a,a);}`;
         gl.uniform4fv(at.N, nodesAt);
         gl.uniform4fv(at.C, colours);
         gl.uniform1f(at.M, melt);
+        gl.uniform1f(at.U, dpr);
         gl.uniform4fv(at.L, linksAt);
         gl.uniform1fv(at.Q, widths);
         gl.uniform3fv(at.I, ink);

@@ -188,6 +188,12 @@ class CareerMap(BaseModel):
             _rename(branches, {slug(n) for n in branch.merges}, branch.name, "parent")
         return self.model_copy(update={"facts": facts, "reasons": reasons, "branches": branches})
 
+    def unknown(self, labels: list[str]) -> MapEdits:
+        """The facts among ``labels`` that the map does not have yet, in any wording."""
+        seen = {gist(f) for f in self.facts}
+        fresh = {gist(n): n for n in reversed(labels) if gist(n) not in seen}
+        return MapEdits(facts=list(reversed(fresh.values())))
+
     def apply_all(self, edits: list[MapEdits], said: str) -> CareerMap:
         """Merge several agents' edits, in order."""
         drawn = self

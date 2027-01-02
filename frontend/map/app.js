@@ -65,8 +65,7 @@ const upOf = key => {
 
 // The blobs of the map that is on screen, as layout.js wants them.
 function gather() {
-  const all = spread() >= 1.6;
-  const isOpen = key => all || opened.has(key);
+  const isOpen = key => opened.has(key);
   if (view === 'me') return gatherMe(isOpen);
   const node = id => {
     const b = map.branches[id], kids = kidsOf(id), key = 'b:' + id, job = b.kind !== 'area';
@@ -99,26 +98,37 @@ function gatherMe(isOpen) {
 }
 
 /* ---- layout and camera ---- */
-// zoom is what scrolling changes. Places move apart faster than blobs grow, so scrolling in
-// spreads the map and opens what is inside, and scrolling out pulls it into one drop.
-let W = 1, H = 1, dpr = 1, zoom = 1, fits = 1;
+// Blobs live in places that zooming does not touch. What scrolling changes is one number,
+// the scale: how far apart those places are drawn. Blobs grow less than distances, so scrolling
+// in spreads the map and scrolling out pulls it into one drop, without anything being rearranged.
+let W = 1, H = 1, dpr = 1, zoom = 1, fits = 1, scale = 0, goal = 1;
 const cam = { x: 0, y: 0, tx: 0, ty: 0 };
-const spread = () => zoom;
-let showing = false;            // whether the last layout had everything open
+const grow = s => Math.max(0.74, Math.min(1.5, Math.pow(s, 0.45)));
+let focus = null;               // the blob being looked at: what it is connected to stays on screen
+
+// Where the person has put blobs. Kept on this device, for this person.
+let places = { work: {}, me: {} };
+function loadPlaces() {
+  try {
+    const kept = JSON.parse(store.get('cc_places') || '{}');
+    if (kept.user === userId) places = { work: {}, me: {}, ...kept.places };
+  } catch (err) { console.error(err); }
+}
+const hanging = key => [...blobs.values()].filter(b => b.from === key && b.key !== key);
+const family = (key, out = new Set()) => { if (!out.has(key)) { out.add(key); hanging(key).forEach(b => family(b.key, out)); } return out; };
 
 function layout({ look = false } = {}) {
   const unit = Math.max(W < 560 ? 38 : 42, Math.min(60, Math.sqrt(W * H) * 0.062));
   const { hubs, tops } = gather();
-  const measure = n => Object.assign(n, { r: unit * n.size, kids: (n.kids || []).map(measure) });
+  const measure = n => Object.assign(n, { r: unit * n.size, room: unit * n.size * (n.job ? 1.16 : 1), kids: (n.kids || []).map(measure) });
   const you = { key: START, r: unit * (hubs.length || tops.length ? 0.9 : 1.6) };
-  const { spots, order } = Layout.arrange({ you, hubs: hubs.map(measure), tops: tops.map(measure), before: ring[view] }, W, H);
+  const { spots, order } = Layout.arrange({ you, hubs: hubs.map(measure), tops: tops.map(measure), before: ring[view], pins: places[view] }, W, H);
   ring[view] = order;
   // A map that grows must not slide away from the blob they are looking at.
   const held = blobs.get(selected), was = held && { x: held.tx - cam.tx, y: held.ty - cam.ty };
-  showing = zoom >= 1.6;
   const next = new Map(), add = (n, from) => {
     const old = blobs.get(n.key), b = Object.assign(old || {}, n, { home: spots.get(n.key) });
-    if (!old) b.from = from;
+    b.from = from;
     next.set(n.key, b);
     links.push([from, n.key]);
     (n.kids || []).forEach(k => add(k, n.key));
@@ -131,66 +141,112 @@ function layout({ look = false } = {}) {
   const chosen = next.get(selected);
   if (chosen?.near) for (const k of chosen.near.slice(1)) links.push([k, selected]);
   blobs = next;
-  const box = [...spots.values()].reduce((m, s) => [Math.max(m[0], Math.abs(s.x) + s.r), Math.max(m[1], Math.abs(s.y) + s.r)], [1, 1]);
-  if (!showing && !opened.size) fits = Math.max(0.74, Math.min(1.12, (W / 2 - 12) / box[0], (H / 2 - (W < 560 ? 40 : 54)) / box[1]));
+  const edge = [...spots.values()].reduce((m, s) => [Math.max(m[0], Math.abs(s.x) + s.r), Math.max(m[1], Math.abs(s.y) + s.r)], [1, 1]);
+  if (!opened.size) fits = Math.max(0.6, Math.min(1.12, (W / 2 - 12) / edge[0], (H / 2 - (W < 560 ? 40 : 54)) / edge[1]));
+  if (selected || !blobs.has(focus)) focus = blobs.has(selected) ? selected : null;
   aim();
   for (const b of blobs.values()) {
     if (b.x === undefined) {
       const from = blobs.get(b.from);
-      Object.assign(b, { x: from?.x ?? b.tx, y: from?.y ?? b.ty, r: calm.matches ? b.tr : 2, vx: 0, vy: 0, vr: 0 });
+      Object.assign(b, { x: from?.x ?? b.home.x, y: from?.y ?? b.home.y, px: b.pull.x, py: b.pull.y, r: calm.matches ? b.at.r : 2, vx: 0, vy: 0, vr: 0 });
     }
   }
   const now = blobs.get(selected);
-  if (look && now) centre(now);
+  if (look && now) keepIn(true);
   else if (was && now) Object.assign(cam, { tx: now.tx - was.x, ty: now.ty - was.y });
   settle();
   buttons();
   kick();
 }
-// Turn home places into places at this zoom.
+const scaleAt = z => fits * Math.min(z, 1 + (z - 1) * 0.6);
+// The part of the map that nothing lies over.
+const margins = () => (W < 560 ? { x: 10, top: 56, bottom: 62 } : { x: 24, top: 84, bottom: 78 });
+const connected = key => links.filter(l => l.includes(key)).map(([a, b]) => blobs.get(a === key ? b : a)).filter(Boolean);
+// The box around some blobs: their middles at this scale, and their own size.
+function box(list, s, at) {
+  const e = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+  for (const b of list) {
+    const r = b.at.r * grow(s), w = r * (b.job ? 1.25 : 1), h = r * (b.job ? 0.74 : 1), p = b[at];
+    Object.assign(e, { l: Math.min(e.l, p.x * s - w), r: Math.max(e.r, p.x * s + w), t: Math.min(e.t, p.y * s - h), b: Math.max(e.b, p.y * s + h) });
+  }
+  return e;
+}
+// Turn places into targets at this zoom. The blob in focus and what it is connected to spread only
+// as far as the screen allows, and take along what hangs from them; the rest of the map moves on.
 function aim() {
-  const s = fits * Math.min(zoom, 1 + (zoom - 1) * 0.6);
-  $('map').classList.toggle('pulled', zoom < 0.68);
-  for (const b of blobs.values()) { b.tx = b.home.x * s; b.ty = b.home.y * s; b.tr = b.home.r * Math.min(1.5, Math.pow(s, 0.45)); }
+  goal = scaleAt(zoom);
+  if (!scale) scale = goal;
+  for (const b of blobs.values()) b.at = { x: b.home.x, y: b.home.y, r: b.home.r };
+  const middle = blobs.get(focus), near = middle ? connected(focus) : [];
+  if (near.length) {
+    const m = margins(), ok = s => { const e = box([middle, ...near], s, 'home'); return e.r - e.l <= W - 2 * m.x && e.b - e.t <= H - m.top - m.bottom; };
+    let held = goal;
+    while (held > fits && !ok(held)) held = Math.max(fits, held * 0.97);
+    const k = held / goal - 1;
+    if (k < 0) {
+      const fixed = new Set([focus, ...near.map(b => b.key)]);
+      for (const b of [middle, ...near]) b.at.r *= grow(held) / grow(goal);
+      for (const b of near) {
+        const dx = (b.home.x - middle.home.x) * k, dy = (b.home.y - middle.home.y) * k;
+        const move = n => { n.at.x += dx; n.at.y += dy; hanging(n.key).filter(c => !fixed.has(c.key)).forEach(move); };
+        move(b);
+      }
+    }
+  }
+  for (const b of blobs.values()) {
+    b.tx = b.at.x * goal;
+    b.ty = b.at.y * goal;
+    b.pull = { x: b.tx - b.home.x * goal, y: b.ty - b.home.y * goal };
+  }
+  // Pulled together, blobs lie over each other. The first one keeps its name.
+  const named = [];
+  for (const b of blobs.values()) {
+    const near = n => (n.at.r + b.at.r) * grow(goal);
+    b.covered = b.key !== selected && named.some(n => Math.abs(n.tx - b.tx) < near(n) * 0.74 && Math.abs(n.ty - b.ty) < near(n) * 0.5);
+    if (!b.covered) named.push(b);
+  }
 }
 function settle() {
   const far = [...blobs.values()].reduce((m, b) => [Math.max(m[0], Math.abs(b.tx)), Math.max(m[1], Math.abs(b.ty))], [0, 0]);
   cam.tx = Math.max(-far[0], Math.min(far[0], cam.tx));
   cam.ty = Math.max(-far[1], Math.min(far[1], cam.ty));
   if (!calm.matches) return;
+  scale = goal;
   Object.assign(cam, { x: cam.tx, y: cam.ty });
-  for (const b of blobs.values()) Object.assign(b, { x: b.tx, y: b.ty, r: b.tr });
+  for (const b of blobs.values()) Object.assign(b, { x: b.home.x, y: b.home.y, px: b.pull.x, py: b.pull.y, r: b.at.r });
 }
-// The middle of a blob and what hangs from it.
-function centre(b) {
-  const near = [b, ...(b.kids || []).map(k => blobs.get(k.key)).filter(Boolean)], mid = f => near.reduce((s, n) => s + n[f], 0) / near.length;
-  cam.tx = mid('tx');
-  cam.ty = mid('ty');
+// Move the view so that the blob in focus and what it is connected to are on screen.
+function keepIn(middle = false) {
+  const b = blobs.get(focus);
+  if (!b) return;
+  const m = margins(), e = box([b, ...connected(focus)], goal, 'at');
+  const side = (now, lo, hi, size, before, after) => {
+    const min = hi - (size / 2 - after), max = lo + (size / 2 - before);
+    return middle || min > max ? (min + max) / 2 : Math.max(min, Math.min(max, now));
+  };
+  cam.tx = side(cam.tx, e.l, e.r, W, m.x, m.x);
+  cam.ty = side(cam.ty, e.t, e.b, H, m.top, m.bottom);
 }
 // Zoom, keeping the point under the pointer where it is.
 function zoomTo(next, px = W / 2, py = H / 2) {
-  const was = zoom;
+  const was = goal, off = b => Math.hypot(W / 2 + b.tx - cam.tx - px, H / 2 + b.ty - cam.ty - py);
+  const closer = next > zoom;
+  // While one zoom goes on it keeps its blob, so nothing changes sides halfway.
+  if (selected) focus = selected;
+  else if (closer && performance.now() - zoomed > 500) focus = [...blobs.values()].sort((a, b) => off(a) - off(b))[0]?.key || null;
+  zoomed = performance.now();
   zoom = Math.max(0.35, Math.min(3, next));
-  const k = Math.min(zoom, 1 + (zoom - 1) * 0.6) / Math.min(was, 1 + (was - 1) * 0.6), dx = px - W / 2, dy = py - H / 2;
+  aim();
+  const k = goal / was, dx = px - W / 2, dy = py - H / 2;
   cam.tx = (cam.tx + dx) * k - dx;
   cam.ty = (cam.ty + dy) * k - dy;
+  if (closer) keepIn();
   learnedTo('zoom');
-  if ((zoom >= 1.6) !== showing) {
-    // Opening everything moves it all, so hold on to the blob under the pointer.
-    const off = b => Math.hypot(W / 2 + b.tx - cam.tx - px, H / 2 + b.ty - cam.ty - py);
-    const held = (aim(), [...blobs.values()].sort((a, b) => off(a) - off(b))[0]), at = { x: held.tx - cam.tx, y: held.ty - cam.ty };
-    const keep = [held.key, ...(upOf(held.key) ? [upOf(held.key)] : []), held.from].filter(Boolean);
-    layout();
-    const still = blobs.get(keep.find(k => blobs.has(k)) || START);
-    Object.assign(cam, { tx: still.tx - at.x, ty: still.ty - at.y });
-    settle();
-    return kick();
-  }
-  aim();
   settle();
   kick();
 }
-const screen = b => ({ x: W / 2 + b.x - cam.x, y: H / 2 + b.y - cam.y });
+let zoomed = 0;
+const screen = b => ({ x: W / 2 + b.x * scale + b.px - cam.x, y: H / 2 + b.y * scale + b.py - cam.y, r: b.r * grow(scale) });
 
 /* ---- real buttons over the liquid ---- */
 const made = {};
@@ -208,7 +264,7 @@ function buttons() {
         const now = v.timeStamp, twice = tapped.key && now - tapped.at < 450 && v.detail && Math.hypot(v.clientX - tapped.x, v.clientY - tapped.y) < 30;
         const first = tapped.key;
         tapped = twice ? {} : { key, at: now, x: v.clientX, y: v.clientY };
-        twice ? branch(first) : open(key);
+        twice ? twiceOn(first) : open(key);
       };
     }
     e.className = ['b', b.look, b.job && 'job', fresh.has(key) && 'fresh'].filter(Boolean).join(' ');
@@ -230,9 +286,12 @@ function buttons() {
 function learnedTo(what) { if (!store.get('cc_did_' + what)) { store.set('cc_did_' + what, '1'); hint(); } }
 function hint() {
   const touch = matchMedia('(pointer: coarse)').matches;
+  const twice = touch ? 'Double-tap' : 'Double-click';
   const tip = blobs.size === 1 ? 'It starts empty and grows from what you say.'
-    : !store.get('cc_did_branch') ? `${touch ? 'Double-tap' : 'Double-click'} a blob to branch out from it.`
-      : !store.get('cc_did_zoom') ? `${touch ? 'Pinch' : 'Scroll'} to spread the map or pull it together.` : '';
+    : view === 'me' && openOffers().length && !store.get('cc_did_yes') ? `${twice} an outlined blob if it's you.`
+    : !store.get('cc_did_branch') ? `${twice} a blob to branch out from it.`
+      : !store.get('cc_did_zoom') ? `${touch ? 'Pinch' : 'Scroll'} to spread the map or pull it together.`
+        : !store.get('cc_did_move') ? 'Drag a blob to put it where you like.' : '';
   $('hint').hidden = !tip;
   $('app').classList.toggle('tipped', !!tip && blobs.size > 1);
   $('hint').textContent = tip;
@@ -253,40 +312,43 @@ function palette() {
     probe.fillRect(0, 0, 1, 1);
     return [...probe.getImageData(0, 0, 1, 1).data].slice(0, 3).map(x => x / 255);
   };
-  ink = { drive: rgb('--ink'), none: rgb('--bg'), known: rgb('--known'), hunch: rgb('--soft') };
+  ink = { drive: rgb('--ink'), ground: rgb('--bg'), none: rgb('--open'), known: rgb('--known'), hunch: rgb('--hunch') };
   for (let i = 0; i < 6; i++) ink['f' + i] = rgb('--f' + i);
   kick();
 }
-const RING = { none: 2, hunch: 1 };
 const widths = {};
 let clock = 0;
 function draw() {
-  const seen = [];
+  const seen = [], away = e => { e.style.transform = 'translate(-999px,-999px)'; };
   for (const b of blobs.values()) {
     const e = made[b.key];
     if (!e || b.x === undefined) continue;
-    const p = screen(b), w = b.r * (b.job ? 2.5 : 2), h = b.r * (b.job ? 1.48 : 2);
-    const on = p.x > -w && p.x < W + w && p.y > -h && p.y < H + h;
-    b.seen = { ...b, x: p.x, y: p.y };
-    if (on) seen.push(b); else e.style.transform = 'translate(-999px,-999px)';
+    b.seen = screen(b);
+    const w = b.seen.r * 1.3;
+    if (b.seen.x > -w && b.seen.x < W + w && b.seen.y > -w && b.seen.y < H + w) seen.push(b); else away(e);
   }
-  // The shader takes a fixed number: what is nearest the middle of the screen wins.
-  seen.sort((a, b) => Math.hypot(a.seen.x - W / 2, a.seen.y - H / 2) - Math.hypot(b.seen.x - W / 2, b.seen.y - H / 2));
-  const room = Liquid.MAX_NODES - 4;
-  seen.slice(room).forEach(b => { made[b.key].style.transform = 'translate(-999px,-999px)'; });
-  const shown = seen.slice(0, room), drawn = new Set(shown.map(b => b.key));
+  // The shader takes a fixed number: what is nearest the middle of the screen wins. They are
+  // drawn in the order of the map, because melting depends on the order.
+  const off = b => Math.hypot(b.seen.x - W / 2, b.seen.y - H / 2), room = Liquid.MAX_NODES - 4;
+  const drawn = new Set((seen.length > room ? [...seen].sort((a, b) => off(a) - off(b)).slice(0, room) : seen).map(b => b.key));
+  const shown = seen.filter(b => drawn.has(b.key) || away(made[b.key]));
   for (const b of shown) {
-    const e = made[b.key], w = b.r * (b.job ? 2.5 : 2), h = b.r * (b.job ? 1.48 : 2);
-    e.style.width = w + 'px';
-    e.style.height = h + 'px';
-    e.style.transform = `translate(${b.seen.x - w / 2}px,${b.seen.y - h / 2}px)`;
-    // The name has to fit its blob: the longest word decides the size, 10.5px is the floor.
-    const longest = Math.max(...b.name.split(/[\s-]+/).map(x => x.length), Math.sqrt(Math.min(b.name.length, 40) * 3.4));
-    e.style.fontSize = Math.max(10.5, Math.min(b.job ? 16 : 20, w * (b.look === 'drive' ? 0.76 : 0.84) / (longest * 0.56))) + 'px';
-    e.classList.toggle('tight', b.r < (b.job ? 40 : 36));
+    const e = made[b.key], R = b.home.r, w = R * (b.job ? 2.5 : 2), h = R * (b.job ? 1.48 : 2);
+    // The name is set once for its blob and then only scaled, so words never change lines on the way.
+    if (b.set !== b.name + R) {
+      b.set = b.name + R;
+      e.style.width = w + 'px';
+      e.style.height = h + 'px';
+      const longest = Math.max(...b.name.split(/[\s-]+/).map(x => x.length), Math.sqrt(Math.min(b.name.length, 40) * 3.4));
+      e.style.fontSize = Math.max(10.5, Math.min(b.job ? 16 : 20, w * (b.look === 'drive' ? 0.76 : 0.84) / (longest * 0.56))) + 'px';
+      e.classList.toggle('tight', R < (b.job ? 40 : 36));
+    }
+    e.style.transform = `translate(${b.seen.x - w / 2}px,${b.seen.y - h / 2}px) scale(${b.seen.r / R})`;
+    e.classList.toggle('covered', b.covered);
     const to = ink[b.look];
     b.colour = b.colour && !calm.matches ? b.colour.map((v, i) => v + (to[i] - v) * 0.1) : [...to];
-    Object.assign(b.seen, { colour: b.colour, ring: RING[b.look] || 0, shape: b.job ? 2 : b.look === 'drive' ? 0 : 1 });
+    b.phase ??= [...b.key].reduce((t, c) => (t * 31 + c.charCodeAt(0)) % 997, 7) / 997;
+    Object.assign(b.seen, { colour: b.colour, phase: b.phase, open: b.look === 'none' ? 1 : 0, shape: b.job ? 2 : b.look === 'drive' ? 0 : 1 });
   }
   const lines = links.filter(([a, c]) => drawn.has(a) || drawn.has(c)).map(([a, c]) => {
     const k = a + c, x = blobs.get(a), y = blobs.get(c);
@@ -295,30 +357,29 @@ function draw() {
     return { a: x.seen || { x: -99, y: -99 }, b: y.seen || { x: -99, y: -99 }, w: widths[k] };
   });
   const buds = drawn.has(growing) ? budding(blobs.get(growing).seen) : [];
-  liquid.draw([...shown.map(b => b.seen), ...buds], lines, { time: clock, dpr, ink: ink.drive, ground: ink.none, melt: 0.42 + Math.max(0, 1 - zoom) * 0.9 });
+  liquid.draw([...shown.map(b => b.seen), ...buds], lines, { time: clock, dpr, ink: ink.drive, ground: ink.ground, melt: 0.42 + Math.max(0, 1 - zoom) * 0.9 });
 }
 // While new branches load, drops swell out of the blob, almost break off, and sink back.
 function budding(from) {
   return [0, 1, 2, 3].map(i => {
     const out = calm.matches ? 0.8 : Math.sin(clock * 2.1 + i * 1.9) * 0.5 + 0.5, a = i * 1.57 + clock * 0.5;
     const reach = from.r * (0.75 + out * 0.75), wide = from.job ? 1.2 : 1;
-    return { x: from.x + Math.cos(a) * reach * wide, y: from.y + Math.sin(a) * reach, r: from.r * (0.34 - out * 0.1), shape: 1, colour: from.colour || ink.drive, ring: 0 };
+    return { x: from.x + Math.cos(a) * reach * wide, y: from.y + Math.sin(a) * reach, r: from.r * (0.34 - out * 0.1), shape: 1, colour: from.colour || ink.drive, open: 0 };
   });
 }
 function step(dt) {
-  let i = 0;
-  const drop = Math.exp(-8.2 * dt);
+  // Springs without overshoot: a blob goes to its place and stops.
   for (const b of blobs.values()) {
-    i++;
-    const tx = b.tx + Math.sin(clock * 0.6 + i * 2) * 3, ty = b.ty + Math.cos(clock * 0.5 + i * 1.3) * 3;
-    b.vx = (b.vx + (tx - b.x) * 46 * dt) * drop;
-    b.vy = (b.vy + (ty - b.y) * 46 * dt) * drop;
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    b.vr = (b.vr + (b.tr - b.r) * 90 * dt) * Math.exp(-11 * dt);
-    b.r = Math.max(1, b.r + b.vr * dt);
+    const go = (at, v, to) => { const a = at - to, c = (b[v] + 11 * a) * dt, drop = Math.exp(-11 * dt); b[v] = (b[v] - 11 * c) * drop; return to + (a + c) * drop; };
+    b.x = go(b.x, 'vx', b.home.x);
+    b.y = go(b.y, 'vy', b.home.y);
+    b.r = Math.max(1, go(b.r, 'vr', b.at.r));
   }
-  const ease = 1 - Math.exp(-(fingers.size ? 30 : 7) * dt);
+  // Scale, pull and view move at one pace, so on a zoom everything travels in a straight line
+  // and the point under the pointer stays still.
+  const ease = 1 - Math.exp(-(fingers.size ? 45 : 12) * dt);
+  scale += (goal - scale) * ease;
+  for (const b of blobs.values()) { b.px += (b.pull.x - b.px) * ease; b.py += (b.pull.y - b.py) * ease; }
   cam.x += (cam.tx - cam.x) * ease;
   cam.y += (cam.ty - cam.y) * ease;
 }
@@ -327,22 +388,24 @@ function tick(now) {
   frame = 0;
   const dt = Math.min(0.033, (now - last) / 1000 || 0.016);
   last = now;
-  if (!calm.matches) { clock += dt; step(dt / 2); step(dt / 2); }
+  if (!calm.matches) { clock += dt; step(dt); }
   draw();
   if (!calm.matches && !document.hidden && blobs.size) kick();
 }
 function kick() { if (!frame) frame = requestAnimationFrame(tick); }
 
-/* ---- moving around: drag, scroll, pinch ---- */
+/* ---- moving around: drag the map or a blob, scroll, pinch ---- */
 const fingers = new Map();
-let moved = false, pinch = 0;
+let moved = false, pinch = null, grabbed = null;
 const between = () => { const [a, b] = [...fingers.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
 const local = v => { const m = $('map').getBoundingClientRect(); return { x: v.clientX - m.left, y: v.clientY - m.top }; };
 $('map').addEventListener('pointerdown', v => {
   if (v.target.closest('#top,#key,#branch,#zoom')) return;
   if (!fingers.size) moved = false;
   fingers.set(v.pointerId, local(v));
-  if (fingers.size === 2) { pinch = between().d; moved = true; }
+  const on = Object.keys(made).find(k => made[k].contains(v.target));
+  grabbed = fingers.size === 1 && on !== START && on || null;
+  if (fingers.size === 2) { drop(); pinch = between(); moved = true; }
 });
 addEventListener('pointermove', v => {
   const was = fingers.get(v.pointerId);
@@ -351,18 +414,52 @@ addEventListener('pointermove', v => {
   if (fingers.size === 1 && !moved && Math.hypot(now.x - was.x, now.y - was.y) < 6) return;
   if (!moved) { moved = true; $('back').hidden = false; }
   fingers.set(v.pointerId, now);
-  if (fingers.size === 2) { const p = between(); zoomTo(zoom * p.d / pinch, p.x, p.y); pinch = p.d; return; }
+  if (fingers.size === 2) {
+    const p = between();
+    cam.tx -= p.x - pinch.x;
+    cam.ty -= p.y - pinch.y;
+    zoomTo(zoom * p.d / pinch.d, p.x, p.y);
+    pinch = p;
+    return;
+  }
+  if (grabbed) return carry((now.x - was.x) / scale, (now.y - was.y) / scale);
   cam.tx -= now.x - was.x;
   cam.ty -= now.y - was.y;
   settle();
   kick();
 });
+// A blob goes with the pointer, and what hangs from it follows.
+let carried = false;
+function carry(dx, dy) {
+  const b = blobs.get(grabbed);
+  if (!b) return;
+  carried = true;
+  for (const k of family(grabbed)) { const h = blobs.get(k).home; h.x += dx; h.y += dy; }
+  aim();
+  Object.assign(b, { x: b.home.x, y: b.home.y, px: b.pull.x, py: b.pull.y, vx: 0, vy: 0 });
+  kick();
+}
+// Let go, and it stays there. The others make room.
+function drop() {
+  const key = grabbed;
+  grabbed = null;
+  if (!carried) return;
+  carried = false;
+  for (const k of family(key)) {
+    const b = blobs.get(k);
+    if (k === key || places[view][k] || (key[0] === 'r' || key[0] === 'h') && b.from === key) places[view][k] = { x: b.home.x, y: b.home.y };
+  }
+  store.set('cc_places', JSON.stringify({ user: userId, places }));
+  learnedTo('move');
+  layout();
+}
 for (const end of ['pointerup', 'pointercancel']) addEventListener(end, v => {
   // A tap on nothing lets go of the blob, and the chat is about the whole map again.
   if (fingers.delete(v.pointerId) && end === 'pointerup' && !moved && !v.target.closest('.b,button,input')) {
-    if (tapped.key && v.timeStamp - tapped.at < 450) { const key = tapped.key; tapped = {}; branch(key); }
+    if (tapped.key && v.timeStamp - tapped.at < 450) { const key = tapped.key; tapped = {}; twiceOn(key); }
     else if (selected && $('map').contains(v.target)) { selected = null; layout(); }
   }
+  if (!fingers.size) drop();
   if (!fingers.size) setTimeout(() => { moved = false; });
 });
 $('map').addEventListener('wheel', v => {
@@ -374,13 +471,21 @@ $('map').addEventListener('wheel', v => {
 $('blobs').addEventListener('focusin', v => {
   const key = Object.keys(made).find(k => made[k] === v.target), b = blobs.get(key);
   if (!b || fingers.size || !v.target.matches(':focus-visible')) return;
-  centre(b);
+  cam.tx = b.tx;
+  cam.ty = b.ty;
   settle();
   kick();
 });
 
 /* ---- branching: a double click, or the button ---- */
 const canBranch = key => 'brh'.includes(key[0]) && !(view === 'me' && key[0] === 'b');
+// Twice on an open question about them means yes; on anything else it branches.
+function twiceOn(key) {
+  if (key[0] !== 'o') return branch(key);
+  if (!map.offers[idOf(key)]) return;
+  learnedTo('yes');
+  answer(key, true);
+}
 let asking = false;
 async function branch(key) {
   if (key === START) return show(view === 'work' ? 'me' : 'work');
@@ -417,10 +522,11 @@ async function post(path, body) {
 function show(which) {
   if (view === which) return;
   view = which;
-  selected = null;
+  selected = focus = null;
   blobs = new Map();
   opened.clear();
   zoom = 1;
+  scale = 0;
   Object.assign(cam, { tx: 0, ty: 0, x: 0, y: 0 });
   log.querySelectorAll('.card').forEach(x => x.remove());
   $('app').dataset.view = which;
@@ -562,7 +668,7 @@ function begin(text) {
   size();
 }
 function whole() {
-  selected = null;
+  selected = focus = null;
   opened.clear();
   zoom = 1;
   Object.assign(cam, { tx: 0, ty: 0 });
@@ -629,7 +735,7 @@ async function send(raw, { stream = null, again = false } = {}) {
   const about = selected || '', name = aboutName();
   if (!again) mine(text, name);
   const wait = put(waiting('Reading your message'));
-  let replied = false;
+  let replied = false, noted = 0;
   const reply = data => {
     if (replied) return;
     replied = true;
@@ -637,6 +743,7 @@ async function send(raw, { stream = null, again = false } = {}) {
     sessionId = data.session_id || sessionId;
     take(data.map);
     theirs(data.response, data.citations || []);
+    if (noted && view === 'work') put(el('div', { className: 'note' }, `${noted} new on `, el('button', { textContent: 'the map of you', onclick: () => show('me') })));
     lock(false);
     if (matchMedia('(pointer: fine)').matches) $('say').focus({ preventScroll: true });
   };
@@ -647,6 +754,15 @@ async function send(raw, { stream = null, again = false } = {}) {
     if (!res.ok) throw Object.assign(new Error('chat'), { status: res.status });
     for await (const [kind, data] of events(res)) {
       if (kind === 'progress' && data.step === 'reply') { reply(data.detail); if (me === turn) { status('Looking further for you'); growing = blobs.has(about) ? about : START; } continue; }
+      if (kind === 'progress' && data.step === 'map') {
+        // What a document says about them. With no work on the map yet, the map of them is the one to watch.
+        if (me !== turn) continue;
+        const had = map.facts.length;
+        if (!Object.keys(map.branches).length) show('me');
+        take(data.detail.map);
+        noted = map.facts.length - had;
+        continue;
+      }
       if (kind === 'progress') { if (!replied) wait.words.textContent = data.label; continue; }
       if (data.error) throw new Error(data.error);
       const settled = { response: data.response, session_id: data.session_id, citations: data.citations, map: data.portrait };
@@ -768,6 +884,7 @@ palette();
     const saved = res && res.ok && await res.json();
     if (saved && saved.turns.length) {
       sessionId = saved.session_id;
+      loadPlaces();
       take(saved.map);
       saved.turns.forEach(t => { mine(t.student, t.about); theirs(t.mentor, t.citations || []); });
       return;
