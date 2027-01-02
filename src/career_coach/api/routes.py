@@ -20,6 +20,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from career_coach.api.limiter import limiter
+from career_coach.atlas.people import Person, open_copy, people
 from career_coach.atlas.pipeline import AtlasPipeline
 from career_coach.atlas.repo import AtlasRepo
 from career_coach.config import get_settings
@@ -298,6 +299,21 @@ async def answer(request: Request, body: AnswerRequest) -> dict[str, Any]:
     """Keep a yes or no to something on the map of the person, and return the map."""
     drawn = await AtlasPipeline(_get_factory()).answer(body.user_id, body.key, body.yes)
     return {"map": drawn.model_dump()}
+
+
+@router.get("/people", tags=["testing"])
+async def test_people() -> list[Person]:
+    """The invented people of the page at ``/try/``."""
+    return list(people().values())
+
+
+@router.post("/people/{person_id}", status_code=201, tags=["testing"])
+@limiter.limit("60/hour")
+async def open_person(request: Request, person_id: str) -> CreateUserResponse:
+    """A fresh copy of an invented person's chat and map, as a new test user."""
+    if person_id not in people():
+        raise HTTPException(status_code=404, detail=f"Nobody called {person_id}.")
+    return CreateUserResponse(user_id=await open_copy(person_id))
 
 
 async def turn_event_stream(

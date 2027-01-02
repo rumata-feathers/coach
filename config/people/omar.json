@@ -1,0 +1,664 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "yo, omar, 20. dropped out of computer science after a year and my parents think im wasting my life. mostly i run a discord for a game, like 3k people in there now",
+   "mentor": "Yo Omar. A Discord with 3k people is not nothing, that's a small town turning up because of something you keep going.\n\nWhat does it give you? When you're in there at 1am sorting something out, what's the bit you'd miss if it vanished tomorrow.\n\nAnd was it the computer science you couldn't stand, or the course wrapped around it? Those are different answers.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "cs was ok, coding was fine even. it was sitting alone in a room all day that killed me. in the discord i'd miss fridays, we do these event nights and i get people who never talk to turn up",
+   "mentor": "So coding was never the problem. The empty room was. That is a big correction, and it rules out a whole shelf of jobs people will keep suggesting to you.\n\nFridays sound like the real thing. Walk me through one: what are you actually doing during it, and what part of the night is yours?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "i do the list, who plays who, and i put the quiet ones with someone loud but nice. then i just go around rooms keeping it alive. also i sell items on the side, like 150 a month, i like haggling lol",
+   "mentor": "That line, \"i put the quiet ones with someone loud but nice\", is the whole craft. You are not hosting, you are casting: reading who will click with who and building a night out of it. Most people who run events never learn that.\n\nThe haggling is a different animal. One person, a price, a deal that closes. It is live and human like the Fridays, but what you are chasing there is the deal, not the room. I have put it on the map as its own thing, and two doors it opens: running the event nights at a game shop, and trading collectibles for yourself.\n\nWhere does the stuff you sell come from?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "people who quit the game and want rid of it. i ask nicely and they usually give me a good price lol. my dad says get a proper job, he drives a bus",
+   "mentor": "Buying from the quitters is the interesting bit. Anyone can sell a thing; you are the one who finds the person leaving and makes it easy for them to say yes. That is a buyer's skill, and dealers live or die on it.\n\nTwo things sit on the map now, and they are not rivals. The room you keep alive on Fridays, and the deal you close on the side. A dealer table at a game show is both in one place: the crowd is already there for the game, and the trade is one-to-one. A game shop's event night is the other end of it: you run the room, and the counter is right there.\n\nYour dad driving a bus and saying get a proper job is a fact, not a verdict. He wants steady. That is worth knowing when you pick, not worth obeying.\n\nWhat do you do with the items before they sell, and does that part bore you or not?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "that part bores me lol, its just sitting in my inventory. what kind of stuff is there for someone with no degree then",
+   "mentor": "Then the stock is not the business for you, the deal is. Worth knowing now: any version of trading that is mostly sorting, packing and post office queues will bore you inside a month, however good the margin. The map has that noted.\n\nAnd I have been letting you talk about selling for three messages while the Fridays sat there. The bit you would actually miss is the room: the quiet ones turning up, the pairings, walking round keeping it alive. You built a night that shy people come back to, at 20, unpaid. Who are they, and what is it like when one of them shows up again the next week without being asked?\n\nOn what is out there without a degree: your map already splits into two families. Rooms you run, where you are in the middle of people: event nights at a game shop, tournament organiser, convention community lead, friendly gaming night host. Deals you close: a dealer table at a game show, card and collectible shows, buying collections off people quitting. The strongest ones are where both happen in the same room, a dealer table at a show or a small game night venue you run yourself.\n\nIf you want, I can check what each of those actually asks for on the door. Say which one and I will look.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "theres one kid, didnt speak for like 4 months, now he runs the friday list when im away. made my week. i dont want to be a teacher tho",
+   "mentor": "That kid running your list is the whole thing. You did not teach him anything; you gave him a room and a job inside it, and he grew into it. Teacher is someone at the front with a syllabus, and that is off the table now, but what you actually did is not teaching and it is not small.\n\nThe map has rooms like that with a wage attached: event nights at a game shop, hosting at a game cafe or board game bar, community work at conventions. Your dealer table at a show keeps the trading in the same room as the crowd. I would start with the game shop night, because it is your Friday, in person, and it pays.\n\nOne thing I want to know: have you ever run a room that was not games?",
+   "packet": {
+    "map": {
+     "facts": [
+      "20 years old",
+      "dropped out of a computer science degree after a year",
+      "runs a Discord server for a game, about 3,000 members",
+      "parents think they are wasting their life",
+      "runs a Discord server for a game with about 3,000 members",
+      "sells items on the side, about 150 a month",
+      "dad drives a bus and says get a proper job",
+      "Their dad drives a bus and tells them to get a proper job.",
+      "They source resale stock by buying collections from people who are quitting the game.",
+      "No degree, dropped out after one year of computer science",
+      "Dad drives a bus and tells them to get a proper job"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "working-alone-all-day",
+       {
+        "name": "working alone all day",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "it was sitting alone in a room all day that killed me",
+         "cs was ok, coding was fine even"
+        ],
+        "weight": "Strong. It is the reason you left a whole degree, so any work that is a room on your own all day is out.",
+        "reading": "Coding was fine, the isolation was not. So it is the shape of the day that fails you, not the work itself.",
+        "standing": "said"
+       }
+      ],
+      [
+       "running-a-community",
+       {
+        "name": "running a community",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "mostly i run a discord for a game, like 3k people in there now",
+         "in the discord i'd miss fridays, we do these event nights",
+         "i just go around rooms keeping it alive"
+        ],
+        "weight": "You keep giving it real time and it grew to 3k, so it counts for a lot.",
+        "reading": "You make the list, then walk the rooms keeping the night alive. The live bit is the part you would miss, not the badge of owning a server.",
+        "standing": "said"
+       }
+      ],
+      [
+       "haggling-and-trading",
+       {
+        "name": "haggling and trading",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i sell items on the side, like 150 a month, i like haggling lol",
+         "people who quit the game and want rid of it. i ask nicely and they usually give me a good price lol"
+        ],
+        "weight": "Stronger than it looked. You do it every month, you source it yourself, and you brought it up twice.",
+        "reading": "You buy from people quitting the game and close the deal by being the one who asks nicely. The deal is the point, not just the money.",
+        "standing": "said"
+       }
+      ],
+      [
+       "holding-stock",
+       {
+        "name": "holding stock",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "that part bores me lol",
+         "its just sitting in my inventory"
+        ],
+        "weight": "You said it flat and once, but you said it without hedging, and it lines up with the room you left.",
+        "reading": "Once a thing is bought it is just a box in a cupboard until someone wants it, and that dead time is the same empty-room shape that made you leave the degree.",
+        "standing": "said"
+       }
+      ],
+      [
+       "teaching-a-class",
+       {
+        "name": "teaching a class",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i dont want to be a teacher tho"
+        ],
+        "weight": "Said flat and once, so treat it as a boundary rather than a wound. It rules out one shape of work, not the skill behind it.",
+        "reading": "You turned down teaching before anyone offered it. What you did with that kid was not teaching: no syllabus, no front of the room, no one marked. You built a room and handed him a job in it. So school settings and instructing are out, but the thing you actually did is still wide open.",
+        "standing": "said"
+       }
+      ],
+      [
+       "drawing-quiet-people-in",
+       {
+        "name": "drawing quiet people in",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i get people who never talk to turn up",
+         "i put the quiet ones with someone loud but nice",
+         "theres one kid, didnt speak for like 4 months, now he runs the friday list when im away. made my week"
+        ],
+        "weight": "Heaviest signal you have given. You named the casting, and then the result unprompted.",
+        "reading": "You build the night, read who will click with who, and the win is not the night, it is the person growing into it. When that silent kid took over your Friday list, that was your week.",
+        "standing": "said"
+       }
+      ],
+      [
+       "helping-someone-grow",
+       {
+        "name": "helping someone grow",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i dont want to be a teacher tho"
+        ],
+        "weight": "Said flat and once, as a boundary. It rules out one shape of work, not the skill behind it.",
+        "reading": "You do not want the teacher shape: no classroom, no syllabus, no front of the room. What you do is give someone a place and a job inside it until they grow into it.",
+        "standing": "said"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "community-and-events",
+       {
+        "fit": 3,
+        "why": "This is the world your Discord already lives in, but in person and with a door.",
+        "kind": "area",
+        "name": "Community and events",
+        "doubt": "You love the Friday nights you built, but as a paid area this becomes admin, moderation and growth targets, and the event nights shrink to a slot in a calendar.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "social-prescribing-link-worker",
+       {
+        "fit": 2,
+        "why": "You would connect isolated people to groups and keep an eye on whether they come back, which is your Friday skill pointed at real loneliness.",
+        "kind": "job",
+        "name": "Social prescribing link worker",
+        "doubt": "You would be filling in referral forms and sending people to other people's rooms, not building and running one yourself.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "drawing quiet people in",
+         "running a community"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "auction-house-porter",
+       {
+        "fit": 2,
+        "why": "Auction rooms are where the deal is the point and the porter sees the whole trade from the inside, which is your haggle with a wage attached.",
+        "kind": "job",
+        "name": "Auction house porter",
+        "doubt": "You would be near the deal, but moving furniture and cataloguing means the trade is other people's and the room is not one you keep alive.",
+        "merges": [],
+        "parent": "Collectibles trading",
+        "because": [
+         "haggling and trading"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "events-coordinator",
+       {
+        "fit": 4,
+        "why": "The event nights are the bit you named, and this is that bit as the whole job.",
+        "kind": "job",
+        "name": "Events coordinator",
+        "doubt": "The event nights are the bit you named, but spreadsheets, permits and supplier emails fill most of the week, so the room you love can be a small part of it.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-manager",
+       {
+        "fit": 2,
+        "why": "You already do this unpaid for 3,000 people, and the Friday nights are the part you would miss.",
+        "kind": "job",
+        "name": "Community manager",
+        "doubt": "You already do this unpaid, but most paid versions are online, solo and screen-bound, the exact shape of day that made you leave computer science.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-sports-coordinator",
+       {
+        "fit": 2,
+        "why": "Getting the quiet ones to turn up and putting them with someone friendly is the same move, and clubs pay someone to run the nights and the teams.",
+        "kind": "job",
+        "name": "Community sports coordinator",
+        "doubt": "The quiet-person move transfers, but you have not said you care about sport, so the setting may not hold you and only the pairing skill carries it.",
+        "merges": [],
+        "parent": "Live events production",
+        "because": [
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "makerspace-host",
+       {
+        "fit": 2,
+        "why": "A regular room where quiet people show up and do something with their hands, which is your Friday night in another key, and the regulars become a community you keep alive.",
+        "kind": "own",
+        "name": "Makerspace host",
+        "doubt": "It is a regular room with regulars, but it is a workshop first and you have not said you like making things, so the hands-on core may not be yours.",
+        "merges": [],
+        "parent": "Live events production",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "live-events-production",
+       {
+        "fit": 3,
+        "why": "The Friday night feeling exists in music, sport, and theatre too, not just games.",
+        "kind": "area",
+        "name": "Live events production",
+        "doubt": "The Friday feeling exists elsewhere, but crew work is freelance and unsocial, and you may be backstage with cables rather than in the room with the people you drew in.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "music-venue-promoter",
+       {
+        "fit": 3,
+        "why": "Same shape as your event nights: get a room, get people in, make it worth turning up to.",
+        "kind": "job",
+        "name": "Music venue promoter",
+        "doubt": "Promoters lose money on quiet nights and the crowd is not always the shy ones you like, so the part you are best at can be missing.",
+        "merges": [],
+        "parent": "Live events production",
+        "because": [
+         "running a community"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "game-convention-community-lead",
+       {
+        "fit": 4,
+        "why": "Conventions hire people to run the social side: matchmaking, meetups, keeping the shy from standing alone by the wall, which is what you do on Fridays at scale.",
+        "kind": "job",
+        "name": "Game convention community lead",
+        "doubt": "It is your Friday at scale, but the work is seasonal and contract-based, so you would chase the next event instead of having a steady room.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "drawing quiet people in",
+         "running a community"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "teacher",
+       {
+        "fit": 0,
+        "why": "Turned down before it was offered.",
+        "kind": "job",
+        "name": "Teacher",
+        "doubt": "Not on the table.",
+        "merges": [],
+        "parent": "",
+        "because": [],
+        "liked_with": "",
+        "refused_with": "i dont want to be a teacher tho"
+       }
+      ],
+      [
+       "game-shop-events",
+       {
+        "fit": 4,
+        "why": "A shop that runs Friday night games needs your list, your pairings and your way of keeping the room alive, in person and on a wage.",
+        "kind": "job",
+        "name": "Game shop events",
+        "doubt": "You would be the one keeping the room alive, but the till, the stock and the cleaning are also yours, so the Friday you love shrinks to one slice of a retail week.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "game-cafe-or-board-game-bar-host",
+       {
+        "fit": 4,
+        "why": "A cafe or bar with tables and a game library needs someone to run the night, pair the shy with the friendly, and keep the room alive.",
+        "kind": "job",
+        "name": "Game cafe or board game bar host",
+        "doubt": "You would read the room and pair the shy with the friendly, but late hours and a low wage mean the owner may want you behind the counter more than casting the night.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "game-community-event-producer",
+       {
+        "fit": 4,
+        "why": "You would design and run the social side of game events for a studio or platform: the list, the pairings, the room kept alive, in person and paid.",
+        "kind": "job",
+        "name": "Game community event producer",
+        "doubt": "You would design the social side of events, but the roles are few and tied to launches and convention seasons, so you would move where the work is and live with gaps between contracts.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "game-night-venue-runner",
+       {
+        "fit": 4,
+        "why": "A small room with tables, a dealer counter and a Friday that people come back to is the whole of what you already do, with a till that pays for it.",
+        "kind": "own",
+        "name": "Game night venue runner",
+        "doubt": "You would own the room and the dealer counter, but rent and quiet nights are on you, so the Friday you built can turn into a calendar you must keep full to survive.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in",
+         "haggling and trading"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "convention-community-lead",
+       {
+        "fit": 4,
+        "why": "Conventions hire people to run the social side: matchmaking, meetups, keeping the shy from standing alone by the wall, which is what you do on Fridays at scale.",
+        "kind": "job",
+        "name": "Convention community lead",
+        "doubt": "You would run the social side at scale, but the work is seasonal and contract-based, so you would chase the next event instead of having a steady room to keep alive.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "friendly-gaming-night-host",
+       {
+        "fit": 4,
+        "why": "You already read who will click with who and build a night the shy ones come back to, and this pays you for exactly that move in a room you can see.",
+        "kind": "job",
+        "name": "Friendly gaming night host",
+        "doubt": "You would be paid for exactly the move you already make, but paid hosting gigs are scarce and usually one night a week, so you would still need another job to live on.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "i put the quiet ones with someone loud but nice",
+        "refused_with": ""
+       }
+      ],
+      [
+       "tournament-organiser",
+       {
+        "fit": 4,
+        "why": "This is literally what you do on Fridays, but for a living and often in person.",
+        "kind": "job",
+        "name": "Tournament organiser",
+        "doubt": "You would run your Friday for a living, but the world is small and poorly paid unless you reach the top, where logistics and sponsorship replace the Friday feeling.",
+        "merges": [],
+        "parent": "Live events production",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "card-and-collectible-show-dealer",
+       {
+        "fit": 4,
+        "why": "A dealer table at a game show is your Discord Friday and your haggle in the same room: the crowd is already there because someone made it worth turning up to, and the trade is one-to-one.",
+        "kind": "own",
+        "name": "Card and collectible show dealer",
+        "doubt": "You would have the crowd and the one-to-one deal in the same room, but most of your week is sorting stock and buying, and you have already said the stock sitting in your inventory bores you.",
+        "merges": [],
+        "parent": "Collectibles trading",
+        "because": [
+         "haggling and trading",
+         "running a community"
+        ],
+        "liked_with": "i ask nicely and they usually give me a good price lol",
+        "refused_with": ""
+       }
+      ],
+      [
+       "escape-room-host",
+       {
+        "fit": 3,
+        "why": "You are in a room with a group, reading who is shy and who will lead, keeping the game alive, which is your Friday night with a stopwatch.",
+        "kind": "job",
+        "name": "Escape room host",
+        "doubt": "You would read the group and keep the game alive, but the groups are strangers you never see again, so the community you build on Fridays never grows.",
+        "merges": [],
+        "parent": "Live events production",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mentoring-coordinator",
+       {
+        "fit": 3,
+        "why": "The whole job is matching a quiet person with someone friendly and watching them grow into it, which is exactly what you did with the kid on your Friday list.",
+        "kind": "job",
+        "name": "Mentoring coordinator",
+        "doubt": "You would match a quiet person with someone friendly and watch them grow, but the matching happens in one-to-one meetings and case notes, not in a buzzing room you keep alive.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "drawing quiet people in",
+         "helping someone grow"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "befriending-coordinator",
+       {
+        "fit": 3,
+        "why": "The whole job is matching people who would otherwise sit alone with someone friendly, which is what you do on Fridays without being taught.",
+        "kind": "job",
+        "name": "Befriending coordinator",
+        "doubt": "You would match people who would otherwise sit alone with someone friendly, but the matching happens in one-to-one coffees and case notes, so the Friday feeling is mostly absent.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "youth-worker",
+       {
+        "fit": 3,
+        "why": "Getting the quiet ones to turn up is the skill you already have and the one youth work is built on.",
+        "kind": "job",
+        "name": "Youth worker",
+        "doubt": "Your quiet-person skill transfers, but youth work is often part-time, low-paid and buried in safeguarding paperwork, and you have not said you want to work with young people specifically.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "drawing quiet people in",
+         "helping someone grow"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-centre-programmer",
+       {
+        "fit": 3,
+        "why": "A hall with a calendar you fill is your Discord with a door, and the quiet regulars become people you know by name.",
+        "kind": "job",
+        "name": "Community centre programmer",
+        "doubt": "You would fill a hall with a calendar and know the quiet regulars by name, but fundraising, bookings and building maintenance fill the week, and the event night becomes one slot you have to fight for.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "running a community",
+         "drawing quiet people in"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "collectibles-trading",
+       {
+        "fit": 2,
+        "why": "You already sell on the side and like the haggle, and done properly it is a small business where you are the one who finds the seller.",
+        "kind": "own",
+        "name": "Collectibles trading",
+        "doubt": "You like the haggle, but reselling is thin margins, packing and post office queues, and you have already said the stock sitting in your inventory bores you.",
+        "merges": [],
+        "parent": "Trading and dealing",
+        "because": [
+         "haggling and trading"
+        ],
+        "liked_with": "i sell items on the side, like 150 a month, i like haggling lol",
+        "refused_with": ""
+       }
+      ],
+      [
+       "game-club-coach",
+       {
+        "fit": 4,
+        "why": "You would run a weekly club for a game, pair the shy with the friendly, and watch a quiet kid grow into running the list when you are away, which is exactly what you did unpaid and what made your week.",
+        "kind": "job",
+        "name": "Game club coach",
+        "doubt": "Clubs often pay part-time and the season ends, so you would need another job and the room would not always be yours.",
+        "merges": [],
+        "parent": "Community and events",
+        "because": [
+         "drawing quiet people in",
+         "running a community"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "You are not someone who dropped out because the work was too hard; you left because the room was empty, and you have been building rooms full of people ever since.\nThe talk has stayed in The last few turns have all been the trading side: where the stock comes from, the haggle, the 150 a month.. Look up from it next: Drawing quiet people in and running a community: the shy ones who turn up, the pairings, the room you keep alive on Fridays.\nAsked and passed over, so closed: What does it give you, and what would you miss if it vanished tomorrow; whether it was the computer science or the course around it",
+    "citations": []
+   }
+  }
+ ]
+}

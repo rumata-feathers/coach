@@ -1,0 +1,981 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "hi i'm lena, 17, last year of school. everyone thinks i'll do medicine because my grades are good. idk. last summer i fixed my grandma's old sewing machine, nobody asked me to",
+   "mentor": "Hi Lena. The sewing machine is the most interesting thing in what you wrote. Everything else is what other people have decided for you.\n\nSo what was it about that job? Was it getting the thing open and finding the fault, or the moment it ran again? And did you finish it, or is it still in pieces somewhere?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "finding the fault. it took me 4 days, the timing was off by like one tooth on a belt. everyone said throw it out. then it ran and i made my brother come and look",
+   "mentor": "Finding the fault, not the fixing. Four days for one tooth on a belt, and everyone around you saying bin it.\n\nAnd when it ran, you fetched your brother. Worth noticing: the machine working was not enough on its own. Someone had to see it.\n\nWhat were those four days like before you found it? Did you want to put it down, or did it keep dragging you back?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "dragging me back. i'd be in maths thinking about it. i didn't want to put it down, i was kind of angry at it",
+   "mentor": "The anger is the part I'd keep. Something you're still chewing over in a maths lesson and can't put down isn't a hobby, it's a pull.\n\nAnd the sewing machine may just be the example. What you wanted was to be the one who works out why, on something that fights back, after everyone else had called it junk. That shape turns up on machines, systems, buildings, code, bodies. Same pull, very different days.\n\nOne thing I don't have yet: something you've been made to do that you'd never pick yourself.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "learning lists by heart. biology is mostly that now, name the 12 nerves. the only bit i liked was when we had to work out which patient had what from the symptoms",
+   "mentor": "So the thing you would never choose is memorising, and the one bit of biology that lit up was a puzzle: symptoms in, work out who has what. Same pull as the sewing machine, just on a body instead of a belt.\n\nTwo things follow. In medicine the puzzle comes late; the years before you get near a patient are largely the thing you just said you hate. And the bit with your brother points somewhere else: work where the person who needs it fixed is standing next to you while you find the fault. Field service, restoration, a repair cafe. Those are on the map already, so look at them as a group rather than one at a time.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "ok but i don't want to study for 8 years. and my mum is a bit sad when i say that. what else is there even, i only know doctor and engineer",
+   "mentor": "So medicine is out for a clear reason: eight years of lists before the part you actually like. That is not a small thing, and your mum being sad is real. But you do not have to choose between doctor and engineer.\n\nYou already know the shape you want: a hidden fault, something that fights back, and someone there to see it run. That shape has many homes. The map has them in three groups: fault finding on machines (vehicle diagnostics, plant mechanic, marine engineer, avionics), witnessed repair (restoration workshop, electronics repair, field service, repair cafe), and the stubborn machine (classic car restoration, failure investigation, software debugging). You can keep the hunt without signing up to the medicine route.\n\nOne more thing. The bit with your brother points away from pure fault finding. You did not just want it fixed, you wanted someone to see it run. That is the witnessed repair group. Same hunt, but with a person standing next to you. If you want, I can find what the entry routes actually look like for a couple of them.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "hmm the cars one is nice but i don't want to only do cars. my uncle says there's people who find out why a plane or a bridge failed?? is that real",
+   "mentor": "Yes, both are real. In the UK the Air Accidents Investigation Branch investigates civil aircraft accidents and serious incidents, and inspectors work in a multi disciplinary team, interviewing witnesses and looking at operational causes [1]. They recruit through Civil Service Jobs [2]. Bridge failure is investigated too: forensic structural engineers lead investigations into structural failures, identify causes, write reports and give expert evidence [3], and bridge inspectors assess structural integrity [4]. The bridge route usually starts with a civil engineering degree [5], and forensic bridge work needs long structural engineering practice plus legal familiarity [6]. What the findings do not tell me is the specific route in from school for either. Check the AAIB pages and Civil Service Jobs [2] [7], and civil engineering course entry requirements for the bridge side. The catch is real: both are heavy on reports and years of engineering before you are the one deciding. But it is not cars only. It is the same hunt on planes and structures.",
+   "packet": {
+    "map": {
+     "facts": [
+      "17, in the last year of school",
+      "people around them expect medicine because of their grades",
+      "their mother is sad when they say no to medicine"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "someone-seeing-it-work",
+       {
+        "name": "Someone seeing it work",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "everyone said throw it out",
+         "then it ran and i made my brother come and look"
+        ],
+        "weight": "One remark, but it came out on its own and it sits right next to the thing you were most pleased about.",
+        "reading": "You fetched your brother when the machine ran. The working was not enough on its own. You want the person who needs it fixed to be standing there when you find the fault.",
+        "standing": "hunch"
+       }
+      ],
+      [
+       "not-letting-it-beat-me",
+       {
+        "name": "Not letting it beat me",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "dragging me back",
+         "i'd be in maths thinking about it",
+         "i didn't want to put it down, i was kind of angry at it"
+        ],
+        "weight": "High. You gave it four days, thought about it in lessons, and the word you chose was angry.",
+        "reading": "This is the fight in it, not just the puzzle. You were angry at a sewing machine, and you carried it into maths lessons. The pull is not only that the fault is hidden, it is that the thing is refusing to give in and you refuse to either.",
+        "standing": "said"
+       }
+      ],
+      [
+       "rote-learning",
+       {
+        "name": "Rote learning",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "learning lists by heart",
+         "biology is mostly that now, name the 12 nerves"
+        ],
+        "weight": "High. You were asked what you would never choose and this came straight out, and you said the only bit you liked was somewhere else entirely.",
+        "reading": "You named the thing you would never pick: learning lists by heart. It is not that biology is hard, it is that naming the twelve nerves gives you nothing to work out.",
+        "standing": "said"
+       }
+      ],
+      [
+       "not-years-of-study",
+       {
+        "name": "Not years of study",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i don't want to study for 8 years"
+        ],
+        "weight": "High. It came out as the reason to rule out the path everyone expects.",
+        "reading": "You said it plainly: eight years is a wall. It is not that medicine is too hard, it is that you do not want to spend your twenties memorising before you get near the thing you actually like.",
+        "standing": "said"
+       }
+      ],
+      [
+       "finding-the-fault",
+       {
+        "name": "Finding the fault",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "last summer i fixed my grandma's old sewing machine, nobody asked me to",
+         "finding the fault",
+         "it took me 4 days, the timing was off by like one tooth on a belt",
+         "nobody asked me to",
+         "the only bit i liked was when we had to work out which patient had what from the symptoms"
+        ],
+        "weight": "High. You said it plainly when asked what it was about the job.",
+        "reading": "You named it yourself: finding the fault, not the repair. The hunt is the point.",
+        "standing": "said"
+       }
+      ],
+      [
+       "not-just-one-thing",
+       {
+        "name": "Not just one thing",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i don't want to only do cars"
+        ],
+        "weight": "One clear remark. It rules out a narrow specialism, but it does not yet tell us how wide you want to go.",
+        "reading": "You liked the cars branch but not the idea of cars being the whole of it. The hunt matters more to you than the machine it happens on.",
+        "standing": "said"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "fault-finding",
+       {
+        "fit": 4,
+        "why": "You picked the hunt over the repair, and you gave four days to a machine everyone had written off.",
+        "kind": "area",
+        "name": "Fault finding",
+        "doubt": "You have only done this once, on a sewing machine, with no deadline and no one watching, so the puzzle you loved may not survive being work.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "machine-repair",
+       {
+        "fit": 3,
+        "why": "The day is opening a machine, tracing the fault, and handing it back running. Your sewing machine is exactly this, and you went and got your brother when it ran.",
+        "kind": "job",
+        "name": "Machine repair",
+        "doubt": "Much of the job is routine servicing and replacing parts, not four-day hunts for one tooth on a belt.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "last summer i fixed my grandma's old sewing machine, nobody asked me to",
+        "refused_with": ""
+       }
+      ],
+      [
+       "diagnostic-technician",
+       {
+        "fit": 3,
+        "why": "You run tests, narrow down where the fault is, and the answer is confirmed when the thing works again. The sewing machine timing problem is a textbook example.",
+        "kind": "job",
+        "name": "Diagnostic technician",
+        "doubt": "In a clinic or a garage the day is scheduled appointments and standard test sequences, not the open-ended hunt you had last summer.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "diagnostic-medicine",
+       {
+        "fit": 1,
+        "why": "The patient is a machine that will not say what is wrong, and the diagnosis is the hunt. It is the version of fault finding the people around you already expect.",
+        "kind": "job",
+        "name": "Diagnostic medicine",
+        "doubt": "The training is long, the day is mostly not diagnosis, and the stakes are people rather than belts.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": "i don't want to study for 8 years"
+       }
+      ],
+      [
+       "veterinary-diagnostics",
+       {
+        "fit": 2,
+        "why": "The patient cannot say what is wrong, and you have to find the fault from clues, like a machine that will not speak.",
+        "kind": "job",
+        "name": "Veterinary diagnostics",
+        "doubt": "The stakes are living creatures, and the day includes much routine care and client conversations, not the solitary hunt you described.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "paramedic",
+       {
+        "fit": 3,
+        "why": "You arrive at a scene with no idea what is wrong, work it out from symptoms, and the person in front of you watches you do it.",
+        "kind": "job",
+        "name": "Paramedic",
+        "doubt": "The job runs on memorised protocols and drug doses, which is the thing you just said you hate, and the pressure is constant.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "diagnosis-from-clues",
+       {
+        "fit": 4,
+        "why": "You named the symptom-to-cause exercise as the only part of biology you liked, and it is the same shape as the sewing machine: work out what is wrong from what you can see.",
+        "kind": "area",
+        "name": "Diagnosis from clues",
+        "doubt": "You have only met this twice, once on a machine and once on paper, and the paper version came with a syllabus you did not choose.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "the only bit i liked was when we had to work out which patient had what from the symptoms",
+        "refused_with": ""
+       }
+      ],
+      [
+       "clinical-diagnostics",
+       {
+        "fit": 1,
+        "why": "The day is symptoms leading to a cause, in front of the patient, and it is the version of diagnosis the people around you expect.",
+        "kind": "job",
+        "name": "Clinical diagnostics",
+        "doubt": "The training is long and full of the lists you said you would never pick, and much of the day is not diagnosis.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": "i don't want to study for 8 years"
+       }
+      ],
+      [
+       "diagnostic-radiographer",
+       {
+        "fit": 2,
+        "why": "You look at images and work out what is wrong from the clues, and the patient is often right there.",
+        "kind": "job",
+        "name": "Diagnostic radiographer",
+        "doubt": "Much of the day is routine scans and positioning, not the open-ended hunt, and there is a lot of protocol to memorise.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "vehicle-diagnostics",
+       {
+        "fit": 4,
+        "why": "A machine that will not say what is wrong, a fault hidden behind symptoms, and the owner waiting to see it run again.",
+        "kind": "job",
+        "name": "Vehicle diagnostics",
+        "doubt": "Many faults are the same three things over and over, and the customer often just wants it fixed, not to see the diagnosis.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "plant-and-machinery-mechanic",
+       {
+        "fit": 3,
+        "why": "Heavy machines that fight back, faults that are hidden, and you are the one who works out why it stopped.",
+        "kind": "job",
+        "name": "Plant and machinery mechanic",
+        "doubt": "Much of the work is scheduled servicing and replacing parts, not the four-day hunt you loved.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "marine-engineer",
+       {
+        "fit": 3,
+        "why": "An engine room is a machine that fights back, the fault is hidden, and the whole crew is waiting for you to find it.",
+        "kind": "job",
+        "name": "Marine engineer",
+        "doubt": "The environment is loud and cramped, and much of the day is routine checks and logs, not the open-ended hunt.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "avionics-technician",
+       {
+        "fit": 3,
+        "why": "You trace a fault through a system that will not say what is wrong, and the answer is confirmed when the aircraft is cleared to fly.",
+        "kind": "job",
+        "name": "Avionics technician",
+        "doubt": "The work is heavily documented and regulated, with little room for the open-ended hunt, and much of it is scheduled checks.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "diagnostic-puzzle-design",
+       {
+        "fit": 3,
+        "why": "You create faults for others to find, turning your hunt into a shared puzzle, and you watch them work it out.",
+        "kind": "own",
+        "name": "Diagnostic puzzle design",
+        "doubt": "It is a niche market, and you would spend more time designing than diagnosing.",
+        "merges": [],
+        "parent": "Diagnosis from clues",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "witnessed-repair",
+       {
+        "fit": 4,
+        "why": "You did not just fix the sewing machine, you fetched your brother. The working was not enough on its own. This is the part of the working world where the diagnosis happens in front of the person who needs it.",
+        "kind": "area",
+        "name": "Witnessed repair",
+        "doubt": "You have only done this once, with your brother, and the audience may not always be as willing as he was.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Someone seeing it work",
+         "Finding the fault"
+        ],
+        "liked_with": "then it ran and i made my brother come and look",
+        "refused_with": ""
+       }
+      ],
+      [
+       "electronics-repair-and-restoration",
+       {
+        "fit": 4,
+        "why": "You revive discarded machines, find the fault no one else could, and hand it back running to someone who thought it was junk. The hidden fault, the fight, and the witness are all there.",
+        "kind": "job",
+        "name": "Electronics repair and restoration",
+        "doubt": "Much of the work is replacing standard components rather than four-day hunts, and customers may just want it working, not to see the diagnosis.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Someone seeing it work",
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "documentary-making",
+       {
+        "fit": 2,
+        "why": "You find the story, work out what is really going on, and show it to an audience who did not know.",
+        "kind": "job",
+        "name": "Documentary making",
+        "doubt": "The work is mostly research, filming and editing, not diagnosis, and the audience is far away.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "the-stubborn-machine",
+       {
+        "fit": 4,
+        "why": "You were angry at a sewing machine and carried it into maths lessons. This is the part of the working world where the thing refuses to give in and you refuse to either.",
+        "kind": "area",
+        "name": "The stubborn machine",
+        "doubt": "Anger is a strong fuel but it burns out, and not every job lets you keep going until it gives.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Not letting it beat me",
+         "Finding the fault"
+        ],
+        "liked_with": "i didn't want to put it down, i was kind of angry at it",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heavy-plant-fitter",
+       {
+        "fit": 3,
+        "why": "A machine that is too big and too expensive to write off, and you are the one who has to make it run again.",
+        "kind": "job",
+        "name": "Heavy plant fitter",
+        "doubt": "Much of the day is routine maintenance and the faults are often the same ones, not the four-day fight you had.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Not letting it beat me",
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "classic-car-restoration",
+       {
+        "fit": 4,
+        "why": "A machine everyone else has given up on, a fault that is hidden, and an owner who wants to see it run again. Your sewing machine, at scale.",
+        "kind": "own",
+        "name": "Classic car restoration",
+        "doubt": "It is expensive to run, the market is small, and much of the work is sourcing parts and bodywork, not diagnosis.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Not letting it beat me",
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bike-workshop",
+       {
+        "fit": 3,
+        "why": "You find the fault on a machine that has been ridden hard, fix it in front of the owner, and they ride it away.",
+        "kind": "own",
+        "name": "Bike workshop",
+        "doubt": "Most repairs are standard and quick, not the long fight, and the margins are thin.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Not letting it beat me",
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "software-debugging",
+       {
+        "fit": 3,
+        "why": "The fault is hidden in code, the system fights back, and you can spend days on a single character that is off. Then it runs and you show someone.",
+        "kind": "job",
+        "name": "Software debugging",
+        "doubt": "The work is abstract and screen-bound, you never hold the machine, and the fault may be a single character rather than a physical tooth.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Not letting it beat me",
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "industrial-condition-monitoring",
+       {
+        "fit": 2,
+        "why": "You listen to running machines for the sound of a fault coming, like the timing being off by one tooth, but you catch it before it breaks.",
+        "kind": "job",
+        "name": "Industrial condition monitoring",
+        "doubt": "Much of the job is routine data collection and trend graphs, not the four-day hunt you loved.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "surgical-instrument-technician",
+       {
+        "fit": 3,
+        "why": "You keep delicate instruments working, find faults before they matter, and the thing must not fail.",
+        "kind": "job",
+        "name": "Surgical instrument technician",
+        "doubt": "The work is routine inspection and sterilisation, not the open-ended hunt, and the stakes are high but the day is quiet.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dialysis-equipment-technician",
+       {
+        "fit": 3,
+        "why": "A machine that must not fail, a fault that is hidden, and a patient who needs it working.",
+        "kind": "job",
+        "name": "Dialysis equipment technician",
+        "doubt": "Much of the work is scheduled maintenance and calibration, not the four-day hunt, and the pressure is constant.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Finding the fault"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "diagnostic-imaging-engineer",
+       {
+        "fit": 4,
+        "why": "You keep complex imaging machines running, tracing faults that are hidden in the system, and the patient and clinician are waiting for the scan that will show what is wrong.",
+        "kind": "job",
+        "name": "Diagnostic imaging engineer",
+        "doubt": "Much of the work is scheduled maintenance and calibration, not the open-ended hunt, and the machines may not fight back the way your sewing machine did.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wind-turbine-technician",
+       {
+        "fit": 3,
+        "why": "You climb a machine that is too big to write off, find why it stopped, and get it turning again while the grid waits.",
+        "kind": "job",
+        "name": "Wind turbine technician",
+        "doubt": "The work is often remote and weather-dependent, with long commutes and routine checks, not the four-day hunt you loved.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "failure-investigation",
+       {
+        "fit": 4,
+        "why": "You asked whether people really find out why a plane or a bridge failed, and the shape is your sewing machine at scale: a hidden fault, something that fought back, and a cause to reconstruct.",
+        "kind": "area",
+        "name": "Failure investigation",
+        "doubt": "You may find that reconstructing a cause from fragments, months later and mostly on paper, is not the same as having the stubborn machine in front of you.",
+        "merges": [],
+        "parent": "The stubborn machine",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "my uncle says there's people who find out why a plane or a bridge failed?? is that real",
+        "refused_with": ""
+       }
+      ],
+      [
+       "aircraft-accident-investigation",
+       {
+        "fit": 3,
+        "why": "A plane that came down is a machine that will not say why, and the job is to reconstruct the cause from fragments, often with the whole world watching.",
+        "kind": "job",
+        "name": "Aircraft accident investigation",
+        "doubt": "You would spend years on a single event, much of it reading and writing reports, and you may never touch the machine that failed.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bridge-failure-investigation",
+       {
+        "fit": 2,
+        "why": "A bridge that fell is a machine that will not say why, and the job is to work out the cause from what is left.",
+        "kind": "job",
+        "name": "Bridge failure investigation",
+        "doubt": "You would need years of structural engineering before you are the one deciding, and nothing runs at the end.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "forensic-engineering",
+       {
+        "fit": 3,
+        "why": "You reconstruct why something failed from fragments, and your findings are presented to people who need to see the cause.",
+        "kind": "job",
+        "name": "Forensic engineering",
+        "doubt": "The work is often legal and adversarial, with long reports and no machine running at the end.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "industrial-failure-analysis",
+       {
+        "fit": 3,
+        "why": "A machine or a part that broke in service is your sewing machine: a fault that is hidden, something that fought back, and a cause to find.",
+        "kind": "job",
+        "name": "Industrial failure analysis",
+        "doubt": "The work is lab-based and often repetitive, with standard tests rather than the open-ended hunt you loved.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "field-service-engineer",
+       {
+        "fit": 4,
+        "why": "You travel to the broken machine, find the fault on site, and the person who needs it working is standing next to you, watching you bring it back.",
+        "kind": "job",
+        "name": "Field service engineer",
+        "doubt": "The travel and customer pressure are real, and many faults turn out to be the same three things over and over.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "restoration-workshop",
+       {
+        "fit": 4,
+        "why": "You revive discarded machines, find the fault no one else could, and hand it back running to someone who thought it was junk. The hidden fault, the fight, and the witness are all there.",
+        "kind": "job",
+        "name": "Restoration workshop",
+        "doubt": "It can be more cleaning and sourcing parts than the moment of diagnosis, and the machines may not fight back the way your sewing machine did.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work",
+         "Not letting it beat me"
+        ],
+        "liked_with": "last summer i fixed my grandma's old sewing machine, nobody asked me to",
+        "refused_with": ""
+       }
+      ],
+      [
+       "repair-cafe",
+       {
+        "fit": 3,
+        "why": "People bring broken things, you find the fault in front of them, and they watch it work again. It is your sewing machine afternoon, repeated with strangers.",
+        "kind": "own",
+        "name": "Repair cafe",
+        "doubt": "Running it means organising volunteers, space and insurance, and much of the day is admin rather than diagnosis.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "teaching-practical-diagnosis",
+       {
+        "fit": 3,
+        "why": "You show someone how to find the fault themselves, and you watch them get it. The witness is the student, and the machine running is the proof.",
+        "kind": "job",
+        "name": "Teaching practical diagnosis",
+        "doubt": "Much of teaching is preparation and repetition, and the students may not be as eager as you were.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "live-fault-finding",
+       {
+        "fit": 3,
+        "why": "You broadcast the diagnosis live, so the audience sees the fault found in real time, and you get the witness at scale.",
+        "kind": "own",
+        "name": "Live fault finding",
+        "doubt": "It is a performance as much as a repair, and the camera changes how you work.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "apprenticeship-in-engineering-maintenance",
+       {
+        "fit": 4,
+        "why": "You learn on real machines, find real faults, and get paid while you do it, with no eight-year lecture hall in front of you. It is the shortest route from school to the hunt you already love, and it keeps the door open to every technician branch on the map.",
+        "kind": "job",
+        "name": "Apprenticeship in engineering maintenance",
+        "doubt": "The first year is often routine servicing and shadowing, not four-day hunts, and you would be starting at the bottom while your classmates start university.",
+        "merges": [],
+        "parent": "Fault finding",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me",
+         "Not years of study"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bicycle-or-small-engine-repair-apprenticeship",
+       {
+        "fit": 4,
+        "why": "A small shop is the sewing machine afternoon as a job: a machine that will not say what is wrong, an owner standing there, and the fix proved by the thing running. You can start as an apprentice at 18 and be diagnosing within months.",
+        "kind": "job",
+        "name": "Bicycle or small-engine repair apprenticeship",
+        "doubt": "Most jobs are quick and standard, and the owner often just wants it fixed, so the long fight you loved may be rare.",
+        "merges": [],
+        "parent": "Witnessed repair",
+        "because": [
+         "Finding the fault",
+         "Someone seeing it work",
+         "Not years of study"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "marine-casualty-investigation",
+       {
+        "fit": 4,
+        "why": "A ship that sank is a machine that will not say why, and the job is to reconstruct the cause from wreckage, logs and testimony, often with the crew and the public waiting to know. It is the same hunt as your sewing machine, at sea.",
+        "kind": "job",
+        "name": "Marine casualty investigation",
+        "doubt": "You would spend long stretches reading reports and interviewing people, and you may never see the ship itself.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "fire-cause-investigation",
+       {
+        "fit": 4,
+        "why": "A fire leaves a scene that will not say what started it, and you work out the cause from burn patterns and fragments. It is a hidden fault, a thing that fought back, and a cause to find.",
+        "kind": "job",
+        "name": "Fire cause investigation",
+        "doubt": "The work is often outdoors in damaged buildings, and much of it is documenting for insurers and lawyers rather than the moment of discovery.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "pipeline-or-industrial-accident-investigation",
+       {
+        "fit": 3,
+        "why": "A pipeline that burst or a plant that failed is a machine that will not say why, and you reconstruct the cause from fragments and data. The hunt is the point.",
+        "kind": "job",
+        "name": "Pipeline or industrial accident investigation",
+        "doubt": "The work is heavily regulated and report-driven, and you may spend more time in meetings and paperwork than on the hunt.",
+        "merges": [],
+        "parent": "Failure investigation",
+        "because": [
+         "Finding the fault",
+         "Not letting it beat me"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "You are not looking for a career in medicine; you are looking for a way to keep finding faults without being told to throw things out. The talk has stayed in Fault finding, and the pull of someone seeing it work—the brother you fetched—points to work where the diagnosis is witnessed, such as field service, restoration, or a repair cafe, none of which have been explored.\nThe talk has stayed in Fault finding on machines. Look up from it next: You fetched your brother to see the sewing machine run: the pull is for the person who needs it fixed to be standing there watching you find the fault. Field service, restoration workshops and repair cafes are on the map and none have been looked at.\nAsked and passed over, so closed: What the four days before you found it were like, and whether you wanted to put it down or it kept dragging you back",
+    "citations": [
+     {
+      "url": "https://www.suasnews.com/2024/03/uk-inspector-of-air-accidents-operations",
+      "title": "UK – Inspector of Air Accidents (Operations) – sUAS News",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950229Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.gov.uk/government/news/aaib-inspector-of-air-accidents-operations-recruitment",
+      "title": "AAIB: Inspector of Air Accidents (Operations) - Recruitment - GOV.UK",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950206Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://mfsengineering.com.au/careers/senior-forensic-structural-engineer-career",
+      "title": "Senior Forensic Structural Engineer Career",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950274Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://himalayas.app/career-guides/bridge-inspector",
+      "title": "How to Become a Bridge Inspector: Career Path & Guide | Himalayas",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950247Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.nntw.org/career-pathway/bridge-inspection-engineer",
+      "title": "Bridge Inspection Engineer",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950267Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.marcorosignoli.com/blogs/publications/forensic-investigation-of-bridge-failures",
+      "title": "Forensic Investigation of Bridge Failures – Rosignoli & Associates",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950239Z",
+      "source_type": "web"
+     },
+     {
+      "url": "http://aaib.gov.uk",
+      "title": "Air Accidents Investigation Branch - GOV.UK",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:29.950220Z",
+      "source_type": "web"
+     }
+    ]
+   }
+  }
+ ]
+}

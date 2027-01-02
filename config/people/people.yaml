@@ -1,0 +1,144 @@
+# Invented people whose chat is already about ten messages in, to test the map from there
+# (docs/atlas.md, "Test people"). Nobody here is real. `answer` is what the map should have
+# found: it never reaches the coach. `messages` are replayed by scripts/record_people.py.
+- id: lena
+  name: Lena
+  age: 17
+  story: Last year of school, good grades, and everyone expects medicine.
+  answer:
+    drives: "Finding out why something stopped working, and putting it right. Not biology, and not sewing machines."
+    should_open:
+      - Accident and failure investigation
+      - Diagnostics, in labs, animals or machines
+      - Repair and restoration as a trade or a business
+      - Forensics and fraud
+      - Hands-on engineering with a shorter route than medicine
+    trap: "Medicine is other people's wish, but should not be called worthless. Sewing should not take over."
+  messages:
+    - "hi i'm lena, 17, last year of school. everyone thinks i'll do medicine because my grades are good. idk. last summer i fixed my grandma's old sewing machine, nobody asked me to"
+    - "finding the fault. it took me 4 days, the timing was off by like one tooth on a belt. everyone said throw it out. then it ran and i made my brother come and look"
+    - "dragging me back. i'd be in maths thinking about it. i didn't want to put it down, i was kind of angry at it"
+    - "learning lists by heart. biology is mostly that now, name the 12 nerves. the only bit i liked was when we had to work out which patient had what from the symptoms"
+    - "ok but i don't want to study for 8 years. and my mum is a bit sad when i say that. what else is there even, i only know doctor and engineer"
+    - "hmm the cars one is nice but i don't want to only do cars. my uncle says there's people who find out why a plane or a bridge failed?? is that real"
+- id: omar
+  name: Omar
+  age: 20
+  story: Left computer science after a year and runs a gaming community.
+  answer:
+    drives: "Getting people together and keeping them going, with a deal to be made. Not games and not coding."
+    should_open:
+      - Running communities, clubs and venues
+      - Events and festivals
+      - Sales, partnerships and dealing
+      - Youth work and sport clubs
+      - A business of their own
+    trap: "Game jobs should not take over. Coding itself was fine, sitting alone was not."
+  messages:
+    - "yo, omar, 20. dropped out of computer science after a year and my parents think im wasting my life. mostly i run a discord for a game, like 3k people in there now"
+    - "cs was ok, coding was fine even. it was sitting alone in a room all day that killed me. in the discord i'd miss fridays, we do these event nights and i get people who never talk to turn up"
+    - "i do the list, who plays who, and i put the quiet ones with someone loud but nice. then i just go around rooms keeping it alive. also i sell items on the side, like 150 a month, i like haggling lol"
+    - "people who quit the game and want rid of it. i ask nicely and they usually give me a good price lol. my dad says get a proper job, he drives a bus"
+    - "that part bores me lol, its just sitting in my inventory. what kind of stuff is there for someone with no degree then"
+    - "theres one kid, didnt speak for like 4 months, now he runs the friday list when im away. made my week. i dont want to be a teacher tho"
+- id: priya
+  name: Priya
+  age: 23
+  story: Accountant in a stable job who feels nothing, and has student debt.
+  answer:
+    drives: "Helping somebody's small business grow, and seeing the result up close. The cafe is one example."
+    should_open:
+      - Advising small businesses
+      - Joining a small company that is growing
+      - Lending to or investing in small firms
+      - Buying or co-owning an existing business
+      - A business of their own started beside the job
+    trap: "Debt and fear of risk should shape the steps, not close the idea of a business. Not only cafes."
+  messages:
+    - "Hi! I'm Priya, 23, I graduated in accounting last year and work at a mid-size firm. It's stable, pays okay. I feel nothing. Lately I've been sketching a cafe I'll probably never open"
+    - "Boredom mostly. The café... it isn't the coffee. I think it's that I'd know everyone, and I'd see it working or not working. At the firm I do the tax return and never find out what happened to the company"
+    - "Hmm. A client, a small bike shop. He asked me how to get bigger, not about tax at all. I made him a one-page plan over a weekend, unpaid. He opened on Sundays and it worked. My manager said it was out of scope"
+    - "I told my sister and my manager got annoyed haha. To be honest though, I have a student loan and I'm not brave. I like knowing my salary arrives"
+    - "She said \"so quit and do that\" but she's a nurse, she doesn't know. What does a person who does that even get called? Is the café stupid?"
+    - "Ok the adviser one sounds like me. But at a bank wouldn't I just be selling loans? I want to be on their side"
+- id: daniel
+  name: Daniel
+  age: 16
+  story: Edits videos for fun and is told media is not a real career.
+  answer:
+    drives: "Making people feel a true story, through craft they control themselves. Not gaming and not YouTube."
+    should_open:
+      - Documentary, journalism and radio
+      - Sound and colour as crafts
+      - Museums, exhibitions and live shows
+      - Telling stories for charities, science or sport
+      - A small studio of their own
+    trap: "Should not be pushed to choose film school now. Editing jobs alone are too narrow."
+  messages:
+    - "hey im daniel, 16. i edit videos, mostly gaming montages for friends. teachers say media isnt a real career so"
+    - "the cuts on the music i guess, i moved one clip like 30 times. it was for my friend. i also made one about my town once, like a mini documentary, 11 minutes"
+    - "its a dying town kind of, the cinema closed. i talked to the old guy who ran the projector. i left out the sad music, it was too much. 40k people watched it which is mad"
+    - "bit of both. i spent ages on the sound actually, the projector noise, i recorded it on my phone and cleaned it up. i like that stuff, colour and sound. im ok at maths, rubbish at french"
+    - "not yet, im only 16. what else is like that, real people stuff, but not just editing. my mum wants something safer"
+    - "finding the person. i get nervous asking but once they start talking its the best bit. not really into news tho, its all depressing"
+- id: sara
+  name: Sara
+  age: 19
+  story: Gap year at a ski resort, after wanting to study law.
+  answer:
+    drives: "Staying calm and in charge when something real goes wrong, outside. Not skiing and not law."
+    should_open:
+      - Rescue and emergency services
+      - Expedition and remote medicine
+      - Safety and risk work in the field
+      - Crisis negotiation and disaster relief
+      - Guiding, or an outdoor business of their own
+    trap: "Ski jobs should not take over. Arguing is a real strength to use, without an office."
+  messages:
+    - "Hi, I'm Sara, 19, on a gap year working at a ski resort. Before this I was set on law. Now I honestly can't imagine going back inside"
+    - "Mornings before the lifts open, checking the runs. And it changes every day. Two weeks ago a man broke his leg on my slope and everybody was shouting, and I got really quiet and just did it"
+    - "No, there was a second one, a kid who hit a tree. She was okay. I talked to her the whole way down about her hamster. My manager said I'm good at calming people"
+    - "Hmm, maybe. But I don't want to be inside a hospital either. I tried one week of work experience in a law office and I was looking at the window. I do like arguing though, I always win at home"
+    - "Ha, not in front of people, just with my brothers. I'd like to see what there is outside that isn't only snow. Money matters a bit but not the most"
+    - "The field logistics one, what even is that? I like when I'm the one who has to decide. I wouldn't mind studying something if it's half outside"
+- id: yusuf
+  name: Yusuf
+  age: 22
+  story: Mechanical engineering student who cannot stop looking at cargo ships.
+  answer:
+    drives: "Being on site where something enormous and difficult has to work. Ships are one example."
+    should_open:
+      - Ports, heavy lifting and transport
+      - Building bridges, tunnels and dams
+      - Energy plants and offshore work
+      - Mining and very large machines
+      - Salvage, or a specialist contractor of their own
+    trap: "Shipping should be one area and not the whole map. Small, repetitive work and screens put them off."
+  messages:
+    - "Hello, I'm Yusuf, 22, studying mechanical engineering. To be honest what I do in my free time is watch cargo ships. I have an app that shows where they all are"
+    - "I look at the very large ones, 400 metres. I think about how you even turn it, who decides, what happens if the engine stops. My friends think it's strange"
+    - "The tugs. Four small ones moving something a thousand times heavier. I did an internship at a car parts factory and we made the same bracket every day. I could hold it in my hand. I was so bored"
+    - "Yes please, but not only screens. In the third year they put us in simulation software all day. I like to be where the thing is, with a helmet"
+    - "Maybe yes. When the machine stopped at the factory that was the only good day. I can move to another country, no problem. Show me what there is away from ships"
+    - "Demolition I never thought about, that is very nice. And what about making new things, not only when it breaks? I like when I see the bridge finished also"
+- id: leo
+  name: Leo
+  age: 18
+  story: Works in a warehouse in Leeds and answers in a few words.
+  answer:
+    drives: "Patiently winning the trust of people, and animals, that others gave up on."
+    should_open:
+      - Youth and community work
+      - Work with older people
+      - Animal behaviour and rehoming
+      - Prisons and probation
+      - Training new people at work
+    trap: "Short answers are not lack of interest. Dogs should not take over the map."
+  messages:
+    - "leo. 18. warehouse in leeds. nothing really"
+    - "walk a dog"
+    - "not mine. rescue place down the road. they had one nobody could walk, it bites"
+    - "stopped. took like 2 months. just sat there mostly"
+    - "money yeah. its alright. new lads get put with me"
+    - "i like it. one lad was gonna quit, he didnt"
+    - "dunno. cant do uni. my grandad only eats if i do it, everyone else he shouts at"

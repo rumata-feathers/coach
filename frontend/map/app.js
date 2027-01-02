@@ -587,7 +587,8 @@ function learned() {
 }
 
 /* ---- talking to the server ---- */
-let userId = store.get('cc_user_id'), sessionId = null, busy = false, turn = 0;
+// ?as= opens a test person (frontend/try), and leaves the visitor's own map alone.
+let userId = new URLSearchParams(location.search).get('as') || store.get('cc_user_id'), sessionId = null, busy = false, turn = 0;
 
 function take(next) {
   if (!next || !next.reasons) return [];

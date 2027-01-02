@@ -1,0 +1,1004 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "Hi! I'm Priya, 23, I graduated in accounting last year and work at a mid-size firm. It's stable, pays okay. I feel nothing. Lately I've been sketching a cafe I'll probably never open",
+   "mentor": "Hi Priya. Stable and okay but nothing: that's worth knowing. The cafe sketches are the live wire. What is it about that cafe that keeps pulling you back to it? And what does 'nothing' feel like: boredom, or something else?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Boredom mostly. The café... it isn't the coffee. I think it's that I'd know everyone, and I'd see it working or not working. At the firm I do the tax return and never find out what happened to the company",
+   "mentor": "So it isn't the coffee. You'd know everyone, and you'd watch it work or not work. At the firm the return goes out and you never hear the end of the story. That's not a small thing to be bored by.\n\nTell me about the last time you did see something through to the end, work or not. What was it, and what was it like when it landed?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Hmm. A client, a small bike shop. He asked me how to get bigger, not about tax at all. I made him a one-page plan over a weekend, unpaid. He opened on Sundays and it worked. My manager said it was out of scope",
+   "mentor": "That bike shop is the whole thing in one story. He didn't ask about tax, he asked how to get bigger, and you gave up a weekend nobody paid you for, then watched him open on Sundays. The part that stung wasn't the extra work. It was 'out of scope': someone telling you the story had to stop there.\n\nSo I don't think the numbers were ever the point. You want to be the person an owner asks the real question, and then you want to see the answer land. That is a job, and it isn't tax returns. I'm putting a couple of versions of it on the map now, next to the cafe.\n\nOne thing I want to know: when he told you it worked, what did you do with that?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "I told my sister and my manager got annoyed haha. To be honest though, I have a student loan and I'm not brave. I like knowing my salary arrives",
+   "mentor": "You told your sister, which is more than most people do with a good weekend's work. And the loan and the salary arriving are real, not a lack of nerve. Plenty of people do the thing you did for that bike shop inside a paid job.\n\nLook at the map: there are two kinds of answer on it. One is salaried, sitting with owners who come to you for money or advice, with a network behind you. The other is yours to build, and that one starts with a year of finding clients. Nothing says you have to pick the second to get the first.\n\nWhat did your sister say?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "She said \"so quit and do that\" but she's a nurse, she doesn't know. What does a person who does that even get called? Is the café stupid?",
+   "mentor": "Your sister can say quit because her job doesn't have to sell anything to anyone. Yours does, and that's not nerve, it's arithmetic. Keep her text anyway.\n\nThe thing you did for the bike shop has several names depending on where it sits. Inside accounting it's called advisory or business services, and the person is a client manager or business adviser. Outside it, a small business adviser at a bank or a community lender, a business coach, a consultant, and later a fractional CFO. Same loop, different door. Your map already has most of those; the bank and CDFI one is the closest to a salary plus the story you want.\n\nThe cafe isn't stupid. It's the same loop, and you'd be buying it with five am starts, rent and staff, when you could get it with a payslip. Keep it on the map. Just know what it's actually charging you.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Ok the adviser one sounds like me. But at a bank wouldn't I just be selling loans? I want to be on their side",
+   "mentor": "Good question. It depends on the job. A business banking relationship manager is often measured on selling loans and products [1] [2]. But there are advisory roles that are explicitly on the owner's side: SBDC business advisors give one-on-one counseling, help with business plans and finding financing, and they're not selling loans [3]. Community development small business advisors do the same, often on contract [4]. And some community banks are moving towards advisory services because owners want it [5]. So you can be on their side, but you have to read the job description for words like 'counseling' and 'technical assistance', not 'sales' or 'origination'. That worry, though, it's not just about banks. You want the work to be yours, and you want room to finish it. That's a different corner of the map from the adviser jobs. The map has things there: Own Advisory Practice, Own Small Accounting Firm, even the cafe. You don't have to pick one now, but notice that pull.",
+   "packet": {
+    "map": {
+     "facts": [
+      "23 years old",
+      "graduated in accounting last year",
+      "works at a mid-size accounting firm, stable and pays okay",
+      "has a student loan",
+      "wants a steady salary arriving each month",
+      "Has a student loan and wants a steady monthly salary",
+      "Not brave about big risks",
+      "Has a sister who is a nurse"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "knowing-the-people-it-s-for",
+       {
+        "name": "knowing the people it's for",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I'd know everyone"
+        ],
+        "weight": "Said once, plainly, and you put it before the seeing part.",
+        "reading": "You'd know everyone. Not as networking, as the reason the work means anything: you'd see the same faces and they'd see you.",
+        "standing": "said"
+       }
+      ],
+      [
+       "making-something-of-my-own",
+       {
+        "name": "making something of my own",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "sketching a cafe I'll probably never open"
+        ],
+        "weight": "One mention, but you gave it your own time.",
+        "reading": "You sketch a cafe nobody asked you to. I'm guessing the pull is having something that's yours, not just doing someone else's numbers.",
+        "standing": "hunch"
+       }
+      ],
+      [
+       "seeing-what-my-work-did",
+       {
+        "name": "seeing what my work did",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I'd see it working or not working",
+         "I do the tax return and never find out what happened to the company",
+         "He asked me how to get bigger, not about tax at all",
+         "I made him a one-page plan over a weekend, unpaid",
+         "He opened on Sundays and it worked"
+        ],
+        "weight": "Now three times: the cafe, the tax return, and a weekend you gave away unpaid to see whether the plan worked. I'd hold this highest.",
+        "reading": "You want to watch the thing land. A tax return goes out and the story stops for you; a cafe would tell you every day whether it worked, and a bike shop told you on a Sunday. I think that loop, not coffee, is what you're sketching.",
+        "standing": "said"
+       }
+      ],
+      [
+       "free-to-follow-through",
+       {
+        "name": "free to follow through",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "My manager said it was out of scope"
+        ],
+        "weight": "One line, but said with heat, and the only sour note in the whole bike shop story.",
+        "reading": "You want room to finish what you started, not to hand it over at the boundary of your role. Being told 'out of scope' is the thing that stings.",
+        "standing": "said"
+       }
+      ],
+      [
+       "on-the-owner-s-side",
+       {
+        "name": "on the owner's side",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I want to be on their side"
+        ],
+        "weight": "Said plainly when you worried about selling loans, and it is a clear line for you.",
+        "reading": "You want to be their ally, not someone selling to them. That is a filter for any role that touches owners.",
+        "standing": "said"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "small-business-adviser",
+       {
+        "fit": 5,
+        "why": "An owner asks you the real question, you help them change something, and you stay around to see whether it worked. The bike shop, as a job.",
+        "kind": "job",
+        "name": "Small Business Adviser",
+        "doubt": "Lots of roles called advisory are still compliance with a nicer name, and you'd need to build the skills and the trust before owners tell you the real problem.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "He asked me how to get bigger, not about tax at all",
+        "refused_with": ""
+       }
+      ],
+      [
+       "own-advisory-practice",
+       {
+        "fit": 4,
+        "why": "A handful of small owners you chose, advice you own, results you watch over years. The cafe sketch and the bike shop plan, pointed at the thing you're actually good at.",
+        "kind": "own",
+        "name": "Own Advisory Practice",
+        "doubt": "The first year is finding clients, not helping them, and you have no network yet.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "making something of my own",
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "I made him a one-page plan over a weekend, unpaid",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-consultant",
+       {
+        "fit": 4,
+        "why": "You would help owners with the real question, then watch whether it worked, like the bike shop.",
+        "kind": "job",
+        "name": "Small Business Consultant",
+        "doubt": "Most consulting work is selling the next engagement, not staying long enough to see whether your advice actually worked.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "He asked me how to get bigger, not about tax at all",
+        "refused_with": ""
+       }
+      ],
+      [
+       "business-growth-adviser",
+       {
+        "fit": 3,
+        "why": "You would work with owners on expansion plans and see the results over months, not just a tax return.",
+        "kind": "job",
+        "name": "Business Growth Adviser",
+        "doubt": "You'd be measured on deals and growth targets, not on whether the owner's life got better, and the relationship ends when the contract does.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-coach",
+       {
+        "fit": 3,
+        "why": "You would know a handful of owners well and watch their decisions play out, which is the relationship you want.",
+        "kind": "job",
+        "name": "Small Business Coach",
+        "doubt": "Coaching often stays in the conversation, and you'd miss the tangible result you got from the bike shop's Sunday opening.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "knowing the people it's for",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "operations-manager-small-firm",
+       {
+        "fit": 3,
+        "why": "You would own a process end to end and see it work daily, with the freedom to finish what you start.",
+        "kind": "job",
+        "name": "Operations Manager Small Firm",
+        "doubt": "You'd be inside one business, so you'd know one owner and one set of customers, not the many people you want to see.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "free to follow through",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "franchise-support-manager",
+       {
+        "fit": 2,
+        "why": "You would help franchisees grow and see the results, but the relationship is more corporate than personal.",
+        "kind": "job",
+        "name": "Franchise Support Manager",
+        "doubt": "The playbook is already written, so you'd be enforcing someone else's decisions rather than following through on your own.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-advisory-practice",
+       {
+        "fit": 4,
+        "why": "You would choose your clients, advise them, and watch the results over years, with no manager to say out of scope.",
+        "kind": "own",
+        "name": "Small Business Advisory Practice",
+        "doubt": "You'd spend the first year selling and bookkeeping to survive, and the advising you love would be the smallest part of the week.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "making something of my own",
+         "seeing what my work did",
+         "free to follow through"
+        ],
+        "liked_with": "I made him a one-page plan over a weekend, unpaid",
+        "refused_with": ""
+       }
+      ],
+      [
+       "local-business-data-studio",
+       {
+        "fit": 2,
+        "why": "You would give owners simple dashboards so they see their own results, and you would see the impact.",
+        "kind": "own",
+        "name": "Local Business Data Studio",
+        "doubt": "Dashboards are one step removed from the people, and you'd watch numbers move without ever knowing the owner's name.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "making something of my own"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bakery-owner",
+       {
+        "fit": 3,
+        "why": "A shorter loop than a cafe: you bake at night, sell in the morning, and know the regulars by their orders.",
+        "kind": "own",
+        "name": "Bakery Owner",
+        "doubt": "The night hours are brutal and physical, and you could wear yourself out before you ever get to know the regulars by their orders.",
+        "merges": [],
+        "parent": "Community Food and Drink",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-farm-owner",
+       {
+        "fit": 3,
+        "why": "You would grow something, sell it to the same people at a market or through a CSA, and see the whole cycle from planting to harvest to customer feedback.",
+        "kind": "own",
+        "name": "Small Farm Owner",
+        "doubt": "The cycle is long and the weather decides the outcome, so the feedback you crave arrives once a season, not once a day.",
+        "merges": [],
+        "parent": "Community Food and Drink",
+        "because": [
+         "seeing what my work did",
+         "making something of my own"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "repair-shop-owner",
+       {
+        "fit": 2,
+        "why": "The result is visible when the item works again, and the same customers return with new problems.",
+        "kind": "own",
+        "name": "Repair Shop Owner",
+        "doubt": "You'd need years to learn a craft before you could fix anything, and the visible result would come long after you wanted it.",
+        "merges": [],
+        "parent": "Community Spaces and Retail",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "tool-library-or-repair-cafe",
+       {
+        "fit": 2,
+        "why": "Members bring things back, you see what worked, and you know the regulars by name.",
+        "kind": "own",
+        "name": "Tool Library or Repair Cafe",
+        "doubt": "It's usually grant-funded and rarely a living, so you'd be watching things work while needing another job to pay rent.",
+        "merges": [],
+        "parent": "Community Spaces and Retail",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-fridge-coordinator",
+       {
+        "fit": 2,
+        "why": "You would see food go out and know the people who use it, but the work is often volunteer-run and precarious.",
+        "kind": "job",
+        "name": "Community Fridge Coordinator",
+        "doubt": "The role is precarious and often volunteer-run, so the stability you have now would be gone without the reward of a living.",
+        "merges": [],
+        "parent": "Community Spaces and Retail",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-accounting-practice",
+       {
+        "fit": 3,
+        "why": "A small practice where you own the client relationship end to end, see their books for years, and know them by name.",
+        "kind": "job",
+        "name": "Community Accounting Practice",
+        "doubt": "Partners often keep the client-facing work, so you might end up in the back room doing returns rather than knowing the clients by name.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "fractional-cfo-for-small-firms",
+       {
+        "fit": 3,
+        "why": "You would work with a handful of owners, see their decisions play out month to month, and build your own book of clients.",
+        "kind": "job",
+        "name": "Fractional CFO for Small Firms",
+        "doubt": "It needs years of experience and a network you don't have yet, so the work you want is a long way off.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "bookkeeping-for-local-businesses",
+       {
+        "fit": 2,
+        "why": "You would see the same small set of clients every month, learn their businesses, and watch the numbers move.",
+        "kind": "job",
+        "name": "Bookkeeping for Local Businesses",
+        "doubt": "It's repetitive and low paid unless you specialize, and you'd see the numbers move without seeing whether your work made a difference.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "own-small-accounting-firm",
+       {
+        "fit": 3,
+        "why": "You would build a practice that is yours, with clients you choose and results you watch over years.",
+        "kind": "own",
+        "name": "Own Small Accounting Firm",
+        "doubt": "Most of the early work is finding clients, not doing the work you like, and you'd be responsible for everything that goes wrong.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "making something of my own",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-incubator-adviser",
+       {
+        "fit": 3,
+        "why": "You'd help founders with the real question, then watch their businesses grow over months, like the bike shop.",
+        "kind": "job",
+        "name": "Small Business Incubator Adviser",
+        "doubt": "Incubator roles run on grants and cohorts, so the same faces you want to know would graduate out of your door every few months.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-accounting",
+       {
+        "fit": 3,
+        "why": "You would keep the same clients year after year and see whether the advice worked, but the daily work is still tax returns and the loop can be slow.",
+        "kind": "area",
+        "name": "Small Business Accounting",
+        "doubt": "You'd still be doing tax returns, just for fewer people, and the loop from advice to result can still take a year.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-food-and-drink",
+       {
+        "fit": 3,
+        "why": "A cafe or bakery gives you the daily loop and regulars you sketch, but the hours are long and margins thin.",
+        "kind": "area",
+        "name": "Community Food and Drink",
+        "doubt": "The daily loop is real, but the hours and margins mean you might be managing staff and suppliers rather than knowing the regulars you sketch.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "knowing the people it's for",
+         "seeing what my work did",
+         "making something of my own"
+        ],
+        "liked_with": "sketching a cafe I'll probably never open",
+        "refused_with": ""
+       }
+      ],
+      [
+       "cafe-owner",
+       {
+        "fit": 3,
+        "why": "It is the thing you already sketch: you would know everyone, see the trays empty or not, and it would be yours.",
+        "kind": "own",
+        "name": "Cafe Owner",
+        "doubt": "You'd be up at five, hiring and firing, and negotiating rent, and the customers you imagined knowing might stay strangers at the till.",
+        "merges": [],
+        "parent": "Community Food and Drink",
+        "because": [
+         "knowing the people it's for",
+         "seeing what my work did",
+         "making something of my own"
+        ],
+        "liked_with": "sketching a cafe I'll probably never open",
+        "refused_with": ""
+       }
+      ],
+      [
+       "market-stall-or-food-truck",
+       {
+        "fit": 3,
+        "why": "Lower risk than a cafe, same daily feedback, and you would learn your customers by face.",
+        "kind": "own",
+        "name": "Market Stall or Food Truck",
+        "doubt": "Weather and permits decide your week, and the same faces come back only if you're in the same spot at the same time.",
+        "merges": [],
+        "parent": "Community Food and Drink",
+        "because": [
+         "knowing the people it's for",
+         "seeing what my work did",
+         "making something of my own"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-spaces-and-retail",
+       {
+        "fit": 3,
+        "why": "Places where the same people come back and you can see whether the thing you made is used.",
+        "kind": "area",
+        "name": "Community Spaces and Retail",
+        "doubt": "The pay is low and grant-dependent, so you might see the thing you made used while worrying whether you can keep the lights on.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "knowing the people it's for",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-operations-help",
+       {
+        "fit": 4,
+        "why": "You helped a bike shop grow and saw it work, which is the loop you miss at the firm.",
+        "kind": "area",
+        "name": "Small Business Operations Help",
+        "doubt": "You'd be fixing someone else's operations with no authority to change anything, and the owner can ignore your plan the moment you leave.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "seeing what my work did",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-adviser-at-an-accounting-firm",
+       {
+        "fit": 4,
+        "why": "You'd stay inside the accounting world you're trained for, with a salary and a client list, but the work would be the bike shop question rather than the return: owners who ask how to grow, and you following the answer into next year.",
+        "kind": "job",
+        "name": "Small Business Adviser at an Accounting Firm",
+        "doubt": "Firms often call it advisory while the billable hours are still compliance, so you'd need to check whether the role really lets you stay past the return.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-bank-or-cdfi-adviser",
+       {
+        "fit": 4,
+        "why": "You'd sit with owners who come to you for money, help them plan, and stay in touch as the loan plays out, which is the bike shop loop with a salary and a network behind you.",
+        "kind": "job",
+        "name": "Community Bank or CDFI Adviser",
+        "doubt": "You'd watch the loan play out but the yes or no belongs to a credit committee, so the result you see may never be the one you helped shape.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-owner-adviser-at-a-bank-or-accountancy-body",
+       {
+        "fit": 4,
+        "why": "A salaried role inside an institution where you sit with owners, help them plan, and stay with them as the plan plays out, without having to find clients or carry the risk yourself.",
+        "kind": "job",
+        "name": "Small Business Owner Adviser at a Bank or Accountancy Body",
+        "doubt": "The institution's rules and targets may still decide what you can advise, so the room to follow through could be narrower than the bike shop weekend.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "sbdc-business-adviser",
+       {
+        "fit": 5,
+        "why": "You'd give one-on-one counseling to owners, help with business plans and financing, and stay with them as they grow. It's the bike shop loop, paid, and you're on their side.",
+        "kind": "job",
+        "name": "SBDC Business Adviser",
+        "doubt": "Funding can be grant-based and the pay may be lower than a bank, but the work is exactly what you did for the bike shop.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "knowing the people it's for",
+         "on the owner's side"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-bank-adviser",
+       {
+        "fit": 4,
+        "why": "You sit with owners who come to you for money, help them plan, and stay in touch as the loan plays out, which is the bike shop loop with a salary and a network behind you.",
+        "kind": "job",
+        "name": "Community Bank Adviser",
+        "doubt": "The credit committee can say no to the owner you have spent weeks helping, so the result you watch land may not be the one you helped shape.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "cdfi-loan-officer",
+       {
+        "fit": 4,
+        "why": "Community development finance institutions lend to owners a bank would turn down, and you would be the person who helps them get the money and then watches what they do with it.",
+        "kind": "job",
+        "name": "CDFI Loan Officer",
+        "doubt": "You would spend more of your week on loan files and compliance than sitting with owners, and the pay is lower than the firm you are in now.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "credit-union-business-adviser",
+       {
+        "fit": 3,
+        "why": "A credit union is owned by its members, so advising a small business there means you are structurally on their side, not selling a product to hit a target.",
+        "kind": "job",
+        "name": "Credit Union Business Adviser",
+        "doubt": "Most credit unions do not have a business advisory role at all, so you would be waiting for a job that may never be posted.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-ombudsman-adviser",
+       {
+        "fit": 3,
+        "why": "You would be the person an owner calls when a bank or a supplier has treated them badly, and you would see the complaint through to a resolution.",
+        "kind": "job",
+        "name": "Small Business Ombudsman Adviser",
+        "doubt": "The case closes when the complaint is resolved, so you would be on the owner's side for a fight, not for the years of watching the business grow.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "on the owner's side",
+         "free to follow through",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-administration-adviser",
+       {
+        "fit": 5,
+        "why": "You give one-on-one counselling to owners, help with business plans and financing, and stay with them as they grow. It is the bike shop loop, paid, and you are on their side.",
+        "kind": "job",
+        "name": "Small Business Administration Adviser",
+        "doubt": "The funding is grant-based and the pay is lower than a bank, so the steady salary you want arrives, but smaller.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-peer-network",
+       {
+        "fit": 3,
+        "why": "You bring owners together, know them all, and see their businesses grow through the group, and it is yours.",
+        "kind": "own",
+        "name": "Small Business Peer Network",
+        "doubt": "The results belong to the group rather than to you, and charging owners enough to live on when the value is shared is the hard part.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "making something of my own",
+         "knowing the people it's for",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "local-news-and-advice-service",
+       {
+        "fit": 2,
+        "why": "A newsletter or website that helps local owners with the real questions and reports back on what worked. It is yours, it is local, and you would know everyone who reads it.",
+        "kind": "own",
+        "name": "Local News and Advice Service",
+        "doubt": "You would spend more time selling ads than helping owners, and local media rarely pays a steady salary.",
+        "merges": [],
+        "parent": "Community Spaces and Retail",
+        "because": [
+         "making something of my own",
+         "knowing the people it's for",
+         "seeing what my work did",
+         "on the owner's side"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "membership-association-organiser",
+       {
+        "fit": 3,
+        "why": "You would run a trade association or business group, know every member, and fight for their interests rather than sell them something.",
+        "kind": "job",
+        "name": "Membership Association Organiser",
+        "doubt": "The role is mostly administration and meetings, and the policy wins you fight for are slow and hard to see land.",
+        "merges": [],
+        "parent": "Small Business Operations Help",
+        "because": [
+         "knowing the people it's for",
+         "on the owner's side",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-development-finance",
+       {
+        "fit": 4,
+        "why": "Lending and advice to small owners who are not served by banks, with a mission to stay on their side.",
+        "kind": "area",
+        "name": "Community Development Finance",
+        "doubt": "The sector is small and grant-funded, and you might spend more time on compliance than with the owners you want to know.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "knowing the people it's for"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-health-worker",
+       {
+        "fit": 2,
+        "why": "You would help people navigate a system that is not on their side, and see the same families over years.",
+        "kind": "job",
+        "name": "Community Health Worker",
+        "doubt": "It is far from your accounting training, the pay is modest, and you would not be watching a business grow.",
+        "merges": [],
+        "parent": "Community Development Finance",
+        "because": [
+         "on the owner's side",
+         "knowing the people it's for",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "union-representative",
+       {
+        "fit": 2,
+        "why": "You would sit on the worker's side of the table and follow a dispute through to the end.",
+        "kind": "job",
+        "name": "Union Representative",
+        "doubt": "It is a different world from small business advice, and you would need to learn a trade you have never worked in.",
+        "merges": [],
+        "parent": "Community Development Finance",
+        "because": [
+         "on the owner's side",
+         "free to follow through",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "civil-servant",
+       {
+        "fit": 2,
+        "why": "Steady salary and work that matters, but the link between your work and a person's life is often invisible.",
+        "kind": "job",
+        "name": "Civil Servant",
+        "doubt": "You would rarely see the result land on a person's life, which is the thing you miss most at the firm.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "on the owner's side",
+         "seeing what my work did"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-adviser-at-a-nonprofit-lender",
+       {
+        "fit": 4,
+        "why": "You would sit with owners a bank turned down, help them plan and get money, and stay with them as the loan plays out, which is the bike shop loop with a salary and no sales target.",
+        "kind": "job",
+        "name": "Small Business Adviser at a Nonprofit Lender",
+        "doubt": "Nonprofit pay is lower than a bank, and the credit decision may still sit with a committee above you.",
+        "merges": [],
+        "parent": "Community Development Finance",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "knowing the people it's for",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-business-adviser-at-an-accountancy-body",
+       {
+        "fit": 4,
+        "why": "You would use the accounting training you already have to advise owners who come to the body for help, and you would stay with them as the plan plays out, without finding clients yourself.",
+        "kind": "job",
+        "name": "Small Business Adviser at an Accountancy Body",
+        "doubt": "The body's rules and targets may still decide what you can advise, so the room to follow through could be narrower than the bike shop weekend.",
+        "merges": [],
+        "parent": "Small Business Accounting",
+        "because": [
+         "seeing what my work did",
+         "on the owner's side",
+         "free to follow through"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "You have been treating the loan and the steady salary as a lack of nerve, but they are arithmetic, and the map should hold both the salaried version of the bike shop loop and the sketch of the cafe without asking you to choose between them.\nThe talk has stayed in The last few turns have all been the cafe and the bike shop: the same loop of knowing people and watching the result land.. Look up from it next: Their own reasons say they want something that is theirs, not doing someone else's numbers, and that being told 'out of scope' lands badly: owning the work and having room to finish it has not been looked at yet.\nAsked and passed over, so closed: What did you do when he told you it worked? / What does 'nothing' feel like: boredom, or something else?",
+    "citations": [
+     {
+      "url": "https://www.csi.ca/en/explore/career-map/small-business-banking",
+      "title": "Small Business Banking | Canadian Securities Institute",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:13.891863Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://uk.linkedin.com/jobs/view/business-banking-relationship-manager-ii-lancaster-county-pa-at-wsfs-bank-4468322180",
+      "title": "Business Banking Relationship Manager II- Lancaster County, PA at WSFS Bank — Lancashire, England, United Kingdom | LinkedIn Jobs",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:13.891855Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://mwsu.peopleadmin.com/postings/4081",
+      "title": "Business Advisor for SBDC",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:13.891797Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.valleycdc.org/wp-content/uploads/2026/09/2026_Small-Business-Advisor_Contractor-Description-2.pdf",
+      "title": "Small Business Advisor – Contract Position",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:13.891754Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.abrigo.com/blog/small-businesses-want-advice-is-your-bank-offering-it",
+      "title": "Small Businesses Want Advice; Is Your Bank Offering it? - Abrigo",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:13.891887Z",
+      "source_type": "web"
+     }
+    ]
+   }
+  }
+ ]
+}

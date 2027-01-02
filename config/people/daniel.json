@@ -1,0 +1,956 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "hey im daniel, 16. i edit videos, mostly gaming montages for friends. teachers say media isnt a real career so",
+   "mentor": "Nice, Daniel. Forget the teachers for a minute. Plenty of people earn a living in media, and plenty don't, and neither of them has watched you cut a montage.\n\nSo tell me about the last one you made. What part of it did you keep going back to fiddle with, and who was it for?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "the cuts on the music i guess, i moved one clip like 30 times. it was for my friend. i also made one about my town once, like a mini documentary, 11 minutes",
+   "mentor": "The montage was for your friend. The town one was for nobody but you, and eleven minutes is a lot of work to give away for free. That's the one I want to hear about. What made you pick your town, and what did you leave out?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "its a dying town kind of, the cinema closed. i talked to the old guy who ran the projector. i left out the sad music, it was too much. 40k people watched it which is mad",
+   "mentor": "That projector guy is the best thing in this. And leaving the sad music out is a real decision: most people would have poured it on. You didn't, and 40k people watched the version without it.\n\nHere is what I see. The town film is the only thing you have described that wasn't for a friend, and everything about it is real people and a real place, told straight. Your timing still does the work, but it is in service of something. That is a different job from cutting clips for your mate, and there is more than one way in: documentary editing, local video journalism, or your own channel about places near you. All three are on the map.\n\nDid the projector guy's voice hold the film together, or was he one part of it?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "bit of both. i spent ages on the sound actually, the projector noise, i recorded it on my phone and cleaned it up. i like that stuff, colour and sound. im ok at maths, rubbish at french",
+   "mentor": "Bit of both, and the sound is doing more of the holding than you are giving it credit for. Most people would have muted the projector and put music over it. You recorded it on a phone, cleaned it up, and left it in, which is listening to a room, not just a beat. That is a separate craft from cutting to music: production sound, sound design, colour. Real jobs, and they sit alongside the documentary route rather than competing with it.\n\nThe maths and French thing matters more than it sounds. If you want a media course later, the entry rules are worth knowing early. Say the word and I will check what they actually ask for near you.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "not yet, im only 16. what else is like that, real people stuff, but not just editing. my mum wants something safer",
+   "mentor": "Safer doesn't mean leaving real people behind. It means staff jobs: local news, museums, charities, production companies. The part of your town film you liked was finding the projector guy and shaping his story. That's the work of a researcher or producer, not an editor. I've put a few on the map: TV researcher, local newspaper reporter, community arts producer, museum education officer, charity communications, podcast producer. All real people, all with a salary at the end. Which of those pulls more: finding the person, or shaping what they say?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "finding the person. i get nervous asking but once they start talking its the best bit. not really into news tho, its all depressing",
+   "mentor": "Finding the person is the best bit, and you get nervous asking. That's not a small thing. News is out, then. No point putting you somewhere that drains you. Here's what I notice: you came in talking about editing, but the thing you light up about is the knock on the door and the moment someone starts talking. That's not editing. That's research and production: finding people for documentaries, community projects, oral history, museums. The map has researcher and producer roles, and your own local documentary channel. Which pulls more: finding people for someone else's programme, or building your own thing about places near you?",
+   "packet": {
+    "map": {
+     "facts": [
+      "Daniel, 16",
+      "edits videos, mostly gaming montages for friends",
+      "16 years old",
+      "The town is dying, the cinema closed",
+      "Good at maths, poor at French at school",
+      "Mum wants a safer career",
+      "Mum wants something safer than media"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "getting-the-cut-right",
+       {
+        "name": "Getting the cut right",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "the cuts on the music i guess",
+         "i moved one clip like 30 times"
+        ],
+        "weight": "You gave real time to it and kept going back without anyone asking. Strong.",
+        "reading": "You hear when a cut sits wrong against the music, and you cannot leave it alone until it locks. That is a real skill, not fussiness. It shows up anywhere timing matters.",
+        "standing": "said"
+       }
+      ],
+      [
+       "no-cheap-emotion",
+       {
+        "name": "No cheap emotion",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i left out the sad music, it was too much"
+        ],
+        "weight": "Said plainly, and it was a choice against the obvious move. One example so far, but a deliberate one.",
+        "reading": "You cut the sad music out of your town film because it was too much. You would rather the thing speak for itself than push people into feeling it. That is a reason, not a taste, and it is rarer than the editing.",
+        "standing": "said"
+       }
+      ],
+      [
+       "shaping-sound-and-colour",
+       {
+        "name": "Shaping sound and colour",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i spent ages on the sound actually, the projector noise, i recorded it on my phone and cleaned it up",
+         "i like that stuff, colour and sound"
+        ],
+        "weight": "You spent ages on it unprompted and named it yourself as something you like. One project, but a deliberate one.",
+        "reading": "You recorded the projector noise on your phone, cleaned it up and kept it in the film. Most people would have muted that and laid music over it. You were listening to the room, not just the beat, and you said plainly that you like colour and sound. It is the cousin of your cut instinct, but it is about texture and detail rather than rhythm.",
+        "standing": "said"
+       }
+      ],
+      [
+       "telling-real-stories",
+       {
+        "name": "Telling real stories",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "i also made one about my town once, like a mini documentary, 11 minutes",
+         "i talked to the old guy who ran the projector",
+         "40k people watched it which is mad",
+         "real people stuff",
+         "finding the person",
+         "i get nervous asking but once they start talking its the best bit"
+        ],
+        "weight": "Strong. You named it as the best bit, and it's the thing you asked for more of.",
+        "reading": "You said finding the person is the best bit, even though you get nervous asking. That's the core: you like the knock on the door and the moment they open up. The town film was that, and you want more of it.",
+        "standing": "said"
+       }
+      ],
+      [
+       "no-depressing-news",
+       {
+        "name": "No depressing news",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "not really into news tho, its all depressing"
+        ],
+        "weight": "Said plainly, turns you off news.",
+        "reading": "You said news is all depressing, so you don't want to spend your days in it. That's a clear line.",
+        "standing": "said"
+       }
+      ],
+      [
+       "getting-people-to-open-up",
+       {
+        "name": "Getting people to open up",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [],
+        "weight": "Strong. You named it as the best bit and it is the exact thing you asked for more of. They said: \"finding the person\"; \"i get nervous asking but once they start talking its the best bit\"",
+        "reading": "You get nervous before you ask, and then the person starts talking and it is the best part of your week. That nervousness is not a flaw to fix, it is the sign you care about the person in front of you, and people feel that and talk.",
+        "standing": "hunch"
+       }
+      ],
+      [
+       "stories-that-lift-a-place-up",
+       {
+        "name": "Stories that lift a place up",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [],
+        "weight": "You turned down news in one clear line, and the town film you made leans that way, but you have not said it about your own work yet. They said: \"not really into news tho, its all depressing\"",
+        "reading": "You do not want the news version of your town, the one that only shows what is closing down. You want the shop that reopened, the club that kept going, the person who stayed. That is not naive, it is a choice about what a place is worth.",
+        "standing": "hunch"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "trailer-and-promo-editing",
+       {
+        "fit": 4,
+        "why": "You already move a clip thirty times to lock it to the music. Trailer editors do exactly that, but with a deadline and a client, and the whole job is the cut hitting the beat.",
+        "kind": "job",
+        "name": "Trailer and promo editing",
+        "doubt": "You love the cut locking on the beat, but trailer houses run on tight turnarounds and producer notes, so the thirty tries happen faster and with someone else's opinion in the room.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "music-video-editing",
+       {
+        "fit": 3,
+        "why": "The whole form is cuts landing on the beat. You already do this for free for friends, and music video editors get paid to do the same thing with better footage.",
+        "kind": "job",
+        "name": "Music video editing",
+        "doubt": "The form is cuts landing on the beat, but budgets are tiny and the director often has a fixed visual idea, so you would be serving someone else's rhythm as much as your own.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "live-sports-highlight-editing",
+       {
+        "fit": 2,
+        "why": "Turning a match into two minutes of moments is pure timing and pace. The crowd noise gives you a beat to cut against, and the turnaround is fast.",
+        "kind": "job",
+        "name": "Live sports highlight editing",
+        "doubt": "Turning a match into two minutes is pure timing, but it is formulaic and deadline-driven, and you might miss the storytelling freedom you had with your town film.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "short-form-brand-editing",
+       {
+        "fit": 2,
+        "why": "Thirty second cuts for brands live or die on the first frame and the beat drop. It is steady work and you would cut more in a week than you do in a year now.",
+        "kind": "job",
+        "name": "Short form brand editing",
+        "doubt": "Thirty-second cuts live or die on the first frame and the beat drop, but the content is often forgettable and the notes come from marketing teams, not from what the cut needs.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "editing-for-streamers-and-creators",
+       {
+        "fit": 3,
+        "why": "You already edit gaming montages for friends. Creators pay editors to turn streams into highlight reels, and you could start with the people you already know and build from there.",
+        "kind": "own",
+        "name": "Editing for streamers and creators",
+        "doubt": "You already edit gaming montages for friends, but rates are low and clients are unreliable, and you would be editing someone else's personality rather than your own taste.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "podcast-editing",
+       {
+        "fit": 2,
+        "why": "You moved a clip thirty times to lock it to the music, and you cut the sad music from your town film because it was too much.",
+        "kind": "job",
+        "name": "Podcast editing",
+        "doubt": "You love the cut locking on a beat, but podcast rhythm lives in speech and silence, so the thirty-tries pleasure may come slower and less often.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Getting the cut right",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "local-history-podcast",
+       {
+        "fit": 2,
+        "why": "You found the projector guy and let him talk without sad music underneath.",
+        "kind": "own",
+        "name": "Local history podcast",
+        "doubt": "Audio only gives you no visuals to cut, and a local history audience is small next to the 40k you already reached.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "audio-documentary",
+       {
+        "fit": 3,
+        "why": "Your town film was 11 minutes of real story told straight, and audio documentary is that work in sound.",
+        "kind": "job",
+        "name": "Audio documentary",
+        "doubt": "Audio documentary is a small field with few entry jobs, and you would have to build a whole portfolio in sound before anyone pays you.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Shaping sound and colour"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "music-video-director",
+       {
+        "fit": 3,
+        "why": "You already cut to the beat for free, and directing music videos would let you shape the whole visual rhythm.",
+        "kind": "job",
+        "name": "Music video director",
+        "doubt": "Directing means pitching, budgeting, and managing a crew, which is far from the solitary editing you enjoy.",
+        "merges": [],
+        "parent": "Music video editing",
+        "because": [
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "heritage-film-restoration",
+       {
+        "fit": 3,
+        "why": "You care about the cut and about the old cinema, and restoration is frame-by-frame timing and care for real footage.",
+        "kind": "job",
+        "name": "Heritage film restoration",
+        "doubt": "Restoration is technical and archival with little of the shaping a new edit gives you, and jobs are rare.",
+        "merges": [],
+        "parent": "Trades and hands-on work",
+        "because": [
+         "Getting the cut right",
+         "Shaping sound and colour"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "museum-interpretation-designer",
+       {
+        "fit": 2,
+        "why": "The cinema closed and you went to the man who ran the projector, and museums do that work permanently.",
+        "kind": "job",
+        "name": "Museum interpretation designer",
+        "doubt": "Museum work is institutional and slow-moving, and you would be designing for a space rather than cutting footage.",
+        "merges": [],
+        "parent": "Art and design",
+        "because": [
+         "Telling real stories",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "media-and-content",
+       {
+        "fit": 4,
+        "why": "You already make things for friends and for your town, so this is the world you live in.",
+        "kind": "area",
+        "name": "Media and content",
+        "doubt": "You have made two films, both unpaid and both in your own town, so the field is far wider than what you have tested and much of it may not hold you the way the town film did.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Telling real stories",
+         "Getting the cut right",
+         "Shaping sound and colour",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "podcast-producer",
+       {
+        "fit": 3,
+        "why": "You already cleaned up a projector's noise and let a real voice carry the film. A podcast producer finds the person, records them, and shapes the sound so the story lands. It is real people work and it is often staff at radio or networks.",
+        "kind": "job",
+        "name": "Podcast producer",
+        "doubt": "You spent ages on the projector noise, but that was texture under a picture; audio-only work takes away the cut and the frame you love and leaves you shaping speech.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Shaping sound and colour"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "radio-producer",
+       {
+        "fit": 2,
+        "why": "Local radio is full of real people telling their own stories, and producers find them and shape the interviews. It is a staff job with regular hours, which is the safer side.",
+        "kind": "job",
+        "name": "Radio producer",
+        "doubt": "Local radio is repetitive and low-paid, and it would pull you away from the visual timing that is the strongest thing you have shown.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "museum-education-officer",
+       {
+        "fit": 2,
+        "why": "You would take real objects and real stories and help people meet them, often with film and sound. The projector guy would fit in a museum.",
+        "kind": "job",
+        "name": "Museum education officer",
+        "doubt": "You would be designing for visitors in an institution, and the film and sound would be a small tool in someone else's exhibition rather than the thing you shape.",
+        "merges": [],
+        "parent": "Art and design",
+        "because": [
+         "Telling real stories",
+         "No cheap emotion"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "video-essay-channel",
+       {
+        "fit": 3,
+        "why": "You already made a mini documentary and you cut to a beat, and a video essay channel is where those meet.",
+        "kind": "own",
+        "name": "Video essay channel",
+        "doubt": "The format leans on a personality talking to camera, and you would rather the thing speak for itself, so the very restraint you are proud of could work against you here.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting the cut right",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "sound-for-documentary",
+       {
+        "fit": 4,
+        "why": "You recorded a real room on your phone, cleaned it up and kept it in a film about a real person, which is exactly what documentary sound people do: capture the place and let it carry the story without pushing.",
+        "kind": "job",
+        "name": "Sound for documentary",
+        "doubt": "It is freelance and feast-or-famine, and you would be recording other people's films, so the story would not be yours to shape the way the town film was.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Shaping sound and colour",
+         "No cheap emotion"
+        ],
+        "liked_with": "i like that stuff, colour and sound",
+        "refused_with": ""
+       }
+      ],
+      [
+       "production-sound",
+       {
+        "fit": 2,
+        "why": "Recording sound on location is what you did with the projector, but on purpose and with better gear: you capture the room a real story happens in.",
+        "kind": "job",
+        "name": "Production sound",
+        "doubt": "One cleaned-up phone recording is thin evidence, and the work is long days holding a boom for someone else's film with none of the cut or shaping you enjoy.",
+        "merges": [],
+        "parent": "Field recording and sound",
+        "because": [
+         "Shaping sound and colour"
+        ],
+        "liked_with": "i spent ages on the sound actually, the projector noise, i recorded it on my phone and cleaned it up",
+        "refused_with": ""
+       }
+      ],
+      [
+       "colour-grading",
+       {
+        "fit": 2,
+        "why": "You named colour alongside sound as the stuff you like, and grading is the same care for texture and mood applied to the picture.",
+        "kind": "job",
+        "name": "Colour grading",
+        "doubt": "You have never said you graded anything, so this rests on one line about colour, and it would put you at a desk serving someone else's look.",
+        "merges": [],
+        "parent": "Colour and finishing",
+        "because": [
+         "Shaping sound and colour",
+         "No cheap emotion"
+        ],
+        "liked_with": "i like that stuff, colour and sound",
+        "refused_with": ""
+       }
+      ],
+      [
+       "colourist-for-documentary-and-factual",
+       {
+        "fit": 3,
+        "why": "You named colour and sound together and you refused to push emotion, and factual colour work is exactly that restraint applied to the picture of real places.",
+        "kind": "job",
+        "name": "Colourist for documentary and factual",
+        "doubt": "You have never said you graded anything, and the job is long hours matching someone else's footage, so the restraint you showed would be applied to pictures you did not shoot.",
+        "merges": [],
+        "parent": "Music, film and performance",
+        "because": [
+         "Shaping sound and colour",
+         "No cheap emotion"
+        ],
+        "liked_with": "i like that stuff, colour and sound",
+        "refused_with": ""
+       }
+      ],
+      [
+       "field-recording-and-sound",
+       {
+        "fit": 3,
+        "why": "You recorded a projector on your phone, cleaned it up, and kept the room in the film, which is what field recordists do on purpose.",
+        "kind": "area",
+        "name": "Field recording and sound",
+        "doubt": "One cleaned-up phone recording is a thin base for a whole career, and the work is mostly solitary capture with no cut to lock and no story to shape.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Shaping sound and colour"
+        ],
+        "liked_with": "i spent ages on the sound actually, the projector noise, i recorded it on my phone and cleaned it up",
+        "refused_with": ""
+       }
+      ],
+      [
+       "colour-and-finishing",
+       {
+        "fit": 3,
+        "why": "You named colour and sound together as the stuff you like, and finishing is where texture and timing meet on the picture side.",
+        "kind": "area",
+        "name": "Colour and finishing",
+        "doubt": "You named colour in one line and have never said you graded anything, so this is a guess about the picture side of a taste you have only shown in sound.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Shaping sound and colour"
+        ],
+        "liked_with": "i like that stuff, colour and sound",
+        "refused_with": ""
+       }
+      ],
+      [
+       "sound-design-for-film",
+       {
+        "fit": 3,
+        "why": "You hear when a cut sits wrong against music and you kept a room's real noise in your film, which is what sound designers build from.",
+        "kind": "job",
+        "name": "Sound design for film",
+        "doubt": "It is highly technical and you would serve someone else's picture, so the story would not be yours to shape.",
+        "merges": [],
+        "parent": "Field recording and sound",
+        "because": [
+         "Shaping sound and colour",
+         "Getting the cut right"
+        ],
+        "liked_with": "i like that stuff, colour and sound",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-radio-producer",
+       {
+        "fit": 2,
+        "why": "You made a film about your dying town and got 40k views, and community radio is the same local storytelling with a microphone.",
+        "kind": "job",
+        "name": "Community radio producer",
+        "doubt": "Community radio pays little, reaches few, and pulls you into audio rather than the visual editing you already know.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "assistant-producer-on-factual-tv",
+       {
+        "fit": 4,
+        "why": "Finding the projector guy and getting him to talk is exactly what an assistant producer does: you find real people, win their trust, and shape what they say. It is a staff job in production companies, which is the safer side your mum means, and it uses your maths and organisation as much as your storytelling.",
+        "kind": "job",
+        "name": "Assistant producer on factual TV",
+        "doubt": "Entry is competitive and often starts with short contracts, and you would spend more time on logistics and phone calls than on making films.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "freelance-documentary-sound-recordist",
+       {
+        "fit": 3,
+        "why": "You recorded a real room on your phone, cleaned it up and kept it in a film about a real person, which is exactly what documentary sound recordists do. You could start with local filmmakers and build a reel from the work you already have.",
+        "kind": "own",
+        "name": "Freelance documentary sound recordist",
+        "doubt": "It is freelance and feast-or-famine, and you would be recording other people's films rather than shaping your own stories.",
+        "merges": [],
+        "parent": "Field recording and sound",
+        "because": [
+         "Shaping sound and colour",
+         "Telling real stories",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "oral-history-project",
+       {
+        "fit": 3,
+        "why": "You already sat with the projector man and let him talk, and that is the whole job: find someone with a story, record them, keep your own feelings out of it, and give the recording to a place that keeps it. You could start with one person near you this month.",
+        "kind": "own",
+        "name": "Oral history project",
+        "doubt": "You would be recording rather than cutting, so the timing that keeps you hooked would sit mostly unused.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "No cheap emotion"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "assistant-producer-factual-tv",
+       {
+        "fit": 4,
+        "why": "Finding the projector guy and getting him talking is literally the assistant producer job: you ring strangers, win them round, and shape what they say into a story. It is a staff ladder in production companies, which is the safer thing your mum is asking for, and it uses your head for detail as much as your ear.",
+        "kind": "job",
+        "name": "Assistant producer factual TV",
+        "doubt": "The first years are short contracts and phone calls, and you would be shaping other people's programmes rather than your own films.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "No cheap emotion"
+        ],
+        "liked_with": "finding the person",
+        "refused_with": ""
+       }
+      ],
+      [
+       "tv-researcher",
+       {
+        "fit": 4,
+        "why": "The knock on the door and the moment someone opens up is exactly what a researcher does all day, and it is the safer staff side of the industry your mum means. You already did it once, unprompted, for a film nobody paid you for.",
+        "kind": "job",
+        "name": "TV researcher",
+        "doubt": "You would find and shape other people's stories for someone else's programme, and entry is competitive with short contracts at the start.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-arts-producer",
+       {
+        "fit": 3,
+        "why": "You would run projects that get local people telling their own stories, which is your town film with funding and a team behind it, and it is often a council or charity job with a salary.",
+        "kind": "job",
+        "name": "Community arts producer",
+        "doubt": "Most of your week would be budgets, funding forms and meetings, and the making would be a small slice.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "Stories that lift a place up"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "museum-social-prescribing-programmer",
+       {
+        "fit": 2,
+        "why": "This is finding real people in a place and getting them talking, often with film and sound as the tool, and museums are exactly the institutions that keep the projector man's kind of story alive.",
+        "kind": "job",
+        "name": "Museum social prescribing programmer",
+        "doubt": "It is institutional and slow, and the film work would be one tool in someone else's programme rather than the thing you shape.",
+        "merges": [],
+        "parent": "Art and design",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "Stories that lift a place up"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "charity-communications",
+       {
+        "fit": 3,
+        "why": "Charities need people who can tell real stories without pouring on the sad music, and it is a staff job with a salary, which answers your mum's worry.",
+        "kind": "job",
+        "name": "Charity communications",
+        "doubt": "The message is decided before you arrive, so the restraint you showed by leaving the music out would serve a cause's line rather than your own judgement.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "No cheap emotion",
+         "Stories that lift a place up"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": ""
+       }
+      ],
+      [
+       "market-research-interviewer",
+       {
+        "fit": 2,
+        "why": "You get nervous asking and then the person opens up, and that is the daily mechanic of qualitative research: strangers, questions, listening. It is steady, structured work that uses your maths side too.",
+        "kind": "job",
+        "name": "Market research interviewer",
+        "doubt": "The stories are in service of a client's product question, not a film, and there is no cut or shape to make at the end.",
+        "merges": [],
+        "parent": "Data, maths and research",
+        "because": [
+         "Getting people to open up"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "volunteer-recruitment-organiser",
+       {
+        "fit": 3,
+        "why": "Signing up volunteers for a club or charity is the same skill as getting the projector man to talk: you approach strangers, you listen, you find the thing that makes them say yes. You could do it for a local group this year and test it.",
+        "kind": "own",
+        "name": "Volunteer recruitment organiser",
+        "doubt": "It is organising rather than making, and the reward is other people's projects running, not a film with your name on it.",
+        "merges": [],
+        "parent": "Teaching and social work",
+        "because": [
+         "Getting people to open up",
+         "Stories that lift a place up"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "local-documentary-channel",
+       {
+        "fit": 5,
+        "why": "You already made one about your town, got the projector guy to talk, and 40k people watched it. Keep doing it about places near you: the shop that reopened, the club that kept going, the person who stayed. Nobody has to give you permission and it builds the reel that every job on this map wants.",
+        "kind": "own",
+        "name": "Local documentary channel",
+        "doubt": "The 40k came once, local stories are hard to grow, and you would keep chasing people for films that may get 40 views.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "No cheap emotion",
+         "Stories that lift a place up"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "video-editor-for-documentary-production-companies",
+       {
+        "fit": 4,
+        "why": "You already cut an 11-minute documentary and you cannot leave a cut that sits wrong, and documentary companies need editors who serve real stories without pushing emotion. It is the paid version of the work you did for free, with staff and freelance routes.",
+        "kind": "job",
+        "name": "Video editor for documentary production companies",
+        "doubt": "You would cut someone else's footage for months at a time, and the story would be theirs to shape, not yours.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Getting the cut right",
+         "No cheap emotion",
+         "Telling real stories"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "documentary-editing",
+       {
+        "fit": 4,
+        "why": "Your town film was 11 minutes of real people told straight, and documentary editors spend months doing exactly that, with your cut instinct as the engine.",
+        "kind": "job",
+        "name": "Documentary editing",
+        "doubt": "Months in a room with hours of footage for one good minute, poorly paid at the start, which is the opposite of the 40k-view hit you just had.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Getting the cut right",
+         "No cheap emotion",
+         "Telling real stories"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-media-charity-worker",
+       {
+        "fit": 3,
+        "why": "Community media charities exist to get local people telling their own stories, which is your town film with a salary and a remit, and it is the safer staff side your mum wants.",
+        "kind": "job",
+        "name": "Community media charity worker",
+        "doubt": "Pay is modest and the work is often admin and workshops around the making, so your cut would get less time than you would like.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "Stories that lift a place up"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "local-video-journalism",
+       {
+        "fit": 1,
+        "why": "Filming and cutting short real stories about a place is your town film with a deadline and a wage.",
+        "kind": "job",
+        "name": "Local video journalism",
+        "doubt": "Newsrooms decide the shape before you arrive, and the daily news diet is exactly the depressing thing you said you do not want.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": "not really into news tho, its all depressing"
+       }
+      ],
+      [
+       "hyperlocal-news-video",
+       {
+        "fit": 1,
+        "why": "Your town film was local news with better pacing and no sad music.",
+        "kind": "job",
+        "name": "Hyperlocal news video",
+        "doubt": "Pay is low, stories are short, and it puts you back in the news world you turned down.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories"
+        ],
+        "liked_with": "",
+        "refused_with": "not really into news tho, its all depressing"
+       }
+      ],
+      [
+       "local-newspaper-reporter",
+       {
+        "fit": 1,
+        "why": "Real people, real place, told straight, with a salary and a desk, which is the safe shape your mum pictures.",
+        "kind": "job",
+        "name": "Local newspaper reporter",
+        "doubt": "You would write far more than you cut, and the news diet is the thing you named as depressing.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up"
+        ],
+        "liked_with": "real people stuff",
+        "refused_with": "not really into news tho, its all depressing"
+       }
+      ],
+      [
+       "documentary-director",
+       {
+        "fit": 4,
+        "why": "You already directed your town film: you chose the subject, found the projector man, decided what to leave out, and shaped the cut and sound. Directing is that whole job, not one slice of it, and it is the role where finding people and shaping the story stay yours.",
+        "kind": "job",
+        "name": "Documentary director",
+        "doubt": "Directing means pitching for money, managing a crew, and long gaps between projects, so the solitary editing you love would become a smaller part of the work.",
+        "merges": [],
+        "parent": "Media and content",
+        "because": [
+         "Telling real stories",
+         "Getting people to open up",
+         "No cheap emotion",
+         "Getting the cut right"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "You are not only someone who gets nervous asking; you are someone who asks anyway, and that is the part that matters.\nThe talk has stayed in The last few turns have stayed on editing and the town film's sound and colour.. Look up from it next: Telling real stories: finding people and shaping what they say, which you said is the best bit, has not been looked at yet.\nAsked and passed over, so closed: who the last montage was for; what part they kept going back to fiddle with",
+    "citations": []
+   }
+  }
+ ]
+}

@@ -55,6 +55,18 @@ The map is saved with the newest turn, so there is no new table.
   statements (`Offer`) to answer yes or no (`POST /atlas/answer`, no model call). A yes becomes
   something they said; a no is kept so that it is not asked again.
 
+## Test people (`/try/`)
+
+Invented people whose chat has already begun, so that branching can be judged at once. Each has
+an answer: what drives them, what should open, and the easy mistake. The page is not linked from
+the site. Opening someone copies a recorded chat to a new user marked `is_test`, at
+`/map/?as=<user id>`, and leaves the visitor's own map alone. Invented people read the shared
+job graph and never add to it.
+
+People and answers are in `config/people/people.yaml`, recordings beside it. After a change to how
+the coach thinks, `scripts/record_people.py --version <v> --again` records everyone anew (about
+$0.05 a person). The map is then that version's; the messages stay the same.
+
 ## The trial (`scripts/atlas_trial.py`)
 
 Messages are fixed, so every system hears the same words. A judge on another model family

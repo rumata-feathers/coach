@@ -33,6 +33,7 @@ def pipeline(llm: tuple[LLMFactory, MockLLMClient]) -> AtlasPipeline:
     p._episodic.save_turn.return_value = uuid4()
     repo = AsyncMock()
     repo.load.return_value = SavedAtlas()
+    repo.is_test.return_value = False
     drawn = CareerMap()
 
     async def grow(_user: object, edits: list, said: str, *, whisper: str = "") -> CareerMap:  # type: ignore[type-arg]
@@ -73,6 +74,22 @@ async def test_the_reply_goes_out_before_the_map_grows(
     await pipeline.drain_background()
     offered = pipeline._graph.offer.await_args.args[0]  # type: ignore[attr-defined]
     assert [(o.name, o.tags) for o in offered] == [("Restorer", [])]
+
+
+async def test_invented_people_teach_the_shared_graph_nothing(
+    llm: tuple[LLMFactory, MockLLMClient], pipeline: AtlasPipeline
+) -> None:
+    pipeline._repo.is_test.return_value = True  # type: ignore[attr-defined]
+    llm[1].queue(
+        json.dumps({"edits": {"reasons": [_REASON]}, "explore": "repair", "reply": "Nice."}),
+        _PASS,
+        json.dumps({"edits": {"branches": [_BRANCH]}}),
+        json.dumps({"verdicts": []}),
+    )
+    result = await pipeline.process_turn(USER, _SAID)
+    await pipeline.drain_background()
+    assert list(result.portrait["branches"]) == ["restorer"]
+    pipeline._graph.offer.assert_not_awaited()  # type: ignore[attr-defined]
 
 
 async def test_a_crisis_gets_the_safety_message_and_no_branches(
