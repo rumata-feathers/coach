@@ -1,0 +1,964 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "leo. 18. warehouse in leeds. nothing really",
+   "mentor": "Leo. Warehouse in Leeds, 18. \"Nothing really\" is the most common answer I get, and it's usually not true, it's just that the thing doesn't look like a thing yet.\n\nSo: what do you do after a shift, before you go to bed? Doesn't have to be a hobby. Could be the same video for three hours, a mate's group chat, walking a long way home, gym, cooking, anything.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "walk a dog",
+   "mentor": "Whose dog? And what would you miss if the walks stopped tomorrow - the dog, being out, or just being away from the house for a bit?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "not mine. rescue place down the road. they had one nobody could walk, it bites",
+   "mentor": "So you picked the one nobody else could walk. That's the part I'd circle, more than the walking.\n\nDoes it still bite you, or has it stopped? I'm asking because it changes what I'd show you. If you like the bit where it's hard and you're the one who gets through to it, that's a different set of work from feeding and cleaning in a kennel.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "stopped. took like 2 months. just sat there mostly",
+   "mentor": "Two months of sitting there. That's the thing. You didn't train it, you just stayed until it came to you. That's not common. The other thing I know is the warehouse. I don't know yet if that's just the money or if you want something else from work. If you want, I can show you where that sitting skill gets paid for.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "money yeah. its alright. new lads get put with me",
+   "mentor": "New lads get put with you. That's the biting dog again, in a different setting: someone who doesn't know how it works yet and everyone else would rather not deal with. You didn't say you minded, which I've noted.\n\nDo you actually like that bit, or is it just that you've been there longest?\n\nWorth saying what I see: nothing on your map so far is about people, and this is the second time you've told me you're the one who stays with something new or difficult. That points somewhere a fair way from kennels, and I'd look at work where the hard case is a person. The warehouse might be money, or it might be the first place this showed up for pay.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "i like it. one lad was gonna quit, he didnt",
+   "mentor": "That's the bit I was asking about. You like being the one who keeps someone from walking out. It's the second time you've told me you're the one who stays. First the dog nobody could walk, now the lad who was going to quit. And you didn't say you minded either time. That's a pattern. It makes me think the pull is bigger than dogs or warehouses: you're the one who stays with something that's about to be given up on, and you do it whether or not anyone's paying. I'd look at work where that's the whole job, not a side effect. The map's got some of those on it.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "dunno. cant do uni. my grandad only eats if i do it, everyone else he shouts at",
+   "mentor": "That's the third time. The biting dog, the lad who was going to quit, and now your grandad. You're the one who stays with the difficult one, and you do it unpaid, at home, with no one watching. That's not about dogs or warehouses. It's about being the one who can.\n\nAnd you can't do uni. So we'll look at things you can start without it, close to home if you need to be.\n\nThe map's been deep in the rescue dog. The bigger thing is this: you're the one who stays when everyone else has gone. That points to work where that's the job, not a side effect. There are some on the map, and I'll look at more that don't need uni.",
+   "packet": {
+    "map": {
+     "facts": [
+      "18 years old",
+      "Works in a warehouse in Leeds",
+      "Walks a rescue dog at a rescue place near home, unpaid",
+      "Cares for grandad who only eats if they do it",
+      "Cannot do uni",
+      "Cares for grandad at home; grandad only eats if Leo does it, and shouts at everyone else"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "looking-after-animals",
+       {
+        "name": "Looking after animals",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "walk a dog",
+         "not mine. rescue place down the road"
+        ],
+        "weight": "Still the only thing you have named, but it is chosen, unpaid and repeated, which is more than most people manage",
+        "reading": "You chose the unpaid walk with someone else's dog at a rescue place, so this is a pull toward animals that arrives with a setting already attached: rescue, not a family pet.",
+        "standing": "said"
+       }
+      ],
+      [
+       "the-difficult-ones",
+       {
+        "name": "The difficult ones",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "they had one nobody could walk, it bites",
+         "stopped. took like 2 months. just sat there mostly",
+         "new lads get put with me",
+         "i like it. one lad was gonna quit, he didnt",
+         "my grandad only eats if i do it, everyone else he shouts at"
+        ],
+        "weight": "Now three places, one of them your own home and unpaid. This is the strongest thing on the map and it is not a hobby.",
+        "reading": "You are the one who stays with the case everyone else has given up on, and you do it whether or not anyone is paying or watching. The biting dog, the lad who was going to quit, your grandad: same shape three times.",
+        "standing": "said"
+       }
+      ],
+      [
+       "being-useful-unseen",
+       {
+        "name": "Being useful unseen",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "not mine. rescue place down the road",
+         "i like it. one lad was gonna quit, he didnt",
+         "my grandad only eats if i do it, everyone else he shouts at"
+        ],
+        "weight": "Three places now, one of them your own home. Still my guess, but harder to explain any other way.",
+        "reading": "You do the necessary thing whether or not anyone sees or pays: the rescue dog, the new lads, your grandad. It is the same shape every time.",
+        "standing": "hunch"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "animal-care-and-training",
+       {
+        "fit": 3,
+        "why": "The kind of work made of looking after animals, from kennels to training to rescue.",
+        "kind": "area",
+        "name": "Animal care and training",
+        "doubt": "You chose one dog, not the work of animals in general, and a single unpaid walk is thin ground for a whole area.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dog-walking-business",
+       {
+        "fit": 2,
+        "why": "You already do the core of this unpaid, so the question is only whether you want it as a job.",
+        "kind": "own",
+        "name": "Dog walking business",
+        "doubt": "You would be selling and scheduling, and the part you actually chose — the difficult dog nobody else would take — is the part a paying client is least likely to hand you.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "kennel-or-cattery-assistant",
+       {
+        "fit": 3,
+        "why": "Day to day is feeding, cleaning and handling animals, close to what you already do.",
+        "kind": "job",
+        "name": "Kennel or cattery assistant",
+        "doubt": "The day is mostly cleaning and feeding, and you chose the walk, not the kennel.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "veterinary-care-assistant",
+       {
+        "fit": 1,
+        "why": "Hands on with animals all day, and it can lead to further training if you want it.",
+        "kind": "job",
+        "name": "Veterinary care assistant",
+        "doubt": "You would be holding frightened and dying animals for other people's decisions, and nothing you have done suggests you want that weight.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "animal-rescue-worker",
+       {
+        "fit": 3,
+        "why": "Looking after animals that have been let down, which is a stronger version of the same pull.",
+        "kind": "job",
+        "name": "Animal rescue worker",
+        "doubt": "The animals arrive already broken and the pay in Leeds will not carry a life, so the pull has to be strong enough to survive both.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wildlife-rehabilitation",
+       {
+        "fit": 2,
+        "why": "Caring for wild animals, often outdoors and seasonal, which fits walking in Leeds weather.",
+        "kind": "job",
+        "name": "Wildlife rehabilitation",
+        "doubt": "You chose a dog on a lead, not wild animals, and the work is seasonal and mostly unpaid.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "working-with-horses-or-farm-animals",
+       {
+        "fit": 2,
+        "why": "If the pull is animals rather than dogs specifically, yards, stables and smallholdings are the same work in a different setting, often outdoors and physical like the warehouse.",
+        "kind": "area",
+        "name": "Working with horses or farm animals",
+        "doubt": "You would be outside in all weather for low pay, and you have said nothing about horses or farm animals at all.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "feral-cat-colony-volunteer",
+       {
+        "fit": 2,
+        "why": "The cats are the ones nobody can rehome, and the work is patience, routine and being the person who turns up, exactly what you did with the dog.",
+        "kind": "job",
+        "name": "Feral cat colony volunteer",
+        "doubt": "It is almost always unpaid, done at night, and you would rarely see the cats become friendly, which may be the whole reward for you.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wildlife-casualty-volunteer",
+       {
+        "fit": 2,
+        "why": "The animal arrives terrified and you are the one who reduces its fear, which is the same shape as the dog that bit, in a setting you have never mentioned.",
+        "kind": "job",
+        "name": "Wildlife casualty volunteer",
+        "doubt": "Most of the animals are released and forget you, and the work is seasonal, messy and often unpaid.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "horse-handling-at-a-yard",
+       {
+        "fit": 2,
+        "why": "A frightened or unhandled horse is the same problem as the biting dog at a larger scale, and the work is physical like the warehouse.",
+        "kind": "job",
+        "name": "Horse handling at a yard",
+        "doubt": "You have never mentioned horses, and yards are cold, early and badly paid.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "donkey-or-equine-sanctuary-worker",
+       {
+        "fit": 2,
+        "why": "Old, unridden animals that no one else wants are the same pull as the biting dog, in a setting that is outdoors and physical.",
+        "kind": "job",
+        "name": "Donkey or equine sanctuary worker",
+        "doubt": "You have not mentioned horses or donkeys, and the work is heavy, cold and poorly paid.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "city-farm-animal-keeper",
+       {
+        "fit": 2,
+        "why": "A paid version of the rescue place down the road, with animals that need handling and a public watching, close to home in Leeds.",
+        "kind": "job",
+        "name": "City farm animal keeper",
+        "doubt": "You chose one difficult dog, not the general work of animals, and city farm pay is low.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "working-with-difficult-people",
+       {
+        "fit": 2,
+        "why": "The same patience you gave the biting dog, moved to a person: you are the one who stays when everyone else has walked away.",
+        "kind": "area",
+        "name": "Working with difficult people",
+        "doubt": "You have never said you want to work with people, and a teenager who tells you to get lost is harder to sit with than a dog.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "being-useful-unseen",
+       {
+        "fit": 3,
+        "why": "You chose the unpaid walk at the rescue place, the dog that was not yours, and the warehouse shift that is just alright. The pull is toward work that matters whether or not anyone is watching or paying.",
+        "kind": "area",
+        "name": "Being useful unseen",
+        "doubt": "It may just be that the walk is a nice thing to do, and the warehouse is just a job, and there is no deeper pattern.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-repair-volunteer",
+       {
+        "fit": 2,
+        "why": "The broken object everyone else has thrown out gets your patience instead of the dog.",
+        "kind": "job",
+        "name": "Community repair volunteer",
+        "doubt": "You have never said you fix things, and the patience may only be for animals.",
+        "merges": [],
+        "parent": "Being useful unseen",
+        "because": [
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "staying-with-the-hard-case",
+       {
+        "fit": 3,
+        "why": "You chose the dog nobody could walk, unpaid, and stayed two months until it stopped biting; the same shape shows up at the warehouse with the new lads, and you said you like it.",
+        "kind": "area",
+        "name": "Staying with the hard case",
+        "doubt": "You have only ever stayed with one dog and a few new lads, and you have not said you want that to be your job rather than your evening.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "i like it. one lad was gonna quit, he didnt",
+        "refused_with": ""
+       }
+      ],
+      [
+       "stable-hand",
+       {
+        "fit": 2,
+        "why": "An unhandled or frightened horse is the same problem as the biting dog at a bigger scale, and the work is physical like the warehouse.",
+        "kind": "job",
+        "name": "Stable hand",
+        "doubt": "You have never mentioned horses, and yards are cold, early and badly paid.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "repair-workshop-volunteer",
+       {
+        "fit": 2,
+        "why": "Sitting with a thing everyone else has thrown out is the same patience, moved from an animal to a machine.",
+        "kind": "job",
+        "name": "Repair workshop volunteer",
+        "doubt": "You have never said you fix things, and the patience may only be for animals.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "hospice-volunteer",
+       {
+        "fit": 2,
+        "why": "Sitting with people who have no visitors is the same shape as sitting with the dog nobody could walk.",
+        "kind": "job",
+        "name": "Hospice volunteer",
+        "doubt": "It is unpaid and emotionally heavy, and you have not mentioned illness or death at all.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mountain-rescue-volunteer",
+       {
+        "fit": 2,
+        "why": "The same quiet turning up for the case nobody else can reach, in a setting you have never mentioned.",
+        "kind": "job",
+        "name": "Mountain rescue volunteer",
+        "doubt": "It is almost entirely unpaid and on call, and you have not said you want a physical or risky job.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dementia-and-brain-injury-care",
+       {
+        "fit": 4,
+        "why": "Your grandad only eats if you do it, and the person who shouts at everyone else is the one you already know how to sit with.",
+        "kind": "job",
+        "name": "Dementia and brain injury care",
+        "doubt": "You already do this for your grandad unpaid, and doing it for strangers on a rota may turn the one thing you do out of love into a job you can't leave at the door.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "residential-care-worker",
+       {
+        "fit": 4,
+        "why": "Entry-level, on-the-job training, and the residents who push everyone else away are the ones you would be good with.",
+        "kind": "job",
+        "name": "Residential care worker",
+        "doubt": "You would be one of a rota of carers, so the two months of sitting it took with the dog is a luxury the shift pattern will not give you.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "support-worker-for-adults-with-learning-disabilities",
+       {
+        "fit": 4,
+        "why": "The job is turning up, being steady and getting someone to eat, wash or leave the house when no one else can.",
+        "kind": "job",
+        "name": "Support worker for adults with learning disabilities",
+        "doubt": "The behaviour can be frightening and you would be managing it alone, and nothing you have said shows you want that without your grandad's face on it.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "care-assistant-home-visits",
+       {
+        "fit": 3,
+        "why": "You would be the one who gets the difficult old man to eat, in his own house, on a rota.",
+        "kind": "job",
+        "name": "Care assistant home visits",
+        "doubt": "The visits are fifteen minutes and the travel is unpaid, so you would get the eating but never the sitting that made it work.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "prison-visiting-and-resettlement",
+       {
+        "fit": 2,
+        "why": "The same patience you gave the biting dog, moved to people everyone else has written off.",
+        "kind": "job",
+        "name": "Prison visiting and resettlement",
+        "doubt": "You have said nothing about offenders, and the locked, heavy setting is a long way from a rescue place down the road.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "hostel-support-worker",
+       {
+        "fit": 3,
+        "why": "The residents have been turned away everywhere else, and the work is turning up night after night until they trust you.",
+        "kind": "job",
+        "name": "Hostel support worker",
+        "doubt": "The shifts are antisocial and the pay poor, and you have never mentioned homeless services, so this is my guess about the shape, not yours.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "youth-support-worker",
+       {
+        "fit": 2,
+        "why": "The young people you would work with are the ones other services have given up on, and the job is mostly staying in the room until they turn around.",
+        "kind": "job",
+        "name": "Youth support worker",
+        "doubt": "You have said nothing about wanting to work with people, and the burnout is high enough that the staying power you have shown could be used up in a year.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "pupil-referral-unit-assistant",
+       {
+        "fit": 2,
+        "why": "The classroom version of the biting dog: a small group of excluded kids and one adult who does not flinch.",
+        "kind": "job",
+        "name": "Pupil referral unit assistant",
+        "doubt": "You would have a group, not one case, and you have not said you want to teach or manage a classroom.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "greyhound-rehoming-assistant",
+       {
+        "fit": 4,
+        "why": "Ex-racing dogs are the ones nobody has taught to live in a house, and the job is walking, settling and handling the anxious ones, which is exactly what you already do for nothing.",
+        "kind": "job",
+        "name": "Greyhound rehoming assistant",
+        "doubt": "The dogs are kennelled rather than in a home, so the settling you are good at happens in a run, and the pay is low.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "rescue-centre-behaviour-assistant",
+       {
+        "fit": 4,
+        "why": "This is the paid version of what you already do for nothing: a rescue centre where the hard, biting, given-up-on dogs are the ones you are trusted with.",
+        "kind": "job",
+        "name": "Rescue centre behaviour assistant",
+        "doubt": "Rescue centres in Leeds are few, and you would spend most of the day on floors and food before you get to the difficult dog.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "seized-animal-kennel-assistant",
+       {
+        "fit": 4,
+        "why": "You would be trusted with the animals taken from bad situations, and the sitting-on-the-floor part is the job rather than the break from it.",
+        "kind": "job",
+        "name": "Seized animal kennel assistant",
+        "doubt": "Some of the animals you sit with will be put down, and you would carry that home to a house where you are already the one who holds things together.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dog-behaviour-and-rehabilitation",
+       {
+        "fit": 4,
+        "why": "Work with dogs that bite, are frightened or have been let down, which is exactly the dog you chose for free.",
+        "kind": "job",
+        "name": "Dog behaviour and rehabilitation",
+        "doubt": "It usually needs years of kennel work and study first, and you have said you cannot do uni and have not said you want either.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "animal-rescue-centre-general-assistant",
+       {
+        "fit": 4,
+        "why": "This is the paid version of the place down the road where you already walk the dog nobody else will. You would be on the floor with the animals that have been let down, and the sitting-with-them part is the job, not a break from it.",
+        "kind": "job",
+        "name": "Animal rescue centre general assistant",
+        "doubt": "The pay is low and the work is mostly cleaning and feeding, and you would see animals rehomed away from you after you did the hard part.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "animal-care-apprenticeship",
+       {
+        "fit": 3,
+        "why": "Entry-level training on the job, no degree needed, and the difficult animals are the ones you would gravitate to anyway.",
+        "kind": "job",
+        "name": "Animal care apprenticeship",
+        "doubt": "Apprenticeship pay is very low and the training is often general kennel work rather than the behaviour part you actually chose.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "volunteer-coordinator",
+       {
+        "fit": 3,
+        "why": "You would be the steady one for a whole team of new volunteers, many of whom are nervous or unsure, and the work is behind the scenes rather than in front of anyone.",
+        "kind": "job",
+        "name": "Volunteer coordinator",
+        "doubt": "It is mostly admin and rotas, and you have not said you want to organise people rather than sit with them.",
+        "merges": [],
+        "parent": "Being useful unseen",
+        "because": [
+         "Being useful unseen",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "community-meal-and-food-bank-organiser",
+       {
+        "fit": 3,
+        "why": "The useful thing happens before anyone arrives, and the people who come are often the ones nobody else will deal with.",
+        "kind": "job",
+        "name": "Community meal and food bank organiser",
+        "doubt": "It is often part time or voluntary, and you have not said you want to run logistics rather than be the one who gets someone to eat.",
+        "merges": [],
+        "parent": "Being useful unseen",
+        "because": [
+         "Being useful unseen",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "night-support-worker",
+       {
+        "fit": 3,
+        "why": "Nobody is watching at 3am and the work still has to be done, which is the same shape as the unpaid walk and the grandad meal.",
+        "kind": "job",
+        "name": "Night support worker",
+        "doubt": "Nights wreck your body and your social life, and the pay is low, and you are 18 with a grandad who needs you in the day.",
+        "merges": [],
+        "parent": "Being useful unseen",
+        "because": [
+         "Being useful unseen",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "small-rescue-owner",
+       {
+        "fit": 2,
+        "why": "You already do the unpaid version; a small rescue for the animals nobody else takes is the same work with your name on it.",
+        "kind": "own",
+        "name": "Small rescue owner",
+        "doubt": "It is a business, so you would sell, fundraise and fill in forms, and the difficult animal would be one of many rather than the one you chose.",
+        "merges": [],
+        "parent": "Staying with the hard case",
+        "because": [
+         "The difficult ones",
+         "Looking after animals"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "micro-animal-boarding",
+       {
+        "fit": 2,
+        "why": "You could start it from home with a few difficult dogs that other boarders will not take, close to the rescue place you already know.",
+        "kind": "own",
+        "name": "Micro animal boarding",
+        "doubt": "You would be selling, scheduling and dealing with owners, and the part you chose with the biting dog is the part clients are least likely to pay for.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals"
+        ],
+        "liked_with": "walk a dog",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dog-training",
+       {
+        "fit": 3,
+        "why": "Working with dogs and their owners, more skill and less cleaning than kennel work, and the difficult dogs would be your specialty.",
+        "kind": "job",
+        "name": "Dog training",
+        "doubt": "Half the job is managing owners who do not do the work, and you have not said you want to teach people.",
+        "merges": [],
+        "parent": "Animal care and training",
+        "because": [
+         "Looking after animals",
+         "The difficult ones"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mentoring-and-coaching",
+       {
+        "fit": 3,
+        "why": "You already do the unpaid version at the warehouse, and this is the same thing with a title and a wage.",
+        "kind": "area",
+        "name": "Mentoring and coaching",
+        "doubt": "You have not said you want to teach, and mentoring is often a side duty bolted onto another job rather than a job itself.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "new lads get put with me",
+        "refused_with": ""
+       }
+      ],
+      [
+       "apprentice-mentor",
+       {
+        "fit": 3,
+        "why": "The new lads get put with you now; this is that made formal, with a wage and a plan for the apprentice.",
+        "kind": "job",
+        "name": "Apprentice mentor",
+        "doubt": "It is usually a hat you wear inside another job rather than a full role, and you are 18 so you would be mentoring people nearly your own age.",
+        "merges": [],
+        "parent": "Mentoring and coaching",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "new lads get put with me",
+        "refused_with": ""
+       }
+      ],
+      [
+       "teaching-assistant",
+       {
+        "fit": 2,
+        "why": "The child who cannot settle is handed to you, and the work is patience and routine rather than performance.",
+        "kind": "job",
+        "name": "Teaching assistant",
+        "doubt": "You have not said you want to work with children, and the pay is low and term time only.",
+        "merges": [],
+        "parent": "Mentoring and coaching",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-activity-instructor",
+       {
+        "fit": 2,
+        "why": "You teach beginners a physical skill outdoors, and the nervous ones are the ones you are good with.",
+        "kind": "job",
+        "name": "Outdoor activity instructor",
+        "doubt": "It is seasonal and low paid, and you have not said you like being outdoors beyond the dog walk.",
+        "merges": [],
+        "parent": "Mentoring and coaching",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "warehouse-shift-lead",
+       {
+        "fit": 3,
+        "why": "You already do the part of it that matters: the new starter who knows nothing gets handed to you, and you're the one who steadies them. That's the same job as the biting dog, with a wage and a rota.",
+        "kind": "job",
+        "name": "Warehouse shift lead",
+        "doubt": "You may just be the one who has been there longest, not someone who chose it, and shift lead is more paperwork and chasing people than sitting with anyone.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "new lads get put with me; i like it. one lad was gonna quit, he didnt",
+        "refused_with": ""
+       }
+      ],
+      [
+       "dementia-care-apprenticeship",
+       {
+        "fit": 4,
+        "why": "Entry-level, on-the-job training, no degree, and the residents who shout at everyone else are the ones you already know how to sit with.",
+        "kind": "job",
+        "name": "Dementia care apprenticeship",
+        "doubt": "Apprenticeship pay is very low and you would be doing for strangers what you already do for your grandad, which may be one load too many.",
+        "merges": [],
+        "parent": "Dementia and brain injury care",
+        "because": [
+         "The difficult ones",
+         "Being useful unseen"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "You treated 'nothing really' as something to excavate, but Leo may simply not have had the chance yet to find out what he wants, and two words about a dog is not a hidden passion.\nThe talk has stayed in The last few turns have all been about the one biting dog at the rescue place — whether it still bites, how long it took, what you did.. Look up from it next: Your own reason 'the difficult ones' points somewhere quite different that hasn't been looked at: the dog wasn't yours and you chose it anyway, unpaid, at a place down the road. That's a pull toward being useful where nobody is watching and nobody is paying — the same shape as the warehouse shift you do for money. Nothing on the map yet asks what you'd choose if no one was making you and no one was paying you, beyond this one dog.\nAsked and passed over, so closed: What they do after a shift, before bed — answered with one thing, no detail; something they've spent time on that nobody made them do — answered 'nothing really'",
+    "citations": []
+   }
+  }
+ ]
+}

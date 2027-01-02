@@ -226,7 +226,8 @@ class AtlasPipeline(MentorPipeline):
             if not more.edits and not more.whisper:
                 return drawn
             settled = await self._repo.grow(user_id, more.edits, view.said(), whisper=more.whisper)
-            self._finds = _shareable(settled, before)
+            if not await self._repo.is_test(user_id):
+                self._finds = _shareable(settled, before)
             return settled
         except Exception:
             logger.exception("The map did not grow.")

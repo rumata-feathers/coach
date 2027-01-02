@@ -1,0 +1,1223 @@
+{
+ "version": "v5",
+ "turns": [
+  {
+   "student": "Hi, I'm Sara, 19, on a gap year working at a ski resort. Before this I was set on law. Now I honestly can't imagine going back inside",
+   "mentor": "Sara, nineteen, gap year, ski resort. Good place to find things out about yourself, even if it wasn't the plan.\n\nWhat does a day there actually look like? I'm less interested in the skiing than in the parts you'd miss if you left tomorrow.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Mornings before the lifts open, checking the runs. And it changes every day. Two weeks ago a man broke his leg on my slope and everybody was shouting, and I got really quiet and just did it",
+   "mentor": "That quiet in the middle of it, that's not nothing. Most people either freeze or shout back. You went still and did the job. And you like that no two mornings are the same. Those are two different things pulling you. Was that the first time you'd had to handle something like that?",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "No, there was a second one, a kid who hit a tree. She was okay. I talked to her the whole way down about her hamster. My manager said I'm good at calming people",
+   "mentor": "Talking a kid about her hamster while you get her down the hill. That's not a technique, that's you working out what she needed and giving it to her. Your manager saw the same thing.\n\nHere's my guess, and it is a guess: it isn't the mountain you'd miss. It's the ten minutes when it actually counts, and the mountain is just where you've been finding them. That points at some work that isn't outdoorsy at all.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Hmm, maybe. But I don't want to be inside a hospital either. I tried one week of work experience in a law office and I was looking at the window. I do like arguing though, I always win at home",
+   "mentor": "Fair enough on the hospital. And the law office week is the useful bit: you weren't watching the window because of the walls, you were watching it because nothing was at stake. That's a different thing from hating rooms.\n\nThere's a third pull you just handed me and I don't think you've counted it. You like arguing, and you like winning. That isn't the same as going quiet when someone's hurt. It's wanting to be the one who's right, in front of people, with something riding on it. I've put advocacy work up, though it's indoors, so you can see the trade.\n\nAnd your 'changes every day' doesn't only mean emergencies. It also means work where the place and the task keep rotating. Expedition planning, multi-day guiding, field research that moves with the season are already on your map, and none of them are a hospital or a windowless room. Nobody's looked at them yet.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "Ha, not in front of people, just with my brothers. I'd like to see what there is outside that isn't only snow. Money matters a bit but not the most",
+   "mentor": "Noted on the arguing. Kitchen table with your brothers, not a courtroom. I've knocked advocacy down the map; what's left of it is the steady-under-pressure part, and you've got better homes for that.\n\nMoney a bit, not the most. That widens things rather than narrows them.\n\nHere's where I'd look next. You've been circling the same ten minutes, the one where something goes wrong. Your other pull, the no-two-mornings-the-same one, doesn't need an emergency to be satisfied. It needs the place and the job to keep rotating: expedition and field logistics, outdoor journalism, multi-day guiding, a year built out of seasons. Those are already on your map and none of them are a hospital or a window. I've put a couple more up beside them, and more are coming.",
+   "packet": {
+    "about": "",
+    "added": [],
+    "notes": [],
+    "citations": []
+   }
+  },
+  {
+   "student": "The field logistics one, what even is that? I like when I'm the one who has to decide. I wouldn't mind studying something if it's half outside",
+   "mentor": "Field logistics is the work of getting people and equipment into remote places and keeping them safe and supplied: travel, permits, food, kit, risk plans, and the call on whether to go ahead [1] [2] [3]. You'd be the one deciding, which is what you said you like [2]. It can be half outside: you'd be in the field for parts, but much of the planning is at a desk [1] [3].\n\nThere are degrees that mix outdoor leadership with environmental science and have a lot of field time, and they consider work experience [4] [5] [6]. That's a route into the areas already on your map.\n\nYour 'changes every day' doesn't need an emergency. It could be the rotating settings of expedition work, outdoor journalism, or a year built from seasons. Those are on your map too.",
+   "packet": {
+    "map": {
+     "facts": [
+      "19 years old",
+      "on a gap year",
+      "working at a ski resort",
+      "was set on law before the gap year",
+      "did a week of work experience in a law office",
+      "Money matters a bit, not the most",
+      "Name is Sara"
+     ],
+     "offers": [],
+     "reasons": [
+      [
+       "changes-every-day",
+       {
+        "name": "Changes every day",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "And it changes every day"
+        ],
+        "weight": "You mentioned it as one of the first things you'd miss, so it counts a lot.",
+        "reading": "You light up at the idea that no two mornings are the same. That's not just restlessness; it's that you want the work to keep you on your toes.",
+        "standing": "said"
+       }
+      ],
+      [
+       "calm-in-a-crisis",
+       {
+        "name": "Calm in a crisis",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I got really quiet and just did it"
+        ],
+        "weight": "You brought it up unprompted, as something that stood out, so it matters.",
+        "reading": "When everyone was shouting, you went quiet and did the job. That's a rare thing, and you noticed it about yourself. It suggests you're at your best when something real is on the line.",
+        "standing": "said"
+       }
+      ],
+      [
+       "calming-people",
+       {
+        "name": "Calming people",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I talked to her the whole way down about her hamster",
+         "My manager said I'm good at calming people"
+        ],
+        "weight": "Two incidents told in detail, plus your manager's word. This is your strongest pull.",
+        "reading": "You don't just manage the situation, you manage the person in it. Talking a frightened kid through the ride down is a skill that shows up in crisis lines, hospices and courtrooms as much as on a mountain.",
+        "standing": "said"
+       }
+      ],
+      [
+       "not-stuck-indoors",
+       {
+        "name": "Not stuck indoors",
+        "pulls": false,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "Now I honestly can't imagine going back inside",
+         "I don't want to be inside a hospital either",
+         "I was looking at the window"
+        ],
+        "weight": "You've now turned down two indoor settings in your own words, so the pull away from inside counts for a lot. What exactly it is you're turning down is the open part.",
+        "reading": "Two rooms now, not one: a law office where you stared at the window, and a hospital you've ruled out without setting foot in one. But here's my honest read, and it's still a guess: it may not be roofs you're refusing, it's sitting still with nothing at stake. Those two lead to different work, so I'm keeping both open.",
+        "standing": "said"
+       }
+      ],
+      [
+       "arguing-to-win",
+       {
+        "name": "Arguing to win",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I do like arguing though, I always win at home",
+         "not in front of people, just with my brothers"
+        ],
+        "weight": "You said it lightly, then corrected me when I pushed it toward an audience. It's a real taste for winning, not a career signal.",
+        "reading": "You like winning an argument, but at the kitchen table with your brothers, not in front of a room. That's a contest with people you already know, not a performance. So I've stopped reading it as a pull toward courtrooms and advocacy. It's smaller than I first made it.",
+        "standing": "said"
+       }
+      ],
+      [
+       "making-the-calls",
+       {
+        "name": "Making the calls",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I like when I'm the one who has to decide"
+        ],
+        "weight": "You said it directly, so it counts.",
+        "reading": "You want to be the one who decides, not just carry out someone else's plan. That's a pull toward work where you hold the call, especially when conditions change.",
+        "standing": "said"
+       }
+      ],
+      [
+       "half-outside-study",
+       {
+        "name": "Half outside study",
+        "pulls": true,
+        "under": "",
+        "merges": [],
+        "picked": false,
+        "quotes": [
+         "I wouldn't mind studying something if it's half outside"
+        ],
+        "weight": "You said it as a condition, so it matters for what you'd take on.",
+        "reading": "You are open to formal study if it keeps you outside for a significant part. That's a condition on any study you'd consider.",
+        "standing": "said"
+       }
+      ]
+     ],
+     "branches": [
+      [
+       "ski-patrol",
+       {
+        "fit": 5,
+        "why": "Mornings checking runs, constant weather change, and real accidents on your slope where you are the one who acts.",
+        "kind": "job",
+        "name": "Ski patrol",
+        "doubt": "You would spend years doing avalanche control and rope checks before you get to lead anything, and the season ends every spring.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mountain-rescue",
+       {
+        "fit": 4,
+        "why": "You already went quiet and did the job when a man broke his leg; this is that moment as a vocation.",
+        "kind": "job",
+        "name": "Mountain rescue",
+        "doubt": "You would be on call for free, fitting rescues around a day job, and the pager can stay silent for weeks.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Not stuck indoors",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "paramedic",
+       {
+        "fit": 3,
+        "why": "No two shifts are the same and the job is built around the exact moment you described.",
+        "kind": "job",
+        "name": "Paramedic",
+        "doubt": "You would spend most of the shift in a vehicle or a corridor, which is the indoors you flinched at, just moving.",
+        "merges": [],
+        "parent": "Emergency and urgent care",
+        "because": [
+         "Changes every day",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "firefighter",
+       {
+        "fit": 4,
+        "why": "Outdoor work, physical, and the whole role is staying steady when everyone else is shouting.",
+        "kind": "job",
+        "name": "Firefighter",
+        "doubt": "You would spend most of your working life at the station cleaning, drilling and waiting for the call that makes the job worth it.",
+        "merges": [],
+        "parent": "Emergency and urgent care",
+        "because": [
+         "Not stuck indoors",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "lifeguard",
+       {
+        "fit": 3,
+        "why": "You watch, you wait, and when something happens you are the one who moves.",
+        "kind": "job",
+        "name": "Lifeguard",
+        "doubt": "You would watch calm water for hours on end, and the pay outside a senior beach post is close to nothing.",
+        "merges": [],
+        "parent": "Emergency and urgent care",
+        "because": [
+         "Not stuck indoors",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-education-instructor",
+       {
+        "fit": 3,
+        "why": "Every group and every weather day is different, and you are outside for all of it.",
+        "kind": "job",
+        "name": "Outdoor education instructor",
+        "doubt": "You would be managing group dynamics and homesickness rather than the real emergency you went quiet for.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "ski-instructor",
+       {
+        "fit": 2,
+        "why": "You are already in that world and it keeps you on the mountain, but the day is repetitive teaching.",
+        "kind": "job",
+        "name": "Ski instructor",
+        "doubt": "You would teach the same snowplough turn to beginners all season, and the crisis you liked would be someone else's to handle.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mountain-guide",
+       {
+        "fit": 4,
+        "why": "You read conditions, make calls, and carry real responsibility for people in exposed places.",
+        "kind": "job",
+        "name": "Mountain guide",
+        "doubt": "You would spend years as an assistant before you make the calls, and the pay stays thin even when you do.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "emergency-dispatch",
+       {
+        "fit": 2,
+        "why": "Every call is different and you are the calm voice, but you are sitting in a room.",
+        "kind": "job",
+        "name": "Emergency dispatch",
+        "doubt": "You would be the calm voice in a windowless room, which is the indoors you said you cannot go back to.",
+        "merges": [],
+        "parent": "Emergency and urgent care",
+        "because": [
+         "Calm in a crisis",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wildlife-ranger",
+       {
+        "fit": 3,
+        "why": "Outdoor, seasonal, and full of small unpredictable incidents.",
+        "kind": "job",
+        "name": "Wildlife ranger",
+        "doubt": "You would mostly count species and fix fences, and the emergencies you are good at would rarely come.",
+        "merges": [],
+        "parent": "Conservation and land management",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "avalanche-forecaster",
+       {
+        "fit": 3,
+        "why": "You would be the person whose judgement keeps others safe on the snow.",
+        "kind": "job",
+        "name": "Avalanche forecaster",
+        "doubt": "You would spend your days in snow pits and spreadsheets, which is closer to an office than the mountain you love.",
+        "merges": [],
+        "parent": "Conservation and land management",
+        "because": [
+         "Not stuck indoors",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-instruction-and-guiding",
+       {
+        "fit": 4,
+        "why": "",
+        "kind": "area",
+        "name": "Outdoor instruction and guiding",
+        "doubt": "You would be responsible for people's fun rather than their lives, and the days repeat more than they change.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "conservation-and-land-management",
+       {
+        "fit": 3,
+        "why": "",
+        "kind": "area",
+        "name": "Conservation and land management",
+        "doubt": "You would work outdoors but on slow, planned projects, and the calm-in-a-crisis pull would go unused.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Not stuck indoors",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "ski-patrol-avalanche-control",
+       {
+        "fit": 5,
+        "why": "You would start before the lifts open, read the snow, and make the call that keeps the mountain safe, which is the morning you already love with real stakes.",
+        "kind": "job",
+        "name": "Ski patrol avalanche control",
+        "doubt": "You would need explosives handling and years of snow science before you make the call alone, and the season is short.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Not stuck indoors",
+         "Calm in a crisis",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wilderness-emt",
+       {
+        "fit": 4,
+        "why": "You'd be the one arriving at the injured kid on the slope, and half the job is talking them down while you work.",
+        "kind": "job",
+        "name": "Wilderness EMT",
+        "doubt": "The training is long and much of the paid work is on an ambulance in a town, not on a mountain.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Calm in a crisis",
+         "Calming people",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wilderness-search-and-rescue",
+       {
+        "fit": 4,
+        "why": "You are the one who arrives first, reads the situation and keeps the injured person talking, which is exactly the two things you have already done well.",
+        "kind": "job",
+        "name": "Wilderness search and rescue",
+        "doubt": "You would carry a pager for weeks of nothing and need years of technical training before you lead, so the moments you are made for would be rare and unpaid.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Calm in a crisis",
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "coast-guard-rescue-swimmer",
+       {
+        "fit": 3,
+        "why": "You would be in cold water with someone panicking, and the whole job is staying steady enough for both of you.",
+        "kind": "job",
+        "name": "Coast guard rescue swimmer",
+        "doubt": "You would spend most of your time training and maintaining kit, and the entry standards are brutal enough that the job may never start.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Calm in a crisis",
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "crisis-hotline-worker",
+       {
+        "fit": 2,
+        "why": "You already know how to find the one thing that holds a person and stay on it, and this is that skill with no weather and no slope.",
+        "kind": "job",
+        "name": "Crisis hotline worker",
+        "doubt": "You would be sitting indoors with a headset, which is the thing you said you cannot imagine, and the crisis would arrive as a voice rather than a slope.",
+        "merges": [],
+        "parent": "Crisis and support work",
+        "because": [
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "rope-access-technician",
+       {
+        "fit": 2,
+        "why": "You would work at height on turbines and bridges, where a mistake is serious and the weather decides the day.",
+        "kind": "job",
+        "name": "Rope access technician",
+        "doubt": "The work is repetitive maintenance, and the crisis you are good at would be a rare accident rather than the daily texture.",
+        "merges": [],
+        "parent": "Hands-on outdoor trades",
+        "because": [
+         "Not stuck indoors",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-emergency-response",
+       {
+        "fit": 4,
+        "why": "",
+        "kind": "area",
+        "name": "Outdoor emergency response",
+        "doubt": "You would need years of technical training before anyone lets you lead a real rescue, and the work is seasonal and scattered.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Calm in a crisis",
+         "Calming people",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "crisis-and-support-work",
+       {
+        "fit": 2,
+        "why": "",
+        "kind": "area",
+        "name": "Crisis and support work",
+        "doubt": "Most of it is indoors, which is the thing you said you cannot imagine.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "hands-on-outdoor-trades",
+       {
+        "fit": 2,
+        "why": "",
+        "kind": "area",
+        "name": "Hands-on outdoor trades",
+        "doubt": "The work is physical and outdoors but rarely has the crisis or the calming you are good at.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "emergency-room-nurse",
+       {
+        "fit": 3,
+        "why": "The moment you described is the whole job, and the calming of the girl with the hamster is a skill nurses use every shift. It is stable, paid, and always in demand.",
+        "kind": "job",
+        "name": "Emergency room nurse",
+        "doubt": "You would be indoors for most of your waking hours, which is the exact thing you said you cannot imagine.",
+        "merges": [],
+        "parent": "Emergency and urgent care",
+        "because": [
+         "Calm in a crisis",
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "search-and-rescue-dog-handler",
+       {
+        "fit": 3,
+        "why": "You would be outdoors in wild terrain, reading a situation and keeping a frightened person steady until help arrives, which is what you already do well.",
+        "kind": "job",
+        "name": "Search and rescue dog handler",
+        "doubt": "The training is years long, the work is mostly volunteer, and you would spend far more time training the dog than on real callouts.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Calm in a crisis",
+         "Calming people",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "indoor-office-work",
+       {
+        "fit": 0,
+        "why": "Still the clearest thing you've ruled out, and now with a reason attached: you did a week in a law office and watched the window.",
+        "kind": "area",
+        "name": "Indoor office work",
+        "doubt": "It may be law offices and quiet rooms you're turning down rather than rooms in general. Advocacy work is indoors too, and you might feel differently when you're the one talking.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": "I tried one week of work experience in a law office and I was looking at the window"
+       }
+      ],
+      [
+       "emergency-and-urgent-care",
+       {
+        "fit": 1,
+        "why": "The moment you're good at is the whole job here, which is why it stays up.",
+        "kind": "area",
+        "name": "Emergency and urgent care",
+        "doubt": "You've now said plainly that a hospital is out, and most of this work happens in one.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Calm in a crisis",
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": "I don't want to be inside a hospital either"
+       }
+      ],
+      [
+       "advocacy-and-argument",
+       {
+        "fit": 2,
+        "why": "The pull was winning an argument, and you've now said that happens at home with your brothers rather than in front of a room. Take the audience away and what's left is staying steady under pressure, which you can get in places that suit you better.",
+        "kind": "area",
+        "name": "Advocacy and argument",
+        "doubt": "Indoors, years of study before anything matters, and the part you enjoy, beating someone in an argument, isn't what the job is mostly made of.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Arguing to win",
+         "Calm in a crisis"
+        ],
+        "liked_with": "I do like arguing though, I always win at home",
+        "refused_with": ""
+       }
+      ],
+      [
+       "expedition-planner",
+       {
+        "fit": 2,
+        "why": "Permits, weather, food drops and people all move at once, and you would be outside for parts of it.",
+        "kind": "job",
+        "name": "Expedition planner",
+        "doubt": "You would be planning other people's adventures from a desk, and the ten minutes you are made for would belong to someone else.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "field-researcher",
+       {
+        "fit": 2,
+        "why": "You would move location with the season and measure whatever the project needs, which keeps the days different and the setting new.",
+        "kind": "job",
+        "name": "Field researcher",
+        "doubt": "You would move with the season but the work is slow and methodical, and the emergencies you are good at would be accidents rather than the job.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "antarctic-field-assistant",
+       {
+        "fit": 3,
+        "why": "You would be outside in a place where the weather makes the calls, the season rotates, and an accident is a real one with your name on the response.",
+        "kind": "job",
+        "name": "Antarctic field assistant",
+        "doubt": "You would be outside in a place where the weather makes the calls, but most of the day is routine maintenance and science support, and the ten minutes you are good at would be rare.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Not stuck indoors",
+         "Calm in a crisis"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "multi-day-guide",
+       {
+        "fit": 3,
+        "why": "Each trip resets the terrain, the weather and the group, and you are outside for all of it, using the same steady voice you used on the girl with the hamster.",
+        "kind": "job",
+        "name": "Multi-day guide",
+        "doubt": "You would be responsible for people's fun rather than their lives, and the real emergencies would be rare.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Changes every day",
+         "Not stuck indoors",
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "debate-club-coach",
+       {
+        "fit": 2,
+        "why": "You would be around the contest you like and teaching people to stay steady in it, which uses the part of you that goes quiet under pressure.",
+        "kind": "job",
+        "name": "Debate club coach",
+        "doubt": "It is indoors, part time, and you would be watching other people argue rather than winning yourself.",
+        "merges": [],
+        "parent": "Competitive debate",
+        "because": [
+         "Arguing to win",
+         "Calming people"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "barrister",
+       {
+        "fit": 1,
+        "why": "It is standing up and winning out loud, but you have told me the arguing you like is not in front of people.",
+        "kind": "job",
+        "name": "Barrister",
+        "doubt": "It is indoors, and years of law before you argue anything that counts, and you have told me the arguing you like is not in front of people.",
+        "merges": [],
+        "parent": "Competitive debate",
+        "because": [
+         "Arguing to win"
+        ],
+        "liked_with": "I do like arguing though, I always win at home",
+        "refused_with": "not in front of people, just with my brothers"
+       }
+      ],
+      [
+       "expedition-and-field-logistics",
+       {
+        "fit": 3,
+        "why": "You want the place and the problem to change under you, and you want to be the one who decides when conditions shift. This area is built on exactly that combination.",
+        "kind": "area",
+        "name": "Expedition and field logistics",
+        "doubt": "You would spend most days on permits, spreadsheets and phone calls, and the calm-in-a-crisis pull that is your strongest would go largely unused.",
+        "merges": [],
+        "parent": "",
+        "because": [
+         "Changes every day",
+         "Making the calls",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "expedition-leader",
+       {
+        "fit": 4,
+        "why": "You would be the one deciding routes, turnaround times and whether to go on, in places where the weather and the terrain rewrite the plan daily, and your calm is what the group leans on when something goes wrong.",
+        "kind": "job",
+        "name": "Expedition leader",
+        "doubt": "You would need years as an assistant guide and a stack of technical tickets before anyone lets you lead, and the pay stays thin even when you do.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Making the calls",
+         "Changes every day",
+         "Calm in a crisis"
+        ],
+        "liked_with": "I like when I'm the one who has to decide",
+        "refused_with": ""
+       }
+      ],
+      [
+       "incident-commander",
+       {
+        "fit": 3,
+        "why": "You would be the quiet voice holding the whole response together, deciding what happens next while everyone else is shouting, and no two incidents would ever be the same.",
+        "kind": "job",
+        "name": "Incident commander",
+        "doubt": "Most incident command roles sit inside fire, coastguard or emergency services, where a lot of the year is training and paperwork rather than the moment you are made for.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Making the calls",
+         "Calm in a crisis",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "field-research-that-moves",
+       {
+        "fit": 2,
+        "why": "You would move with the season and the project, outdoors for long stretches, and each site would reset the terrain, the people and the problem.",
+        "kind": "job",
+        "name": "Field research that moves",
+        "doubt": "The work is slow and methodical, and the emergencies you are good at would be accidents rather than the job.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Half outside study",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "expedition-medic",
+       {
+        "fit": 3,
+        "why": "You would be the one who arrives, stays level and talks the frightened person through it, in a different landscape every trip, with the training to actually fix what is wrong.",
+        "kind": "job",
+        "name": "Expedition medic",
+        "doubt": "You would need a clinical qualification first, and much of the paid work is on an ambulance in a town rather than on a mountain.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Calming people",
+         "Calm in a crisis",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "seasonal-rotation-work",
+       {
+        "fit": 3,
+        "why": "You could build a year out of different landscapes and roles, ski season then fire season then guiding, so the variety comes from the setting and you are never in the same place long enough to stagnate.",
+        "kind": "own",
+        "name": "Seasonal rotation work",
+        "doubt": "You would always be starting over, with no seniority and no moment where you are the one who leads, unless you build something of your own.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Not stuck indoors",
+         "Making the calls"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-leadership-degree",
+       {
+        "fit": 4,
+        "why": "A degree built around field placements and expedition leadership would give you the tickets to make the calls, and half of it happens outside, which is your stated condition for studying anything.",
+        "kind": "job",
+        "name": "Outdoor leadership degree",
+        "doubt": "It leads mostly into instructing and guiding, where the emergencies are rare and the pay is modest, so you would need to add a technical specialism to get the crisis work you are good at.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Half outside study",
+         "Making the calls",
+         "Calming people"
+        ],
+        "liked_with": "I wouldn't mind studying something if it's half outside",
+        "refused_with": ""
+       }
+      ],
+      [
+       "environmental-science-degree",
+       {
+        "fit": 2,
+        "why": "Field courses, research stations and outdoor data collection would satisfy your condition of studying something half outside, and the work afterwards moves with projects and seasons.",
+        "kind": "job",
+        "name": "Environmental science degree",
+        "doubt": "Much of the actual work is lab, desk and spreadsheet analysis, and the calm-in-a-crisis pull would go unused.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Half outside study",
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "I wouldn't mind studying something if it's half outside",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-journalism",
+       {
+        "fit": 2,
+        "why": "You would move between locations and stories, outdoors for much of it, and the days would genuinely differ without needing an emergency to make them so.",
+        "kind": "job",
+        "name": "Outdoor journalism",
+        "doubt": "You would spend long stretches writing and editing indoors, and the calm-in-a-crisis pull would go unused.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "yacht-delivery-crew",
+       {
+        "fit": 3,
+        "why": "You move a boat from one coast to another with a small crew, so the place, the weather and the problem change daily, and when something goes wrong on deck you are the one who has to stay level.",
+        "kind": "job",
+        "name": "Yacht delivery crew",
+        "doubt": "You would need sailing hours and tickets before anyone takes you on, and the pay at the bottom is thin and feast or famine.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Changes every day",
+         "Calm in a crisis",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "wildfire-crew",
+       {
+        "fit": 4,
+        "why": "You would be outside on a crew where every day is different, the situation is real, and staying steady when others shout is the core skill. It uses the same quiet you found on the slope, and it is paid seasonal work rather than a volunteer pager.",
+        "kind": "job",
+        "name": "Wildfire crew",
+        "doubt": "You would spend much of the season on call, digging line and waiting, and the work is physically punishing in a way that wears people down.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Calm in a crisis",
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mountain-bike-patroller",
+       {
+        "fit": 4,
+        "why": "You would ride the trails all day, respond to crashes, and talk frightened riders down, which is the slope you already know in a summer season that keeps the work year-round.",
+        "kind": "job",
+        "name": "Mountain bike patroller",
+        "doubt": "You would spend much of the day checking trails and fixing signage, and the crashes you are good at would be rare.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Calm in a crisis",
+         "Calming people",
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "raft-guide",
+       {
+        "fit": 3,
+        "why": "Every rapid and every group is different, you are outside all day, and when someone panics in the water you are the one who stays level and talks them through it.",
+        "kind": "job",
+        "name": "Raft guide",
+        "doubt": "You would be responsible for people's fun rather than their lives, and the real emergencies would be rare.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Calm in a crisis",
+         "Calming people",
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "ski-resort-operations-manager",
+       {
+        "fit": 2,
+        "why": "You would run the mountain day to day, making calls when weather, staff and accidents collide, and you already know the mornings and the people.",
+        "kind": "job",
+        "name": "Ski resort operations manager",
+        "doubt": "You would spend most of your time in an office coordinating rather than on the slope, and the calm-in-a-crisis moments would be meetings rather than snow.",
+        "merges": [],
+        "parent": "Outdoor emergency response",
+        "because": [
+         "Making the calls",
+         "Calm in a crisis",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "expedition-logistics-coordinator",
+       {
+        "fit": 3,
+        "why": "You would be planning and running the practical side of remote expeditions, deciding routes, equipment, risk plans, and being the one who makes the call when conditions change.",
+        "kind": "job",
+        "name": "Expedition logistics coordinator",
+        "doubt": "Much of the work is planning and paperwork, and you would be supporting someone else's expedition rather than leading your own.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Making the calls",
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "adventure-tourism-operator",
+       {
+        "fit": 3,
+        "why": "You would build and run your own trips, deciding where to go, who to take and how to keep them safe, with every season and every group different and the whole operation yours to shape.",
+        "kind": "own",
+        "name": "Adventure tourism operator",
+        "doubt": "You would spend years building the qualifications, reputation and capital before it paid, and much of the early work is marketing and admin rather than being on the mountain.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Making the calls",
+         "Changes every day",
+         "Calming people",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-education-charity",
+       {
+        "fit": 3,
+        "why": "You would run programmes that take young people into wild places, deciding what gets run and who leads it, and the calm you have with frightened kids would be the thing the whole organisation is built on.",
+        "kind": "own",
+        "name": "Outdoor education charity",
+        "doubt": "Funding is a constant fight, the pay is modest, and you would spend more time writing bids than on the hill.",
+        "merges": [],
+        "parent": "Expedition and field logistics",
+        "because": [
+         "Calming people",
+         "Changes every day",
+         "Making the calls",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "referee",
+       {
+        "fit": 3,
+        "why": "You would be the one making the calls in a live contest, staying steady when players and coaches shout, and every match brings different people and situations. It uses your authority and your calm, and it is often outdoors on a pitch.",
+        "kind": "job",
+        "name": "Referee",
+        "doubt": "You would be enforcing rules rather than winning arguments, and the work is part-time and poorly paid at the lower levels.",
+        "merges": [],
+        "parent": "Competitive debate",
+        "because": [
+         "Making the calls",
+         "Calm in a crisis",
+         "Changes every day"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "mountain-hut-warden",
+       {
+        "fit": 3,
+        "why": "You would live and work in a high hut, handling weather, injuries and exhausted hikers, making the call on who goes out and who stays, and every day the mountain and the people are different.",
+        "kind": "job",
+        "name": "Mountain hut warden",
+        "doubt": "You would be indoors in the hut for much of the day, cooking and cleaning, and the emergencies would be rare.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Changes every day",
+         "Calming people",
+         "Not stuck indoors",
+         "Making the calls"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ],
+      [
+       "outdoor-education-charity-founder",
+       {
+        "fit": 3,
+        "why": "You would build an organisation that takes young people into wild places, deciding what gets run and who leads it, and the calm you have with frightened kids would be the thing the whole thing is built on.",
+        "kind": "own",
+        "name": "Outdoor education charity founder",
+        "doubt": "Funding is a constant fight, the pay is modest, and you would spend more time writing bids than on the hill.",
+        "merges": [],
+        "parent": "Outdoor instruction and guiding",
+        "because": [
+         "Calming people",
+         "Making the calls",
+         "Changes every day",
+         "Not stuck indoors"
+        ],
+        "liked_with": "",
+        "refused_with": ""
+       }
+      ]
+     ]
+    },
+    "about": "",
+    "added": [],
+    "notes": [],
+    "whisper": "The mentor heard your flinch at 'inside' as a preference for the outdoors, when what you actually described was a need for the moment when everything is on the line. You are not running from law; you are running from sitting still.\nThe talk has stayed in You've been circling the same slope: the moment something goes wrong and you go quiet and steady. That's your strongest pull, and it's real. But your own reason 'changes every day' points somewhere you haven't looked: work where the variety isn't emergencies but constant novelty—like expedition planning, outdoor journalism, or seasonal roles that rotate through different landscapes and tasks. You've only explored the crisis side of that restlessness.. Look up from it next: The reason 'changes every day' could also be satisfied by work that varies in setting and task without the adrenaline spike—for example, field research that moves locations, or guiding multi-day trips where each day brings new terrain and weather. You haven't looked at any of those.\nAsked and passed over, so closed: What does a day there actually look like? What would you miss if you left tomorrow?",
+    "citations": [
+     {
+      "url": "https://jobs.trueventures.com/companies/basecamp-research/jobs/90465953-senior-global-research-collaborations-manager",
+      "title": "Senior Global Research Collaborations Manager @ Basecamp Research | True Ventures Job Board",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:03.271864Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.techbloat.com/what-does-expeditions-mean-a-quick-guide-to-understanding-the-concept.html",
+      "title": "What Does Expeditions Mean: A Quick Guide to Understanding t",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:03.271925Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.gsaworldwide.com/post/how-expeditionary-logistics-keeps-critical-missions-moving",
+      "title": "How Expeditionary Logistics Keeps Critical Missions Moving",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:03.271934Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.vu.edu.au/courses/bachelor-of-outdoor-leadership-sbol/international",
+      "title": "Bachelor of Outdoor Leadership | Victoria University",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:03.271987Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.stir.ac.uk/courses/ug/environmental-science-outdoor-education",
+      "title": "BSc (Hons) Environmental Science and Outdoor Education FX99 | Undergraduate | University of Stirling",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:03.272002Z",
+      "source_type": "web"
+     },
+     {
+      "url": "https://www.vu.edu.au/courses/bachelor-of-outdoor-education-and-environmental-science-sboe",
+      "title": "Bachelor of Outdoor Education and Environmental Science | Victoria University",
+      "kb_path": null,
+      "accessed_at": "2027-01-02T15:10:03.272035Z",
+      "source_type": "web"
+     }
+    ]
+   }
+  }
+ ]
+}
