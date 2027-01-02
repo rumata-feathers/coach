@@ -15,11 +15,13 @@ async def test_contact_details_are_removed(mock_llm: MockLLMClient, factory: LLM
         "See www.linkedin.com/in/x",
         "BSc 2024 - 2027, 2:1",
     ]
-    mock_llm.queue(json.dumps({"kind": "cv", "notes": notes, "labels": ["Ran a till", "a@b.com"]}))
+    labels = ["Ran a till", "", "Economics"]
+    pairs = [{"note": n, "label": k} for n, k in zip(notes, labels, strict=True)]
+    mock_llm.queue(json.dumps({"kind": "cv", "notes": pairs}))
     added = await AddedReader(factory).run("text")
     assert added is not None
     assert added.notes == ["Ran the till, call or", "See", "BSc 2024 - 2027, 2:1"]
-    assert added.labels == ["Ran a till"]
+    assert added.labels == ["Ran a till", "Economics"]
     assert AddedReader(factory).message(added) == "I've added my CV."
 
 

@@ -292,3 +292,50 @@ def test_two_wordings_of_one_thing_are_one_branch() -> None:
     ]
     settled = Judged().settle(MapEdits(branches=new), known)
     assert [b.name for b in settled.branches] == ["Trial design"]
+
+
+def _rated_map() -> CareerMap:
+    reasons = [_reason(name=n) | {"quotes": ["loud"]} for n in ("One", "Two", "Three")]
+    branches = [
+        _branch("Stage rigger", parent="Live events", because=["One", "Two", "Three"], fit=4),
+        _branch("Sound crew", parent="Live events", because=["One", "Two"], fit=4),
+        _branch("Tax office", because=["One"], fit=4),
+        _branch("Unknown", because=[], fit=None),
+    ]
+    edits = MapEdits.model_validate({"reasons": reasons, "branches": branches})
+    return CareerMap().apply(edits, "loud")
+
+
+def test_work_that_serves_more_of_their_reasons_scores_higher() -> None:
+    assert _rated_map().scores == {"stage-rigger": 4.5, "sound-crew": 4.0, "tax-office": 3.5}
+
+
+def test_a_tap_moves_the_branch_and_what_is_like_it_and_can_be_taken_back() -> None:
+    before = _rated_map()
+    drawn = before.liked("b:sound-crew", "less")
+    assert drawn.scores["sound-crew"] == 1
+    moved = {k: before.scores[k] - drawn.scores[k] for k in ("stage-rigger", "tax-office")}
+    assert moved["stage-rigger"] > moved["tax-office"] > 0
+    more = drawn.liked("b:sound-crew", "more")
+    assert more.scores["sound-crew"] == 5 and more.branches["sound-crew"].guess == 4
+    assert more.scores["stage-rigger"] > before.scores["stage-rigger"]
+    assert more.liked("b:sound-crew", None) == before
+    assert before.liked("b:gone", "more") == before
+
+
+def test_no_agent_can_make_or_undo_a_tap() -> None:
+    drawn = _rated_map().liked("b:sound-crew", "less")
+    renamed = _branch("Concert sound", fit=5, liking="more", merges=["Sound crew"])
+    fresh = _branch("Roadie", fit=3, liking="more")
+    after = drawn.apply(MapEdits.model_validate({"branches": [renamed, fresh]}), "")
+    assert after.branches["concert-sound"].liking == "less"
+    assert after.scores["concert-sound"] == 1
+    assert after.branches["roadie"].liking is None
+
+
+async def test_agents_see_the_taps(llm: tuple[LLMFactory, MockLLMClient]) -> None:
+    factory, mock = llm
+    mock.queue(json.dumps({"reply": "Ok."}))
+    view = TurnView(message="More?", map=_rated_map().liked("b:sound-crew", "less"))
+    await BackstageSystem(factory).turn(view)
+    assert "They tapped: less like this." in str(mock.calls[0])

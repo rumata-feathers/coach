@@ -16,6 +16,7 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 <div id="top"><h1>Your map</h1><div id="tabs" role="group" aria-label="Which map" hidden><button value="work">Work</button><button value="me">You</button></div><button id="back" hidden>Whole map</button></div>
 <div id="blobs"></div>
+<div id="like" role="group" hidden></div>
 <p id="hint">It starts empty and grows from what you say.</p>
 <div id="state" role="status" hidden></div>
 <div id="foot">
@@ -24,10 +25,11 @@
 <div id="zoom" role="group" aria-label="Zoom" hidden><button value="out" aria-label="Pull the map together">&minus;</button><button value="in" aria-label="Spread the map">+</button></div>
 </div>
 </section>
-<details id="you" open hidden><summary id="yousum">What we learned about you</summary><h2>What we learned about you</h2><div id="notes"></div></details>
+<nav id="best" aria-labelledby="best-name" hidden><b id="best-name">Best so far</b><div id="tops"></div></nav>
 <section id="chat" aria-label="Chat">
 <div id="bar"><b>Chat</b><button data-add>Add a CV</button><button data-new>New chat</button></div>
 <div id="log" aria-live="polite"></div>
+<div id="card" role="region" aria-label="About the chosen blob" hidden></div>
 <div id="scope"></div>
 <form id="f"><button type="button" id="more-btn" aria-label="Add a CV or start a new chat">+</button><textarea id="say" rows="1" aria-label="Your message" placeholder="Say anything"></textarea><button id="send">Send</button></form>
 </section>

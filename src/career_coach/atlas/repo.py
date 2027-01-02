@@ -119,7 +119,7 @@ class AtlasRepo:
 
 def _packed(drawn: CareerMap) -> dict[str, Any]:
     """Pairs instead of objects: jsonb forgets the order of keys, and ours is oldest first."""
-    data = drawn.model_dump()
+    data = drawn.model_dump(exclude={"scores"})
     return {**data, **{k: list(data[k].items()) for k in _ORDERED}}
 
 

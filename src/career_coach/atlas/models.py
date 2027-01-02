@@ -10,13 +10,21 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any, Literal, TypeVar
 
-from pydantic import BaseModel, BeforeValidator, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 from career_coach.graph import Related
 from career_coach.models.agent_io import Finding
 
 BranchKind = Literal["area", "job", "own"]
 Standing = Literal["said", "hunch", "wrong"]
+Liking = Literal["more", "less"]
 Side = Literal["pull", "push", "fact"]
 Role = Literal["listener", "mapper", "voice"]
 ItemT = TypeVar("ItemT")
@@ -100,6 +108,8 @@ class Branch(BaseModel):
     merges: list[str] = Field(
         default_factory=list, description="Names of branches that are the same as this one."
     )
+    liking: Liking | None = Field(default=None, description="Their own tap: more or less.")
+    guess: int | None = Field(default=None, description="Our score, rounded, when they tapped.")
 
     @field_validator("kind", mode="before")
     @classmethod
@@ -180,13 +190,61 @@ class CareerMap(BaseModel):
             _rename(branches, {slug(n) for n in new.merges}, new.name, "because")
         for branch in edits.branches:
             olds_b = _take(branches, [branch.name, *branch.merges])
-            merged = branch
+            # A tap is theirs alone: no agent can make one or undo one.
+            merged = branch.model_copy(update={"liking": None, "guess": None})
             previous: list[Branch | None] = [*olds_b] or [None]
             for old in previous:
                 merged = _merge(old, merged, real)
             branches[slug(branch.name)] = merged.model_copy(update={"merges": []})
             _rename(branches, {slug(n) for n in branch.merges}, branch.name, "parent")
         return self.model_copy(update={"facts": facts, "reasons": reasons, "branches": branches})
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def scores(self) -> dict[str, float]:
+        """How well each rated branch suits them now, 0 to 5 (docs/atlas.md).
+
+        The agents' fit is where it starts. What the person has told us moves it: their own
+        tap decides, taps on similar branches pull it along, and the reasons it rests on count
+        by how sure we are of them. No model is asked, so the map answers a tap at once.
+        """
+        taps = {k: b for k, b in self.branches.items() if b.liking}
+        found: dict[str, float] = {}
+        for key, branch in self.branches.items():
+            if branch.liking:
+                found[key] = _tapped(branch)
+            elif branch.fit is not None:
+                pull = sum(
+                    (1 if t.liking == "more" else -1) * _likeness(branch, t) for t in taps.values()
+                )
+                score = branch.fit + max(-1.5, min(1.5, pull)) + self._footing(branch)
+                score = max(0.0, min(5.0, score))
+                found[key] = round(min(score, 1.0) if branch.refused_with else score, 2)
+        return found
+
+    def _footing(self, branch: Branch) -> float:
+        """What the reasons under a branch are worth.
+
+        Work that serves several sure reasons beats work that serves one; wrong ones sink it.
+        """
+        under = [r for n in branch.because if (r := self.reasons.get(slug(n)))]
+        if under and all(r.standing == "wrong" for r in under):
+            return -2.0
+        worth = sum({"said": 1.0, "hunch": 0.5, "wrong": 0.0}[r.standing] for r in under)
+        return max(-0.5, min(0.5, (worth - 2) / 2)) if under else 0.0
+
+    def liked(self, page_key: str, liking: Liking | None) -> CareerMap:
+        """A new map where they tapped more or less on a branch, or took the tap back."""
+        key = page_key.partition(":")[2]
+        branch = self.branches.get(key)
+        if branch is None:
+            return self
+        score = self.scores.get(key)
+        guess = branch.guess if branch.liking else None if score is None else round(score)
+        update = {"liking": liking, "guess": guess if liking else None}
+        return self.model_copy(
+            update={"branches": {**self.branches, key: branch.model_copy(update=update)}}
+        )
 
     def unknown(self, labels: list[str]) -> MapEdits:
         """The facts among ``labels`` that the map does not have yet, in any wording."""
@@ -295,6 +353,22 @@ def _rename(branches: dict[str, Branch], old: set[str], new: str, field: str) ->
             branches[key] = branch.model_copy(update={"because": list(dict.fromkeys(names))})
 
 
+def _tapped(branch: Branch) -> float:
+    """What their own tap makes of a branch."""
+    fit = next((f for f in (branch.guess, branch.fit) if f is not None), 3)
+    if branch.liking == "more":
+        return 5.0 if fit >= 4 else 4.0
+    return 1.0 if fit >= 3 else 0.0
+
+
+def _likeness(one: Branch, other: Branch) -> float:
+    """How much a tap on ``other`` says about ``one``, 0 to 1: same area, same reasons."""
+    near = {slug(one.name), slug(one.parent)} & {slug(other.name), slug(other.parent)} - {""}
+    mine, theirs = set(map(slug, one.because)), set(map(slug, other.because))
+    shared = len(mine & theirs) / len(mine | theirs) if mine | theirs else 0.0
+    return 0.5 * bool(near) + 0.5 * shared
+
+
 def _merge(old: Branch | None, new: Branch, real: Any) -> Branch:
     """Keep what they told us about a branch; only their own words can turn it down."""
     liked = new.liked_with if real(new.liked_with) else ""
@@ -310,6 +384,8 @@ def _merge(old: Branch | None, new: Branch, real: Any) -> Branch:
     elif liked and fit is not None:
         fit = fit if fit > 1 else max(old.fit or 3 if old else 3, 2)
     update: dict[str, Any] = {"liked_with": liked, "refused_with": refused, "fit": fit}
+    if old and old.liking:
+        update |= {"liking": old.liking, "guess": old.guess}
     if old:
         update |= {
             "parent": new.parent or old.parent,
