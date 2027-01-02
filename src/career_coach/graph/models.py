@@ -79,11 +79,18 @@ class Ruling(BaseModel):
     same_as: str = ""
 
 
+class LinkRuling(BaseModel):
+    """The checker's verdict on one link."""
+
+    n: int
+    true: bool = False
+
+
 class GraphCheckOutput(BaseModel):
     """Everything left out of the answer counts as refused."""
 
     ideas: list[Ruling] = Field(default_factory=list)
-    links: list[int] = Field(default_factory=list, description="Numbers of the links that hold.")
+    links: list[LinkRuling] = Field(default_factory=list)
 
 
 class CheckedIdea(BaseModel):

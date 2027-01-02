@@ -19,6 +19,7 @@ ideas:
 - {name: Improving things outside banking, kind: area, near: [], verdict: drop}
 - {name: Comes alive before a deadline, kind: tag, near: [], verdict: new, hides: comes alive}
 - {name: "Workshop trades (wood, metal, glass)", kind: area, near: [], verdict: new, hides: (}
+- {name: Giving tired buildings a second life, kind: tag, near: [], verdict: new, hides: tired}
 links:
 - {source: Working at scale, target: Hospital porter, relation: gives, holds: false}
 - {source: Quiet, target: Cabin crew, relation: gives, holds: false}
@@ -26,3 +27,7 @@ links:
 - {source: Civil engineering, target: Tunnel engineer, relation: holds, holds: true}
 - {source: Operations research, target: Cabin crew, relation: holds, holds: false}
 - {source: Real estate investing, target: Tax lien investing, relation: holds, holds: true}
+- {source: Giving tired buildings a second life, target: Heritage stonemason, relation: gives, holds: true}
+- {source: Giving tired buildings a second life, target: Cabin crew, relation: gives, holds: false}
+- {source: Quiet, target: Archive conservator, relation: gives, holds: true}
+- {source: Working at scale, target: Container ship captain, relation: gives, holds: true}

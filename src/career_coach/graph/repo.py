@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from uuid import UUID, uuid4
 
 import numpy as np
@@ -100,21 +101,36 @@ class GraphRepo:
         return [links[r["i"]] for r in rows]
 
     async def near(
-        self, embedding: list[float], *, limit: int, within: float = 2.0
-    ) -> list[KnownName]:
-        """Stored ideas closest in meaning, nearest first. ``within`` is a cosine distance."""
+        self, embeddings: list[list[float]], *, limit: int, within: float = 2.0
+    ) -> list[list[KnownName]]:
+        """For each vector, the stored ideas closest in meaning, nearest first.
+
+        One query on one connection: the live database allows few connections, and every
+        chat shares them. ``within`` is a cosine distance.
+        """
         pool = await get_pool()
         async with pool.acquire() as conn:
             rows = await conn.fetch(
                 """
-                SELECT node_id, name, kind FROM graph_nodes WHERE (embedding <=> $1) < $2
-                ORDER BY embedding <=> $1 LIMIT $3
+                SELECT q.i, n.node_id, n.name, n.kind
+                FROM unnest($1::text[]) WITH ORDINALITY AS q(vec, i)
+                CROSS JOIN LATERAL (
+                    SELECT node_id, name, kind, embedding <=> q.vec::vector AS distance
+                    FROM graph_nodes ORDER BY distance LIMIT $2
+                ) n
+                WHERE n.distance < $3
+                ORDER BY q.i, n.distance
                 """,
-                np.array(embedding, dtype=np.float32),
-                within,
+                [json.dumps(e) for e in embeddings],
                 limit,
+                within,
             )
-        return [KnownName(node_id=r["node_id"], name=r["name"], kind=r["kind"]) for r in rows]
+        found: list[list[KnownName]] = [[] for _ in embeddings]
+        for r in rows:
+            found[r["i"] - 1].append(
+                KnownName(node_id=r["node_id"], name=r["name"], kind=r["kind"])
+            )
+        return found
 
     async def related(
         self, starts: list[tuple[str, UUID]], *, limit: int, two_steps: bool
