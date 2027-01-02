@@ -127,11 +127,16 @@ class AtlasPipeline(MentorPipeline):
             self._session(user_id, session_id), self._repo.load(user_id)
         )
         new = added.notes if added else []
+        facts = saved.map.unknown(added.labels if added else [])
+        drawn = saved.map.apply(facts, "")
+        if facts.facts:
+            # What a document says about them is on the map at once, before there is a reply.
+            emit("map", {"map": drawn.model_dump()})
         notes = [*(n for n in saved.added if n not in new), *new]
         view = TurnView(
             message=message,
             history=await self._history(session.session_id),
-            map=saved.map,
+            map=drawn,
             added=notes,
             whisper=saved.whisper,
             about=saved.map.called(about),
@@ -178,7 +183,11 @@ class AtlasPipeline(MentorPipeline):
             },
             deployment_version=get_settings().deployment_version,
         )
-        drawn = await self._repo.grow(user_id, [] if blocked else step.edits, view.said())
+        more = step.edits
+        if facts.facts:  # the mentor would only repeat them in other words
+            more = [e.model_copy(update={"facts": []}) for e in more]
+        edits = [] if blocked else [facts, *more]
+        drawn = await self._repo.grow(user_id, edits, view.said())
         result = TurnResult(
             response=text,
             turn_id=turn_id,

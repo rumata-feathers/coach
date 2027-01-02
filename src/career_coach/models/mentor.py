@@ -167,13 +167,16 @@ class AddedNotes(BaseModel):
 
     kind: AddedKind = "other"
     notes: list[str] = Field(default_factory=list)
+    labels: list[str] = Field(
+        default_factory=list, description="Their situation in a few words each, for the map."
+    )
 
     @field_validator("kind", mode="before")
     @classmethod
     def _known_kind(cls, value: object) -> object:
         return value if value in get_args(AddedKind) else "other"
 
-    @field_validator("notes", mode="after")
+    @field_validator("notes", "labels", mode="after")
     @classmethod
     def _short(cls, value: list[str]) -> list[str]:
         return [n.strip()[:_MAX_NOTE] for n in value if n.strip()][:15]

@@ -269,7 +269,9 @@ atlas_mapper: &atlas_explores
 atlas_scout: *atlas_explores
 atlas_brancher: *atlas_explores
 atlas_asker: *atlas_explores
-atlas_cartographer: *atlas_explores
+atlas_cartographer:
+  <<: *atlas_explores
+  max_tokens: 9000  # a large map's answer was cut off at 6000
 atlas_listener: &atlas_weighs
   provider: huggingface
   model: deepseek-ai/DeepSeek-V4.1-Flash

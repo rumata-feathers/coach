@@ -39,8 +39,10 @@ class AddedReader(Agent):
         if result.fallback_reason is not None:
             return None
         found = result.value
-        notes = [] if found.kind == "unusable" else [_clean(n) for n in found.notes]
-        return AddedNotes(kind=found.kind, notes=[n for n in notes if n])
+        if found.kind == "unusable":
+            return AddedNotes(kind=found.kind)
+        notes, labels = ([_clean(n) for n in kept] for kept in (found.notes, found.labels))
+        return AddedNotes(kind=found.kind, notes=notes, labels=labels)
 
     def message(self, added: AddedNotes) -> str:
         """What the chat shows as the person's message for this."""

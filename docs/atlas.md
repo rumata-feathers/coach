@@ -44,11 +44,18 @@ The map is saved with the newest turn, so there is no new table.
 - **Place means something** (`layout.js`). The person is in the middle. Direction is the reason
   a branch serves, distance is how well it fits. Two other groupings were tried on a real map: reasons
   as separate islands lost the fit, and areas packed by size lost the why.
-- **Fit** is 0 to 5, or null while there is too little to judge; null is drawn as an open
+- **Fit** is 0 to 5, or null while there is too little to judge; null is drawn as a pale blob with an
   outline, and the number stands beside the colour. Maps saved with the older words still load.
 - **The chat is about the selected blob**, or the whole map. `about` goes with the message.
-- **Scrolling** changes distance faster than size: out, blobs run into one drop; in, they part
-  and open. Dragging moves, pinching zooms, one tap opens, two taps branch.
+- **Scrolling** changes one number, how far apart places are drawn: out, blobs run into one drop;
+  in, they part. Nothing is rearranged by it. Zooming in on a blob keeps what it is connected to
+  on screen while the rest moves on. Dragging the ground moves the map. Dragging a blob moves it
+  and what hangs from it; where it is put is kept on the device (`cc_places_…`). Pinching zooms, one
+  tap opens, two taps branch, and two taps on an open question about them mean yes.
+- **Drawing** (`liquid.js`) must not depend on what else is in view: blobs are drawn in the order
+  of the map and each has its own phase, or outlines jump as the map moves.
+- **A document** (`POST /added`) is read into notes for the mentor and short labels for the map.
+  The labels are sent as a `map` step before the reply, and saved with the turn.
 - **Branching** (`POST /atlas/branch`) is one quick call without the advocate. What grows is open
   and usually unrated. `reach`, 0 to 1, says how near to stay. It only adds.
 - **The map of you** shows reasons, what puts them off and their situation. Branching there brings
